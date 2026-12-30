@@ -121,7 +121,7 @@
 @media (forced-colors: active) {
   .stage .rotulo-aba { -webkit-text-fill-color: currentColor; }
   .stage .rotulo-aba > .arte-aba { display: none; }
-  :is(#app, #dlg, #pnav, #archive) :is(.on, [aria-pressed=true], .pf-linha:has(:checked)) {
+  :is(#app, #dlg, #pnav, #archive) :is(.on, [aria-pressed=true]:not(.sk-row), .pf-linha:has(:checked)) {
     outline: 2px solid Highlight;
     outline-offset: -3px;
   }
