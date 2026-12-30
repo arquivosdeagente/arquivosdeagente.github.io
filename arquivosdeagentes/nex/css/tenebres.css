@@ -1,0 +1,256 @@
+/* A interferência altera o selo sem deslocar o lema. */
+#portal .hero-selo { position: relative; }
+#portal .hero-selo .tenebres-abrir {
+  position: absolute;
+  inset: -8px -10px 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  border-radius: 50%;
+  touch-action: manipulation;
+}
+#portal .tenebres-abrir[hidden] { display: none; }
+#portal .tenebres-abrir:focus-visible { outline: 2px solid var(--text); }
+#portal .tenebres-aviso {
+  position: fixed;
+  z-index: 20;
+  inset: auto 0 max(24px, env(safe-area-inset-bottom));
+  margin: auto;
+  width: fit-content;
+  max-width: calc(100% - 28px);
+  padding: 12px 18px;
+  font: var(--font-action);
+  color: var(--text);
+  background: var(--dlg-bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r-action);
+  box-shadow: 0 8px 32px #0003;
+  pointer-events: none;
+}
+#portal .tenebres-aviso:empty { display: none; }
+
+.tenebres, #portal.convergencia {
+  --icone-ordem: url("tenebres.svg");
+  --emblem: var(--icone-ordem);
+}
+#portal.convergencia .hero-emblem, .tenebres #portal .hero-emblem {
+  scale: 1.25;
+  filter: drop-shadow(0 0 0 currentColor);
+}
+#portal.convergencia .hero-selo {
+  filter: drop-shadow(0 0 10px #fff9);
+}
+#portal.convergencia .hero-selo:hover { filter: drop-shadow(0 0 15px white); }
+@keyframes tenebres-sinal {
+  0% { transform: translate(-14px, -12px); }
+  100% { transform: translate(14px, 12px); }
+}
+@keyframes tenebres-nevoa {
+  0% { opacity: 0; }
+  34% { opacity: 1; }
+  51% { opacity: .92; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  html:not(.leitura-contraste) #portal.sinal-tenebres:not(.still)::after {
+    content: "";
+    position: fixed;
+    /* A textura se desloca sem repintar o fundo inteiro a cada passo. */
+    inset: -16px;
+    pointer-events: none;
+    z-index: 30;
+    opacity: 0;
+    background: repeating-linear-gradient(#15161718 0 1px, transparent 1px 3px),
+      url("estatica.svg"), url("estatica.svg") 52px 32px, radial-gradient(ellipse, #cacbca, #939593);
+    animation: tenebres-nevoa 760ms ease-in-out, tenebres-sinal 760ms steps(9);
+  }
+}
+
+/* As bordas da bruma se dissipam antes dos limites da tela. */
+@keyframes tenebres-bruma {
+  from { transform: translateX(-5%); opacity: .55; }
+  to { transform: translateX(5%); opacity: .9; }
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :root.tenebres:not(.leitura-contraste) #portal:not(.still, [hidden]) {
+    &::before {
+      content: "";
+      position: fixed;
+      /* Só a faixa central contém névoa. A estrada permanece estática. */
+      inset: 29% 6% 16%;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 29% 31% at 31% 35%, #f7faf63d, transparent),
+        radial-gradient(ellipse 33% 36% at 66% 60%, #eef3ed38, transparent);
+      /* Três passos por segundo bastam para o deslocamento de 54 s. */
+      animation: tenebres-bruma 54s steps(162, end) infinite alternate;
+    }
+    &.bruma-pausada::before, &:has(#panel[open])::before {
+      animation-play-state: paused;
+    }
+    & #motto .falha.ativa::before,
+    & #motto .falha.ativa::after {
+      animation-duration: var(--duracao-falha, 320ms);
+    }
+    & #motto .falha.ativa::after { animation-delay: var(--eco-falha, 70ms); }
+  }
+}
+
+/* A paleta fica sobre a da ficha, sem gravar mudanças no personagem. */
+:root.tenebres:not(.leitura-contraste) {
+  --estrada: url("estrada.webp");
+  --enquadramento: center;
+  --nevoa: #b4b9b7;
+  @media (orientation: portrait) {
+    --estrada: url("estrada-retrato.webp");
+    --enquadramento: 18% center;
+  }
+
+  & body, & :is(#portal, #archive, .stage, #panel, #dlg, #cpDlg, #op-account-dialog, #cselMenu, .stage > header, #pnav) {
+    color-scheme: light;
+    --bg: var(--nevoa);
+    --panel: #c7cbc8f5;
+    --bg-panel: var(--panel);
+    --dlg-bg: #c5c9c6;
+    --bg-card: #d4d7d3e8;
+    --bg-ctrl: #cdd1cee6;
+    --bg-field: #d9dcd8;
+    --bg-well: #a5aba8;
+    --row: #d6dad6cf;
+    --line: #515955;
+    --line-soft: #20272342;
+    --bd-soft: 1px solid var(--line-soft);
+    --bd-ctrl: var(--bd-soft);
+    --text: #161b1a;
+    --muted: #323937;
+    --soft-text: var(--muted);
+    --card-copy: var(--muted);
+    --accent: #763b32;
+    --accent-hi: #5b211e;
+    --accent-soft: #afb5b2;
+    --avatar-bg: #b4b9b7;
+    --tab-active-bg: #202624;
+    --tab-active-fg: #f2f3ed;
+    --hex-line: #202725;
+    --hex-fill: #c6cbc8;
+    --hex-text: var(--text);
+    --plate: #b8bfbc;
+    --record-face: var(--panel);
+    --portrait-face: var(--panel);
+    --focus-ring: 2px solid var(--accent-hi);
+    color: var(--text);
+  }
+
+  /* Uma única estrada, independente da rolagem e das barras do navegador.
+     A ficha fica em z-index 1, o arquivo em 500 e o portal em 550. */
+  &, & body { background: var(--nevoa); }
+  & #portal, & #archive { background: transparent; }
+  & body::before {
+    bottom: auto;
+    height: 100vh;
+    height: 100lvh;
+    background:
+      linear-gradient(#c0c6c3b3, #c0c6c3ef),
+      var(--estrada) var(--enquadramento) / cover no-repeat var(--nevoa);
+  }
+  & body:has(> :is(#portal, #archive):not([hidden]))::before {
+    z-index: 2;
+    background:
+      radial-gradient(ellipse 48% 56% at 50% 30%, #d8dbd5d9, #c9cdc75c 70%, transparent),
+      linear-gradient(#adb4b22b 18%, #b7bcb933 46%, #b4b9b7b8 76%, #b4b9b7ad),
+      var(--estrada) var(--enquadramento) / cover no-repeat var(--nevoa);
+  }
+  & body:has(> #portal:not([hidden], .sobre-arquivo))::before { z-index: 501; }
+  & #portal header {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: #c0c5c2e6;
+    border-bottom-color: var(--line-soft);
+  }
+  & #archive .archive-masthead {
+    background: linear-gradient(#bfc5c2c9, #bdc3c037);
+    border-bottom-color: var(--line-soft);
+  }
+  & :is(#portal #panel, #op-account-dialog) .window-heading,
+  & :is(#dlg, #cpDlg) .dlg-head {
+    background: var(--dlg-bg);
+    color: var(--text);
+  }
+  & :is(#dlg, #panel) :is(.leitura input:not(:checked) + .sw, .chk-pill:not(.on) .sw) {
+    background: #646b69;
+  }
+  /* As linhas distinguem campos editáveis dos valores calculados. */
+  & #app {
+    & .id-fields :is(input, .csel-btn), & .sk-extra input, & .cb-stat input {
+      border-bottom-color: var(--line);
+      color: var(--text);
+      caret-color: var(--accent-hi);
+    }
+    & .id-fields :is(input, .csel-btn) {
+      background-color: #e1e4df;
+      padding-inline: 5px;
+    }
+    & .id-fields input::placeholder { color: #48514d; opacity: 1; }
+    & :is(.id-fields, .sk-extra, .cb-stat, .status-strip) :is(input, .csel-btn):focus-visible {
+      background-color: #f2f3ed;
+      color: var(--text);
+      outline: 2px solid var(--accent-hi);
+      outline-offset: -2px;
+      box-shadow: none;
+    }
+  }
+  & #app .pentagram-svg > text { fill: #222423c9; }
+  & #app .pentagram-svg > circle[fill="none"] { stroke: #22242366; }
+  & #app .attr-node > span { color: var(--hex-text); }
+  & #portal .hero h1 { max-width: 15ch; }
+  & #portal #motto .verbo { color: inherit; }
+  & #portal #motto .fim-lema { color: var(--accent-hi); }
+  & #portal .hero-selo { filter: drop-shadow(0 0 0 #481512a6); }
+  & #portal .hero-emblem {
+    background: #491715;
+    filter: none;
+  }
+  & .arq-sym { filter: none; }
+  & #portal .hero p { color: var(--text); }
+  & #portal .hero .ctas button { box-shadow: 0 2px 6px #19211e14; }
+  & #portal .shortcuts .tile, & #archive .archive-cover {
+    background-color: var(--bg-card);
+    box-shadow: inset 0 1px #ffffff38, 0 3px 10px #19211e09;
+  }
+  & #portal .shortcuts .tile:enabled:hover { background-color: #dfe1dc; }
+  & #portal footer { --muted: var(--text); color: var(--text); }
+
+  /* Mesmas tintas na ficha e nos cartões de Minhas Fichas. */
+  & :is(#app, #archive) .res-row {
+    border-color: var(--line-soft);
+    box-shadow: none;
+
+    & :is(.res-ico, .res-bar, .meter-face) {
+      --bar-pv-2: #88493f;
+      --bar-san-2: #66596e;
+      --bar-pe-2: #806039;
+    }
+    & .res-ico { background: var(--bg-field); border-color: var(--line-soft); }
+    & .res-ico i { background-color: var(--bg-field); }
+    &.is-zero .res-ico::before { background-color: var(--line); }
+
+    & .res-pv { --tinta: var(--bar-pv-2); }
+    & .res-san { --tinta: var(--bar-san-2); }
+    & .res-pe { --tinta: var(--bar-pe-2); }
+    & :is(.res-bar, .meter-face) {
+      background: #242a29;
+      &::before {
+        background: linear-gradient(100deg, color-mix(in srgb, var(--tinta) 75%, #202624), var(--tinta) 85%);
+        box-shadow: inset 0 -2px #e0e3da66;
+      }
+    }
+    & .res-mid { text-shadow: 0 1px 2px #171d1b55; }
+    & .res-dot.on:not(.dead) {
+      background: #edf0e9;
+      border-color: #edf0e9;
+      box-shadow: none;
+    }
+  }
+}

@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="pt-BR" class="loading-archive leitura-fonte">
+  <head>
+    <meta charset="utf-8" />
+    <script defer src="nex/js/efeitos.js?v=20261229-148"></script>
+    <script defer src="nex/js/tela.js?v=20261229-151"></script>
+    <meta name="color-scheme" content="dark" />
+    <meta name="supported-color-schemes" content="dark" />
+    <link rel="icon" type="image/png" id="icone-site" />
+    <title>Arquivos de Agentes – Ordem Paranormal RPG</title>
+    <meta
+      name="description"
+      content="Ficha de personagem interativa para o RPG Ordem Paranormal. Controle atributos, perícias, vida, sanidade, esforço, rituais, combate e anotações, com temas de cores personalizáveis e vários agentes salvos. Visual escuro de fichário, similar a fichas digitais de RPG de mesa."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="referrer" content="no-referrer" />
+    <script defer src="nex/js/ficha/interface.js?v=20261229-154"></script>
+    <script defer src="nex/js/guia.js?v=20261229-154"></script>
+    <script defer src="nex/js/documentos.js?v=20261229-154"></script>
+    <script defer src="nex/js/tenebres.js?v=20261229-154"></script>
+    <script defer src="nex/js/portal.js?v=20261229-154"></script>
+    <script defer src="backup-config.js"></script>
+    <script defer src="nex/js/validacao.js"></script>
+    <script defer src="nex/js/senha.js?v=20261224-4"></script>
+    <script defer fetchpriority="high" src="nex/js/inicio.js?v=20261229-154"></script>
+    <style>
+      /* Reservar o desenho do portal antes de receber as folhas externas. */
+      #esqueleto { display: none; }
+      .loading-archive #esqueleto {
+        display: block;
+        visibility: visible;
+        position: fixed;
+        inset: 0;
+        z-index: 600;
+        padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
+        overflow: hidden;
+        background: #000;
+        pointer-events: none;
+        --barra: #242424;
+        --largura: min(100% - 36px, 1140px);
+        --selo: 56px;
+        --titulo: clamp(32px, 5vw, 54px);
+        --espaco: 24px;
+      }
+      #esqueleto * { box-sizing: border-box; }
+      :where(#esqueleto) i { display: block; background: var(--barra); border-radius: 6px; }
+      .prev-topo {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        height: 63px;
+        padding: 0 2.5%;
+        border-bottom: 1px solid #222;
+        background: #080808;
+      }
+      .prev-topo i { width: 17%; height: 28px; }
+      .prev-topo i:nth-child(2) { width: 29%; height: 40px; }
+      .prev-capa {
+        display: grid;
+        justify-items: center;
+        width: min(100% - 36px, 480px);
+        margin: auto;
+        padding: clamp(36px, 8dvh, 92px) 0 clamp(28px, 5dvh, 56px);
+        background: radial-gradient(ellipse closest-side at 50% 25%, #111, transparent);
+      }
+      #esqueleto .prev-selo { width: var(--selo); height: var(--selo); border-radius: 50%; }
+      .prev-titulo { width: min(95%, 6.4em); font-size: var(--titulo); margin: 16px 0; }
+      .prev-titulo i { height: .76em; margin: .16em auto; }
+      .prev-titulo i + i { width: 54%; margin-top: .32em; }
+      .prev-texto { width: min(94%, 356px); display: grid; gap: 14px; padding: 7px 0; }
+      .prev-texto i { height: 11px; }
+      .prev-texto i:nth-child(2) { margin: 0 6%; }
+      .prev-acoes, .prev-cards { display: grid; gap: 8px; }
+      .prev-acoes { width: 100%; grid-template-columns: 1fr 1fr; margin-top: var(--espaco); }
+      .prev-acoes i { height: 44px; }
+      #esqueleto .prev-acoes i:first-child { background: #363636; }
+      .prev-lista { width: var(--largura); margin: auto; }
+      .prev-lista > i { width: 154px; height: 16px; margin: 4px 0 15px; }
+      .prev-cards { grid-template-columns: repeat(3, 1fr); }
+      #esqueleto .prev-cards i {
+        display: grid;
+        align-content: center;
+        gap: 9px;
+        height: 68px;
+        padding-left: 57px;
+        border: 1px solid #242424;
+        border-radius: 12px;
+        background: linear-gradient(var(--barra),var(--barra)) 12px center / 34px 34px no-repeat #101010;
+      }
+      .prev-cards i::before, .prev-cards i::after {
+        content: "";
+        width: 44%;
+        height: 12px;
+        background: var(--barra);
+        border-radius: 4px;
+      }
+      .prev-cards i::after { width: 73%; height: 9px; background: #1d1d1d; }
+      #esqueleto .prev-cards i:last-child { display: none; }
+      @media (min-height: 760px) {
+        .loading-archive #esqueleto { --espaco: 32px; }
+      }
+      @media (max-width: 899px) {
+        .loading-archive #esqueleto { --largura: min(100% - 36px, 480px); }
+        .prev-topo { padding: 0 5%; }
+        .prev-topo i { width: 13%; max-width: 54px; height: 42px; }
+        .prev-topo i:nth-child(2) { width: 44%; max-width: 144px; height: 26px; }
+        .prev-cards { grid-template-columns: 1fr; }
+        #esqueleto .prev-cards i:last-child { display: grid; }
+      }
+      @media (max-width: 740px) {
+        .loading-archive #esqueleto { --selo: 44px; }
+        .prev-capa { padding: 28px 0 24px; }
+        .prev-titulo { margin: 12px 0; }
+        .prev-texto { gap: 11px; padding: 9px 0; }
+      }
+      @media (max-width: 539px) { .prev-acoes { grid-template-columns: 1fr; } }
+      @media (max-height: 480px), (max-width: 358px) {
+        .loading-archive #esqueleto { --espaco: 16px; }
+        .prev-capa { padding: 14px 0; }
+      }
+      @media (max-width: 358px) {
+        .prev-texto { padding: 6px 0; }
+        .prev-texto::after { content: ""; height: 11px; background: var(--barra); border-radius: 6px; margin: 0 12%; }
+      }
+      @media (min-width: 540px) and (max-width: 960px) and (max-height: 480px) {
+        .prev-topo { height: 57px; }
+        .prev-titulo { width: min(95%, 11em); margin-bottom: 4px; }
+        #esqueleto .prev-titulo i + i { display: none; }
+      }
+      #esqueleto a {
+        position: absolute;
+        bottom: 10%;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 14px;
+        border: 1px solid #555;
+        border-radius: 8px;
+        color: #eee;
+        background: #171717;
+        font: 16px monospace;
+        white-space: nowrap;
+        pointer-events: auto;
+        visibility: hidden;
+        /* Só temporiza o link, sem movimento, inclusive com animações desativadas. */
+        animation: oferecer-recarga 0s 12s forwards !important;
+      }
+      @keyframes oferecer-recarga { to { visibility: visible; } }
+      @media (prefers-reduced-motion: no-preference) {
+        #esqueleto > div { animation: pulso-inicial 1.6s .18s ease-in-out 2; }
+        @keyframes pulso-inicial { 50% { opacity: .62; } }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="esqueleto" role="status" aria-label="Carregando Arquivos de Agentes">
+      <div aria-hidden="true">
+        <div class="prev-topo"><i></i><i></i><i></i></div>
+        <div class="prev-capa">
+          <i class="prev-selo"></i>
+          <div class="prev-titulo"><i></i><i></i></div>
+          <div class="prev-texto"><i></i><i></i><i></i></div>
+          <div class="prev-acoes"><i></i><i></i></div>
+        </div>
+        <div class="prev-lista">
+          <i></i>
+          <div class="prev-cards"><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+      <a href="">Recarregar página</a>
+    </div>
+    <link rel="stylesheet" href="nex/css/base.css?v=20261229-141" />
+    <link rel="stylesheet" disabled data-ficha data-edicao href="nex/css/icones-ficha.css?v=20261229-123" />
+    <link rel="stylesheet" href="nex/css/componentes.css?v=20261229-151" />
+    <link rel="stylesheet" href="nex/css/inicio-conta.css?v=20261229-135" />
+    <link rel="stylesheet" href="nex/css/janelas.css?v=20261229-152" />
+    <link rel="stylesheet" disabled data-ficha data-edicao href="nex/css/edicao.css?v=20261229-151" />
+    <link rel="stylesheet" disabled data-ficha data-edicao href="nex/css/jogo.css?v=20261229-138" />
+    <link rel="stylesheet" data-ficha href="nex/css/interface.css?v=20261229-151" />
+    <link rel="stylesheet" data-ficha href="nex/css/movimento.css?v=20261229-140" />
+    <link rel="stylesheet" disabled data-ficha data-edicao href="nex/css/ficha.css?v=20261229-154" />
+    <link rel="stylesheet" disabled data-ficha data-edicao href="nex/css/catalogos.css?v=20261229-138" />
+    <link rel="stylesheet" data-ficha href="nex/css/controles.css?v=20261229-151" />
+    <link rel="stylesheet" data-ficha href="nex/css/arquivo.css?v=20261229-135" />
+    <link rel="stylesheet" disabled data-ficha data-edicao href="nex/css/primeira-ficha.css?v=20261229-142" />
+    <link rel="stylesheet" data-ficha href="nex/css/leitura.css?v=20261229-151" />
+    <link rel="stylesheet" data-ficha href="nex/css/portal.css?v=20261229-148" />
+    <link rel="stylesheet" data-ficha id="estiloCelular" href="nex/css/celular.css?v=20261229-148"
+      media="(width < 359px), (pointer: coarse) and (max-width: 960px) and (height < 359px)" />
+    <link rel="stylesheet" data-ficha href="nex/css/tenebres.css?v=20261228-103" />
+    <link rel="preload" as="script" href="nex/js/ficha.js?v=20261229-154" />
+    <svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none"><defs>
+<linearGradient id="nexMetal" x1="0" y1="0" x2="0.35" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#f8f7f4"/><stop offset="1" stop-color="#babbbf"/></linearGradient></defs></svg>
+    <main id="portal"></main>
+    <section id="archive" aria-labelledby="archiveTitle" hidden>
+      <div class="archive-shell">
+        <div class="archive-masthead">
+          <div class="archive-brand">
+            <span class="arq-sym" aria-hidden="true"></span>
+            <div><small>Ordem Paranormal</small><strong>Arquivos de Agentes</strong></div>
+          </div>
+          <nav aria-label="Navegação principal">
+            <button class="mini-btn" id="goHome" aria-label="Início">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 2l9 8v11h-6v-7H9v7H3z" /></svg>
+              <span>Início</span>
+            </button>
+          </nav>
+          <div class="archive-tools-top"></div>
+        </div>
+        <div class="archive-cover">
+          <h1 id="archiveTitle" tabindex="-1">Minhas Fichas</h1>
+          <span id="archiveCount" role="status" aria-label="Fichas encontradas"></span>
+          <section class="archive-actions" aria-label="Ações do arquivo">
+            <button type="button" class="mini-btn archive-action archive-primary" data-a="slotnew" data-i="blank">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg
+              ><span>Criar personagem</span>
+            </button>
+            <details id="archiveTools">
+              <summary>
+                Ferramentas
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+              </summary>
+              <div class="archive-dropdown">
+                <button
+                  type="button"
+                  class="mini-btn archive-action"
+                  data-a="criar"
+                  aria-label="Criar"
+                  title="Criar conteúdo na ficha ativa ou na biblioteca"
+                  aria-haspopup="dialog"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="m9 11-5.8 5.8a2.1 2.1 0 0 0 0 3l1 1a2.1 2.1 0 0 0 3 0l5.8-5.8m-6-6 4-4a5.7 5.7 0 0 1 8 0l2 2-3 3-2-2-2 2 2 2-3 3z"
+                    /></svg
+                  ><span>Criar conteúdo</span>
+                </button>
+                <button
+                  type="button"
+                  class="mini-btn archive-action"
+                  data-a="arqimportar"
+                  aria-label="Importar por código"
+                  title="Importar por código"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M10 13a4 4 0 005.7 0l3.3-3.3a4 4 0 00-5.7-5.7L11 6m2 5a4 4 0 00-5.7 0L4 14.3a4 4 0 005.7 5.7L12 18"
+                    /></svg
+                  ><span>Importar por código</span>
+                </button>
+                <button
+                  type="button"
+                  class="mini-btn archive-action"
+                  data-a="slotimp"
+                  aria-label="Importar JSON"
+                  title="Importar JSON"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M13 3H6a1 1 0 00-1 1v16a1 1 0 001 1h12a1 1 0 001-1V9l-6-6zm0 0v6h6m-7 3v6m-2-2 2 2 2-2"
+                    /></svg
+                  ><span>Importar JSON</span>
+                </button>
+                <button
+                  type="button"
+                  class="mini-btn archive-action"
+                  data-a="bakall"
+                  aria-label="Exportar todos"
+                  title="Baixar todos os agentes em um arquivo JSON"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4" /></svg
+                  ><span>Exportar todos</span>
+                </button>
+              </div>
+            </details>
+          </section>
+        </div>
+        <section id="archiveStart" hidden aria-label="Criar ou importar ficha">
+          <div class="first-actions">
+            <span class="avatar" aria-hidden="true"><span class="arq-sym"></span></span>
+            <h2>Seu primeiro personagem</h2>
+            <p>Crie uma ficha passo a passo ou preencha tudo por conta própria.</p>
+          </div>
+          <div class="first-import" role="group" aria-label="Importar ficha">
+            <h2>Já tem uma ficha?</h2>
+          </div>
+        </section>
+        <section class="archive-library archive-panel" aria-label="Fichas salvas">
+          <div class="archive-heading-bar">
+            <div class="archive-search">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M15.5 15.5 21 21M17 10a7 7 0 11-14 0 7 7 0 0114 0" />
+              </svg>
+              <input
+                id="agentSearch"
+                aria-controls="archiveGrid"
+                type="search"
+                aria-label="Buscar agente"
+                placeholder="Buscar agente"
+                title="Nome, jogador ou classe"
+              />
+            </div>
+            <button type="button" id="archiveFilter" aria-controls="archiveFilters" aria-expanded="false">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h3m4 0h11M3 17h11m4 0h3"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></svg>
+              <span>Filtros</span>
+            </button>
+            <div id="archiveSort"></div>
+          </div>
+          <div id="archiveFilters" hidden>
+            <div class="filtro-grupo">
+              <span><span id="tituloClass">Classe</span></span>
+              <div class="filtro-faixa"><div id="archiveClass" role="radiogroup" aria-labelledby="tituloClass" data-todos="Todas"></div></div>
+            </div>
+            <div class="filtro-grupo">
+              <span><span id="tituloLevel">NEX ou estágio</span></span>
+              <div class="filtro-faixa"><div id="archiveLevel" role="radiogroup" aria-labelledby="tituloLevel" data-todos="Todos"></div></div>
+            </div>
+            <button type="button" id="archiveClear">Limpar filtros</button>
+          </div>
+          <p id="archiveNotice" role="status"></p>
+          <div id="archiveGrid"></div>
+        </section>
+      </div>
+    </section>
+
+    <div class="stage" inert>
+      <header>
+        <div class="sheet-title">
+          <span class="arq-sym" aria-hidden="true"></span>
+          <div><small>Ordem Paranormal</small><strong id="agentTitle"></strong></div>
+        </div>
+        <div class="hdr-tools">
+          <button
+            type="button"
+            class="ico-btn"
+            data-a="inicio"
+            title="Voltar às fichas"
+            aria-label="Voltar às fichas"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 11l9-8 9 8M5 10v10h14V10M10 20v-6h4v6" />
+            </svg>
+          </button>
+          <button
+            class="ico-btn"
+            data-a="cfg"
+            title="Cores & Configurações"
+            aria-label="Cores e Configurações"
+          >
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="3.2" />
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.42 1.12H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+              />
+            </svg>
+          </button>
+          <button class="ico-btn" id="createBtn" data-a="criar" title="Criar" aria-label="Criar">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="m9 11-5.8 5.8a2.1 2.1 0 0 0 0 3l1 1a2.1 2.1 0 0 0 3 0l5.8-5.8m-6-6 4-4a5.7 5.7 0 0 1 8 0l2 2-3 3-2-2-2 2 2 2-3 3z"
+              />
+            </svg>
+          </button>
+          <button
+            class="ico-btn"
+            id="fsBtn"
+            data-a="fullscreen"
+            title="Tela Cheia"
+            aria-label="Alternar Tela Cheia"
+          >
+            <svg id="fsIco" viewBox="0 0 24 24">
+              <polyline points="15 3 21 3 21 9" />
+              <polyline points="9 21 3 21 3 15" />
+              <line x1="21" y1="3" x2="14" y2="10" />
+              <line x1="3" y1="21" x2="10" y2="14" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <nav class="portrait-nav" id="pnav" aria-label="Seções da ficha">
+        <button type="button" data-a="psec" data-i="left" class="on" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4.5 20.5c.8-4 3.7-6 7.5-6s6.7 2 7.5 6" /></svg
+          ><span>Agente</span>
+        </button>
+        <button type="button" data-a="psec" data-i="mid">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z" />
+            <path
+              d="M12 7.2l4.6 8H7.4zM12 2.5v4.7M3.8 7.25l3.6 7.95M20.2 7.25l-3.6 7.95M7.4 15.2L12 21.5l4.6-6.3"
+            /></svg
+          ><span>Perícias</span>
+        </button>
+        <button type="button" data-a="psec" data-i="right" aria-label="Rituais &amp; Ações">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5" />
+            <path d="M12 3l5.3 16.3L3.4 9.2h17.2L6.7 19.3z" /></svg
+          ><span class="ra"><i>Rituais</i><b>&amp;</b><i>Ações</i></span>
+        </button>
+      </nav>
+
+      <main id="app"></main>
+    </div>
+
+    <div class="csel-menu" id="cselMenu" role="listbox" aria-label="Opções"></div>
+    <dialog id="dlg" aria-labelledby="dialogTitle"></dialog>
+    <dialog id="cpDlg"></dialog>
+    <input type="file" id="file" accept="image/*" hidden />
+    <input type="file" id="jsonFile" accept=".json,application/json" hidden />
+
+    <template id="painel-dev">
+    <div id="gate" class="gate">
+      <section class="panel">
+        <i class="seal"></i>
+        <h1>Arquivos de Agentes</h1>
+        <p>Verificando credenciais de acesso…</p>
+        <a href="?">Voltar ao site</a>
+      </section>
+    </div>
+    <div id="shell" hidden>
+      <aside id="sidebar">
+        <div class="brand">
+          <i class="seal"></i><span>Arquivos<br />de Agentes</span><button id="close-menu" title="Fechar menu" aria-label="Fechar menu">×</button>
+        </div>
+        <nav aria-label="Central administrativa"></nav>
+        <a class="return" href="?" title="Voltar ao site"><span>Voltar ao site</span></a>
+      </aside>
+      <button id="veil" hidden aria-label="Fechar menu"></button>
+      <main>
+        <header>
+          <button id="toggle" aria-controls="sidebar" title="Menu lateral"></button
+          ><span class="classification">CENTRAL DEV</span>
+          <div class="spacer"></div>
+          <span id="identity"></span><button id="reload" title="Atualizar dados"></button
+          ><button id="expand" title="Alternar tela cheia"></button>
+        </header>
+        <div id="content">
+          <div class="heading">
+            <div>
+              <small id="section"></small>
+              <h1 id="title"></h1>
+            </div>
+            <div id="tools"></div>
+          </div>
+          <div id="view" aria-live="polite"></div>
+        </div>
+      </main>
+    </div>
+    <dialog id="drawer"></dialog>
+    <div id="feedback" role="status"></div>
+    </template>
+    <template id="painel-recuperar">
+    <div class="gate">
+      <section class="panel">
+        <i class="seal"></i>
+        <h1>Redefinir senha</h1>
+        <p role="status">Verificando link…</p>
+        <form hidden>
+          <label
+            >Nova senha<input
+              type="password"
+              autocomplete="new-password"
+              minlength="8" maxlength="128"
+              required /></label
+          ><button class="primary">Salvar nova senha</button>
+        </form>
+        <a href="?">Voltar ao site</a>
+      </section>
+    </div>
+    </template>
+  </body>
+</html>

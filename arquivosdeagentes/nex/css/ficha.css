@@ -1,0 +1,1689 @@
+#app .com-inv .gear-icon ~ .inv-card-title {
+  flex: 1;
+  min-width: 0;
+}
+:is(#app, #dlg) .gear-icon {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  margin-right: 3px;
+  overflow: visible;
+}
+:is(#app, #dlg) .gear-icon .space-count {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 3px;
+  border-radius: 9px;
+  background: #e9e8e6;
+  color: #111;
+  box-shadow: 0 0 0 1.5px #101010;
+  font: 700 calc(11px * var(--txt, 1)) / 1 var(--f-body);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  white-space: nowrap;
+}
+#dlg .preview-name .space-count {
+  font-size: calc(10px * var(--txt, 1));
+  min-width: 15px;
+  height: 15px;
+}
+#app .col-right .xp-card.xp-xshow > .org-x {
+  right: auto;
+  left: calc(var(--remove-x) - 11px);
+  top: calc(var(--remove-y) - 11px);
+  margin: 0;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  box-sizing: border-box;
+}
+#app .col-right article.hab2.xp-card {
+  & > .hab2-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 4px 8px 12px;
+    min-height: 60px;
+    box-sizing: border-box;
+  }
+  & .hab2-tit {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+  }
+  & .hab2-tit h4 {
+    font: 400 calc(15px * var(--txt, 1)) / 1.3 var(--f-title);
+    letter-spacing: 0;
+    text-align: left;
+    margin: 0;
+    padding: 0;
+    overflow-wrap: anywhere;
+  }
+  & .xp-pad {
+    padding: 2px 12px 12px;
+    gap: 0;
+  }
+  & .xp-pad > .hab2-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 3px 15px;
+    overflow: hidden;
+    margin: 0;
+    min-height: 40px;
+    padding-block: 7px;
+    box-sizing: border-box;
+  }
+  & .hab2-tags .hab2-tag {
+    position: relative;
+    display: block;
+    font: 600 calc(11px * var(--txt, 1)) / 1.5 var(--f-body);
+    letter-spacing: 0.035em;
+    color: var(--muted);
+    text-transform: uppercase;
+    background: none;
+    border: 0;
+    box-shadow: none;
+    border-radius: 0;
+    padding: 0;
+    margin: 0;
+    overflow: visible;
+  }
+  & .hab2-tags .hab2-tag + .hab2-tag:before {
+    content: "";
+    width: 3px;
+    height: 3px;
+    background: currentColor;
+    opacity: 0.72;
+    border-radius: 50%;
+    position: absolute;
+    left: -9px;
+    top: calc(0.75em - 2.5px);
+  }
+  & .xp-pad > .hab2-desc {
+    background: var(--panel-2, rgba(0, 0, 0, 0.24));
+    border: 1px solid color-mix(in srgb, var(--text) 7%, transparent);
+    border-radius: var(--r-sm);
+    padding: 10px 12px;
+    margin: 2px 0 0;
+    font: 400 calc(13px * var(--txt, 1)) / 1.55 var(--f-body);
+    color: var(--card-copy);
+    text-align: left;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  & .xp-pad > .hab2-desc:empty {
+    display: none;
+  }
+  & .xp-pad > :is(.hab2-foot, .use-grid, .tec-row) {
+    margin-top: var(--sp-2);
+  }
+}
+
+#app .com-inv .inv-cats .inv-cat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 9px 2px 6px;
+  min-width: 0;
+}
+#app .com-inv .inv-cats .inv-cat-n {
+  display: block;
+  font: 600 calc(11px * var(--txt, 1)) / 1.2 var(--f-body);
+  letter-spacing: 0.03em;
+  color: var(--muted);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+#app .com-inv .inv-cats .inv-cat em {
+  font: 400 calc(18px * var(--txt, 1)) / 1.1 var(--f-title);
+  color: var(--text);
+}
+
+/* Ficha • alinhamento das seções */
+:is(#app, #dlg, #archive) {
+  --nex-line: 1px solid color-mix(in srgb, var(--text) 11%, transparent);
+  --nex-corner: var(--r-sm, 8px);
+}
+#app .col-right :is(.rit-card, .anot-card).xp-card {
+  border-radius: var(--r-md, 12px);
+  min-width: 0;
+  overflow: hidden;
+}
+#app .col-right :is(.rit-card, .anot-card).xp-card > .xp-head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  box-sizing: border-box;
+  min-height: 60px;
+  height: auto;
+  padding: 8px 4px 8px 12px;
+  margin: 0;
+}
+#app .col-right .rit-card.xp-card .rit-body {
+  display: contents;
+}
+#app .col-right .rit-card.xp-card .rit-sigil {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  align-self: center;
+  margin: 0;
+  display: grid;
+  place-items: center;
+}
+#app .col-right .rit-card .rit-sigil .element-symbol {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#app .col-right .rit-card.xp-card .rit-title {
+  flex: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--sp-2);
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+#app .col-right :is(.rit-card .rit-title h3, .anot-card .xp-head h4) {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  margin: 0;
+  padding: 0;
+  font: 400 calc(16px * var(--txt, 1)) / 1.25 var(--f-title);
+  letter-spacing: 0;
+  text-align: left;
+}
+#app .col-right .anot-card .xp-head h4 {
+  flex: 1;
+}
+#app .col-right :is(.rit-card, .anot-card).xp-card .xp-head :is(.rit-chev, .xp-chev) {
+  position: relative;
+  inset: auto;
+  align-self: center;
+  margin: 0 0 0 auto;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+#app .col-right :is(.rit-card, .anot-card).xp-card .xp-pad {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-top: var(--nex-line);
+  padding: 12px;
+  min-width: 0;
+}
+#app .col-right :is(.rit-card, .anot-card) .xp-pad > * {
+  margin: 0;
+  min-width: 0;
+}
+#app .col-right .rit-card .rit-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 16px;
+  padding: 0;
+  border: 0;
+  align-items: start;
+  text-align: left;
+}
+#app .col-right .rit-card .rit-meta > span {
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font: 400 calc(14px * var(--txt, 1)) / 1.4 var(--f-body);
+  color: var(--text);
+}
+#app .col-right .rit-card .rit-meta > span:last-child:nth-child(odd) {
+  grid-column: 1/-1;
+}
+#app .col-right .rit-card .rit-meta b {
+  display: block;
+  color: var(--muted);
+  font: 400 calc(11px * var(--txt, 1)) / 1.4 var(--f-body);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+#app .col-right :is(.rit-card, .anot-card) .xp-pad .rit-desc {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: 400 calc(14px * var(--txt, 1)) / 1.55 var(--f-body);
+  overflow-wrap: anywhere;
+  text-align: left;
+  color: var(--card-copy, var(--text));
+}
+#app .col-right .anot-card .anot-desc img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--nex-corner);
+}
+#app .col-right .rit-card .rit-cast {
+  border-top: var(--nex-line);
+  padding-top: 10px;
+}
+#app .col-right .rit-card :is(.rit-rolls, .cast-grid) {
+  gap: 6px;
+}
+#app .col-right .rit-card .rit-rolls:empty {
+  display: none;
+}
+#app .col-right .rit-card :is(.use-btn, .roll-col) {
+  min-height: var(--h-action);
+  min-width: 0;
+  border-radius: var(--r-ctrl);
+  overflow-wrap: anywhere;
+}
+#app .col-mid :is(.sk-head, .sk-row) {
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+#app .col-mid .sk-row :is(.sk-extra input, .sk-tot, .sk-attr-wrap) {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+#app .col-mid .sk-row .sk-name strong {
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+#app :is(.main-tabs, .sub-tabs-sk, #pnav) > button {
+  min-width: 0;
+  text-align: center;
+  line-height: 1.2;
+}
+#app .col-right .hab2-chips {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-1);
+  padding: var(--sp-1);
+  background: var(--bg-card);
+  border: var(--bd-soft);
+  border-radius: var(--r-card);
+  @container actions (width < 22em) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+#app .col-right .hab2-chip {
+  min-height: var(--h-action);
+  padding: var(--sp-1) 1px;
+  min-width: 0;
+  font: var(--font-compact-action);
+  text-transform: none;
+  letter-spacing: normal;
+  border: none;
+  border-radius: var(--r-action);
+  color: var(--muted);
+  background: transparent;
+}
+#app .col-right :is(.rf-chip, .hab2-chip)[aria-pressed="true"] {
+  background: var(--tab-active-bg);
+  color: var(--tab-active-fg);
+  border-color: var(--tab-active-bg);
+}
+@media (hover: hover) and (pointer: fine) {
+  #app .col-right :is(.rf-chip, .hab2-chip)[aria-pressed="false"]:hover {
+    background: var(--accent-soft);
+    color: var(--text);
+    border-color: var(--muted);
+  }
+}
+:is(#app, #dlg, #archive) :is(.search-box, .rit-search, .archive-search) input {
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+#archive :is(.archive-action, .archive-search input),
+#dlg
+  :is(
+    .cat-q,
+    .form-grid-2
+      input:not(
+        [type="checkbox"],
+        [type="radio"],
+        [type="range"],
+        [type="file"],
+        [type="color"],
+        [type="hidden"]
+      ),
+    .form-grid-2 select
+  ) {
+  min-height: var(--h-action);
+  border-radius: var(--nex-corner);
+  box-sizing: border-box;
+}
+#dlg .form-grid-2 {
+  gap: var(--sp-3);
+}
+#dlg .form-grid-2.carga-item {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  row-gap: var(--sp-1);
+}
+#dlg .carga-item :is(.csel, input) {
+  margin: var(--sp-1) 0 0;
+}
+#dlg .carga-item .dlg-hint {
+  margin: 0;
+}
+#dlg .form-grid-2 > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#dlg .dlg-head h3 {
+  overflow-wrap: anywhere;
+  text-align: center;
+  line-height: 1.25;
+}
+#dlg textarea {
+  line-height: 1.5;
+  max-width: 100%;
+}
+:is(#app, #dlg, #archive)
+  :is(button, a, [role="button"], input, textarea, select):focus-visible {
+  outline: 2px solid var(--accent-hi, var(--text));
+  outline-offset: -3px;
+}
+@media (max-width: 390px) {
+  #dlg .form-grid-2 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  #dlg .form-grid-2:not(.carga-item) > * {
+    grid-column: 1/-1;
+  }
+  #app .col-right :is(.rit-card, .anot-card).xp-card .xp-pad {
+    padding-block: 10px;
+  }
+  #app .col-right .rit-card .rit-meta {
+    column-gap: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(#app, #archive, #dlg) :is(.xp-body, .xp-chev, .rit-chev, .mt-ind, .preview-card) {
+    transition-duration: 0.01ms;
+    animation-duration: 0.01ms;
+  }
+}
+/* Rituais • manter as texturas dos cabeçalhos e o fundo original de cada elemento. */
+#app .col-right .rit-card.xp-card > .rit-main {
+  min-height: 82px;
+}
+#app .col-right .rit-card.xp-card .xp-pad {
+  background: rgba(0, 0, 0, 0.22);
+}
+#app .col-right .rit-card.xp-card.el-Medo .xp-pad {
+  background: #11161d;
+}
+
+/* Uma coluna de largura igual por opção disponível. */
+#app .col-right .rit-card.xp-card .xp-pad .rit-rolls:not(:empty) {
+  display: grid;
+  grid-template-columns: none;
+  grid-template-rows: auto;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: stretch;
+  justify-content: stretch;
+  width: 100%;
+  gap: 6px;
+}
+#app .col-right .rit-card.xp-card .rit-rolls > .roll-col {
+  grid-column: auto;
+  justify-self: stretch;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: auto;
+  min-height: 58px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 8px 2px;
+  gap: 6px;
+  border-radius: var(--r-sm);
+  text-align: center;
+}
+#app .col-right .rit-card.xp-card .rit-rolls > .roll-col strong {
+  font: 600 calc(15px * var(--txt, 1)) / 1.15 var(--f-title);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#app .col-right .rit-card.xp-card .rit-rolls > .roll-col span {
+  font: 700 calc(clamp(10px, 2.9vw, 12px) * var(--txt, 1)) / 1.2 var(--f-body);
+  letter-spacing: 0.02em;
+  white-space: normal;
+}
+#app .rit-card.xp-card > .rit-drawer.xp-body {
+  display: grid;
+}
+#app .xp-card .xp-head :is(.xp-chev, .rit-chev) {
+  touch-action: pan-y pinch-zoom;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.nex-still) .stage[data-view="single"] #app > section:not(.swiping) {
+    transition: translate var(--motion-ui) var(--ease-enter);
+  }
+}
+body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
+  transition: none;
+}
+
+/* Mesmo acabamento das abas de combate e habilidades */
+#app .col-right :is(.com-inv .wp-card, article.hab2).xp-card {
+  background: var(--row);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  box-shadow: none;
+  overflow: hidden;
+}
+#app .col-right :is(.com-inv .wp-card, article.hab2).xp-card > .xp-head,
+#app .col-right :is(.com-inv .wp-card, article.hab2).xp-card .xp-pad {
+  background: transparent;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.nex-still) :is(#app, #dlg, #panel) :is(.xp-card, .preview-card) > .xp-body {
+    transition: grid-template-rows var(--motion-expand) var(--ease-section), opacity var(--motion-ui) var(--ease-section), visibility 0s linear var(--motion-expand);
+  }
+  body:not(.nex-still) :is(#app, #dlg, #panel) .xp-open > .xp-body {
+    transition-delay: 0s;
+  }
+  body:not(.nex-still) :is(#app, #dlg, #panel) .xp-body > .xp-in {
+    translate: 0 -4px;
+    transition: translate var(--motion-expand) var(--ease-section);
+  }
+  body:not(.nex-still) :is(#app, #dlg, #panel) .xp-open > .xp-body > .xp-in {
+    translate: none;
+  }
+  body:not(.nex-still) :is(#app, #dlg, #panel) :is(.preview-toggle,.xp-chev,.rit-chev) svg {
+    transition: transform var(--motion-expand) var(--ease-section);
+  }
+}
+
+/* Padrao visual da ficha: rotulos >= 10px e raios consistentes. */
+#app .dt-box > span {
+  font: 700 calc(11px * var(--txt, 1)) / 1.15 var(--f-body);
+  letter-spacing: normal;
+  white-space: normal;
+  text-wrap: balance;
+}
+#app .dt-box strong {
+  font-family: var(--f-body);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+#app .status-strip small {
+  font: 700 calc(11px * var(--txt, 1)) / 1.35 var(--f-body);
+  color: var(--muted);
+  letter-spacing: .035em;
+}
+#app .res-row {
+  border-radius: var(--r-ctrl);
+}
+#app .main-tabs,
+#app .sub-tabs-sk {
+  border-radius: var(--r-panel);
+}
+#app :is(.main-tabs, .sub-tabs-sk) > :is(button, .mt-ind) {
+  border-radius: var(--r-ctrl);
+}
+@media (pointer: coarse) {
+  #app .dt-step {
+    position: relative;
+  }
+  #app .dt-step::after {
+    content: "";
+    position: absolute;
+    inset: -9px;
+  }
+}
+
+/* Um unico padrao para catalogos e para os cartoes de armas, inventario, habilidades e rituais. */
+#app .col-right :is(.wp-top, .inv-card-top, .hab2-top, .rit-main) {
+  box-sizing: border-box;
+  min-height: 60px;
+  height: auto;
+  padding: 8px 4px 8px 12px;
+  gap: 10px;
+  align-items: center;
+}
+#app .col-right :is(.wp-card, .inv-card, .hab2, .rit-card) {
+  border-radius: var(--r-panel);
+}
+#app .col-right :is(.wp-card, .inv-card, .hab2, .rit-card) .xp-head :is(h3, h4) {
+  font-size: calc(15px * var(--txt, 1));
+  line-height: 1.3;
+  margin: 0;
+}
+#app .col-right :is(.org-grid, .rl-list) {
+  gap: var(--sp-2);
+}
+#app #hl {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sp-2);
+}
+#app .col-right .rit-card .rit-main.xp-head {
+  min-height: 60px;
+  height: auto;
+  padding-block: var(--sp-2);
+}
+/* O gap do grupo já separa os cartões. */
+#app #hl > *,
+#app .col-right :is(.org-grid, .rl-list, .cb-blk) > .xp-card {
+  margin-block: 0;
+}
+#app .col-right .xp-card > :is(.wp-top, .inv-card-top) {
+  gap: 10px;
+}
+#app .col-right .gear-icon {
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  justify-content: center;
+  align-items: center;
+}
+#app .col-right .gear-icon {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+#app .col-right .rit-fil {
+  background: var(--bg-card);
+  border: var(--bd-soft);
+  padding: var(--sp-3);
+  gap: var(--sp-3);
+  border-radius: var(--r-card);
+  & .rf-row, & .rf-grid { gap: var(--sp-2); }
+  & .rf-lbl {
+    display: flex;
+    align-items: center;
+    font: var(--font-compact-action);
+    color: var(--muted);
+    letter-spacing: .06em;
+    gap: var(--sp-2);
+    & b { order: 1; color: var(--text); letter-spacing: normal; text-transform: none; }
+  }
+  & .rf-clear {
+    min-height: var(--h-action);
+    width: 100%;
+    background: var(--bg-ctrl);
+    border-radius: var(--r-action);
+    color: var(--text);
+    border: var(--bd-ctrl);
+    text-decoration: none;
+    font: var(--font-label);
+  }
+}
+#app .col-right .sec-hint {
+  margin: 0 0 var(--sp-1);
+  font: var(--font-hint);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+/* Na ficha compacta, as ações de combate ficam visíveis sem rolagem. */
+@media (max-height: 560px), (max-height: 700px) and (max-width: 359px) {
+  #app .com-inv .sec-hint { display: none; }
+}
+#app .col-right .rit-search {
+  background: var(--bg-ctrl);
+  padding-inline: var(--sp-3);
+  & input { font: var(--field-font); letter-spacing: normal; }
+  & > svg, & .rs-clear svg {
+    width: var(--icon-action);
+    height: var(--icon-action);
+    stroke-width: var(--icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  & .rs-clear {
+    width: var(--h-ctrl);
+    height: var(--h-ctrl);
+    margin-inline-end: calc(-1 * var(--sp-2));
+    border-radius: var(--r-action);
+  }
+  &:focus-within { border-color: var(--accent-hi); }
+}
+@container actions (width < 340px) {
+  #app .col-right .rit-top .rit-search {
+    padding-inline: var(--sp-2);
+    gap: var(--sp-1);
+    & > svg { display: none; }
+    & .rs-clear { margin-inline-end: -4px; }
+  }
+}
+#app .col-right .hab2-top::before {
+  content: none;
+}
+#app .col-right :is(.hab2, .hab2.passiva, .item-card.hab-card) {
+  border: var(--item-border);
+  border-radius: var(--r-panel);
+  background: var(--bg-card);
+  box-shadow: none;
+}
+#app .col-right .hab2 .hab2-top {
+  padding-left: 14px;
+}
+#app .col-right .hab2 .hab2-top h4 {
+  font-family: var(--f-title);
+  font-size: calc(15px * var(--txt, 1));
+}
+#app .col-right :is(.wp-card, .inv-card, .hab2, .rit-card) .xp-pad {
+  padding: 10px 12px 12px;
+  gap: 10px;
+}
+#app .col-right :is(.inv-desc, .hab2-desc, .rit-desc) {
+  font-size: calc(13px * var(--txt, 1));
+  line-height: 1.55;
+}
+/* catalogos */
+#dlg.cat-dlg .preview-item {
+  min-height: 52px;
+  gap: 10px;
+}
+#dlg.cat-dlg .preview-name {
+  font-size: calc(14px * var(--txt, 1));
+}
+#dlg.cat-dlg :is(.gear-icon, .preview-badge) {
+  box-sizing: border-box;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  margin: 0;
+  display: inline-grid;
+  place-items: center;
+}
+#dlg.cat-dlg .preview-badge {
+  border-radius: var(--r-ctrl);
+}
+#dlg.cat-dlg .cat-top .cat-categories {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+#dlg.cat-dlg .cat-top .cat-categories > button.mini-btn {
+  grid-column: auto;
+  min-width: 0;
+  padding-inline: 2px;
+  font-size: calc(clamp(11px, 3.35cqw, 12px) * var(--txt, 1));
+  letter-spacing: 0;
+}
+#dlg.cat-dlg .cat-top {
+  container: filtros / inline-size;
+}
+/* alinhamento: nomes na mesma coluna, filtros de largura igual, anotacoes no padrao dos cartoes */
+#dlg.cat-dlg .preview-name:has(.gear-icon) {
+  column-gap: 10px;
+}
+#dlg.cat-dlg .cat-top :is(.cat-subs, #ppChips) {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-template-columns: none;
+}
+#dlg.cat-dlg .cat-top :is(.cat-subs, #ppChips) > button.mini-btn {
+  grid-column: auto;
+  min-width: 0;
+  width: 100%;
+  padding-inline: 2px;
+  font-size: calc(clamp(11px, 3.35cqw, 12px) * var(--txt, 1));
+  letter-spacing: 0;
+}
+/* Mais espaço para nomes compridos quando o texto está ampliado. */
+@container filtros (width < 30em) {
+  #dlg.cat-dlg .cat-top .cat-categories,
+  #dlg.cat-dlg .cat-top #ppChips:has(> :nth-child(4)) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container filtros (width >= 23em) {
+  #dlg.cat-dlg .cat-top .cat-categories:has(> :nth-child(9)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container actions (width < 332px) or (width < 20em) or ((width > 365px) and (width < 25em)) {
+  .stage #app .col-right > .main-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, 40px);
+    gap: var(--sp-1);
+    height: auto;
+    flex: none;
+  }
+  .stage #app .main-tabs .mt-ind {
+    inset: 0;
+    width: auto;
+    grid-area: 1 / 1 / 2 / 2;
+  }
+  .stage #app .main-tabs:has(button.on:nth-of-type(even)) .mt-ind {
+    grid-column: 2 / 3;
+  }
+  .stage #app .main-tabs:has(button.on:nth-of-type(n+3)) .mt-ind {
+    grid-row: 2 / 3;
+  }
+}
+#app .col-right .anot-card .item-top.xp-head {
+  box-sizing: border-box;
+  min-height: 60px;
+  height: auto;
+  padding: 8px 4px 8px 12px;
+  gap: 10px;
+  display: flex;
+  align-items: center;
+}
+#app .col-right .anot-card .item-top h4 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: calc(15px * var(--txt, 1));
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+#app .col-right .anot-card .item-top::before {
+  content: "\270E";
+  flex: none;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 40px;
+  height: 40px;
+  border: 1px solid color-mix(in srgb, var(--text) 18%, transparent);
+  border-radius: var(--r-ctrl);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  font-size: calc(18px * var(--txt, 1));
+}
+#app .col-right .anot-card {
+  border-radius: var(--r-panel);
+}
+#app .col-right .anot-card .xp-pad {
+  padding: 10px 12px 12px;
+  gap: 10px;
+}
+#app .col-right .anot-card .rit-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  border-top: 0;
+  margin: 0;
+  padding-top: 0;
+  gap: var(--sp-2);
+}
+#app .col-right .anot-card .rit-actions > span {
+  display: none;
+}
+#app .col-right .anot-card .rit-actions > .mini-btn {
+  flex: 1 1 0;
+  border-radius: var(--r-md);
+  min-height: var(--h-action);
+}
+#app .col-right .anot-card .anot-desc {
+  font-size: calc(13px * var(--txt, 1));
+  line-height: 1.55;
+}
+#app .col-right .cb-blk[data-blk="alist"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+#app .col-right .cb-blk[data-blk="alist"] > * {
+  margin-block: 0;
+}
+/* Botões de habilidade, arma e item usam a altura da aba. */
+#app .col-right :is(.hab2, .wp-card, .inv-card) {
+  & .use-grid {
+    box-sizing: border-box;
+    gap: var(--sp-1);
+    padding: 3px;
+    border: 1px solid transparent;
+    background: transparent;
+    box-shadow: none;
+  }
+  & .use-btn {
+    box-sizing: border-box;
+    height: var(--h-tab);
+    min-height: var(--h-tab);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    padding: 0 var(--sp-2);
+    font: 700 calc(11px * var(--txt, 1)) / 1.2 var(--f-title);
+    letter-spacing: -0.165px;
+    text-align: center;
+    & :is(b, em) {
+      font: inherit;
+      margin: 0;
+      white-space: nowrap;
+    }
+    &:is(:disabled, [aria-disabled="true"]) { opacity: 1; }
+    &:active:not(:disabled) { opacity: 0.7; }
+  }
+  /* A grade já define o espaço entre as colunas de ataque e munição. */
+  & .wp-ammo > .use-btn.sm {
+    margin: 0;
+    height: auto;
+    min-height: var(--h-action);
+    padding: var(--sp-1);
+    font-size: calc(13px * var(--txt, 1));
+    letter-spacing: normal;
+    text-transform: none;
+    & b {
+      letter-spacing: inherit;
+      text-transform: inherit;
+      white-space: normal;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+    }
+    @container actions (max-width: 352px) {
+      font-size: calc(12px * var(--txt, 1));
+    }
+  }
+}
+/* Grimorio: cada ritual com o fundo do seu elemento */
+#dlg.cat-dlg .preview-card:has(.preview-element[aria-label="Sangue"]) {
+  background: #4d0d0b;
+}
+#dlg.cat-dlg .preview-card:has(.preview-element[aria-label="Morte"]) {
+  background: #0b0b0c;
+}
+#dlg.cat-dlg .preview-card:has(.preview-element[aria-label="Energia"]) {
+  background: #1d0733;
+}
+#dlg.cat-dlg .preview-card:has(.preview-element[aria-label="Conhecimento"]) {
+  background: #241804;
+}
+#dlg.cat-dlg .preview-card:has(.preview-element[aria-label="Medo"]) {
+  background: #11161d;
+}
+#dlg.cat-dlg .preview-card:has(.preview-element) .preview-row > button {
+  background: transparent;
+}
+#dlg.cat-dlg .preview-card:has(.preview-element) .preview-name {
+  text-shadow:
+    0 1px 3px #000,
+    0 0 8px #000;
+}
+#dlg.cat-dlg .preview-card:has(.preview-element) .preview-badge {
+  background: #0009;
+  text-shadow: none;
+}
+/* A máscara mantém a silhueta e acompanha a cor dos círculos no tema ativo. */
+:is(#app, #dlg) .element-symbol {
+  display: inline-block;
+  flex: none;
+  background-color: currentColor;
+  mask-position: center;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  filter: none;
+  pointer-events: none;
+}
+#dlg .preview-card .preview-element {
+  scale: 1.65;
+  color: var(--accent-hi);
+}
+#app .col-right .rit-card .rit-sigil .element-symbol {
+  color: #fff;
+  scale: 1.25;
+}
+#dlg.cat-dlg .preview-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 58px;
+}
+
+/* Aparência compartilhada. A cor dos rituais vem do elemento. */
+:is(#app, #dlg) :is(.use-btn, .mini-btn[data-a="cast"]) {
+  border: 0;
+  border-radius: var(--r-ctrl);
+  clip-path: none;
+  box-shadow: var(--shadow-1);
+  font-family: var(--f-title);
+  font-weight: 700;
+  text-transform: uppercase;
+  & :is(b, em) {
+    font-family: var(--f-title);
+    color: inherit;
+  }
+  &:not([class*="el-"]) {
+    background: var(--tab-active-bg);
+    color: var(--tab-active-fg);
+    &:is(:disabled, .low) {
+      background: var(--bg-card);
+      color: var(--muted);
+      border: var(--bd-soft);
+      box-shadow: none;
+    }
+  }
+  &[class*="el-"] {
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+  }
+  &:hover:not(:disabled, .low) { filter: brightness(0.92); }
+  &[class*="el-"]:hover:not(:disabled, .low) { filter: brightness(1.25); }
+  &:focus-visible {
+    outline: 2px solid var(--tab-active-bg);
+    outline-offset: 2px;
+  }
+}
+
+/* Reserva espaço para vida, sanidade e esforço em celulares curtos.
+   A roda usa a menor dimensão disponível e a coluna continua rolável. */
+@media (max-width: 700px) and (orientation: portrait) {
+  .stage[data-view="single"] #app .col-left > .attribute-space {
+    container-type: size;
+    flex: 1 1 0;
+    min-height: min(170px, 70vw);
+    max-height: 345px;
+  }
+  .stage[data-view="single"] #app .col-left > .attribute-space .pentagram-box {
+    width: min(100cqw, 105cqh, 362px);
+  }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  .stage[data-view="single"]:not(.immersive) {
+    padding-block: max(4px, env(safe-area-inset-top)) max(4px, env(safe-area-inset-bottom));
+    --space: 4px;
+    --field-height: 24px;
+    /* Deixa espaço para a última barra quando a fonte está ampliada. */
+    & #app .col-left > .attribute-space { min-height: clamp(132px, 25.5dvh, 144px); }
+  }
+}
+
+#app .id-fields input:not(:focus) { text-overflow: ellipsis; }
+
+#app .attr-node input:not([data-digits="3"], [data-digits="4"]) {
+  font-size: clamp(19px, 10cqw, 31px);
+}
+#app .attr-node input {
+  line-height: 1;
+  height: clamp(19px, 10cqw, 31px);
+  margin-block: 0;
+}
+#app .attr-node > span {
+  font-family: var(--f-body);
+  font-size: calc(clamp(8px, 3.3cqw, 11px) * min(var(--txt, 1), 1.2));
+  letter-spacing: 0;
+}
+#app .attr-node > button {
+  margin-block: 0;
+  font-size: calc(clamp(12px, 6cqw, 18px) * min(var(--txt, 1), 1.1));
+}
+/* A linha já controla a altura disponível em cada layout. */
+#app .res-bar,
+#app .res-bar > .res-step {
+  height: auto;
+  align-self: stretch;
+  min-height: 0;
+}
+/* O título e a segunda linha têm centros fixos. A altura dos campos
+   de toque e a dos três marcadores não deslocam o texto nem as setas. */
+#app .res-mid {
+  --titulo-recurso: calc(12px * var(--txt, 1));
+  flex: 1 1 0;
+  min-width: 0;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: min(18px, 16px * var(--txt, 1)) min(22px, 20px * var(--txt, 1));
+  place-items: center;
+  align-content: center;
+}
+#app .res-mid .res-title {
+  font-size: min(var(--titulo-recurso), 8.4cqw);
+  letter-spacing: clamp(0px, 5cqw - .61em, .08em);
+  line-height: 1.1;
+  white-space: nowrap;
+  text-align: center;
+}
+#app .res-longa .res-title {
+  font-size: min(var(--titulo-recurso), 7.25cqw);
+  letter-spacing: 0;
+}
+#app .res-mid .res-vals {
+  margin-top: 0;
+  width: min(100%, 6.5em);
+  & input { min-width: 0; width: 100%; }
+}
+/* Aproximar os rótulos da lista sem deslocar as colunas. */
+#app .col-mid .sk-head {
+  padding-bottom: var(--sp-2);
+  margin-bottom: calc(-1 * var(--sp-1));
+  box-shadow: inset 0 -1px var(--line-soft);
+}
+#app .sk-head,
+#app .sk-head span {
+  font-family: var(--f-body);
+  font-size: calc(11px * min(var(--txt, 1), 1.08));
+  line-height: calc(13.5px * min(var(--txt, 1), 1.08));
+  letter-spacing: 0;
+}
+
+@container skills (min-width: 400px) {
+  #app .sk-head span { font-size: calc(12px * min(var(--txt, 1), 1.08)); }
+}
+@container skills (min-width: 340px) {
+  #app .col-mid :is(.sk-row, .sk-head) { padding-inline: 10px; }
+}
+@container skills (max-width: 315px) {
+  #app .sk-head span { font-size: calc(10px * min(var(--txt, 1), 1.08)); }
+}
+
+/* Só os dados e a margem de toque devem lançar um teste. */
+#app .sk-name .sk-dots { min-width: 24px; }
+#app .sk-name .sk-die-ico { width: 16px; height: 16px; }
+
+/* Manter a largura útil ao filtrar perícias, ampliar texto ou abrir cartões. */
+#app > .col-left,
+#app .col-mid .sk-scroll,
+#app .col-right > .panel-scroll,
+#dlg.cat-dlg .dlg-body {
+  scrollbar-gutter: stable;
+}
+#app .col-right > .main-tabs,
+#app .col-mid > .sub-tabs-sk { flex-shrink: 0; }
+
+/* Carga e defesas ficam juntas, com mais espaço antes dos catálogos. */
+#app .panel-scroll.com-inv.cb {
+  row-gap: var(--sp-3);
+}
+#app .com-inv > .cb-statblk + :is(.combat-part, .combat-group) {
+  margin-top: var(--sp-2);
+}
+#app .com-inv > .cb-statblk .cb-stat {
+  padding-block: var(--sp-3);
+  gap: var(--sp-2);
+}
+#app .com-inv .inv-load { padding-block: var(--sp-3); }
+#app .com-inv .combat-grip { gap: var(--sp-3); }
+
+/* A barra de quatro abas define o tamanho comum da navegação. */
+.stage #pnav > button > span,
+.stage #app :is(.main-tabs, .sub-tabs-sk) > button {
+  font-size: calc(clamp(10.5px, 2.85vw, 12px) * var(--txt, 1));
+}
+
+:is(#app .col-mid, #dlg .pf-pericias) .sk-row .sk-tot {
+  padding-block-start: .125em;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+/* Perícias no celular. A ficha e o guia mantêm suas grades originais. */
+@media (max-width: 699px) {
+  :is(#app .col-mid, #dlg .pf-pericias) {
+    & .sk-head { color: var(--text); }
+    & .sk-head span { color: inherit; }
+    & .sk-row {
+      & .sk-name strong { font-weight: 700; }
+      & .sk-dots, & .sk-extra { color: var(--muted); }
+      & .sk-tot { color: var(--text); }
+      &:active { border-color: var(--accent-hi); }
+    }
+  }
+  #app .sk-row {
+    & .sk-extra input {
+      border-bottom-color: var(--muted);
+      &:focus { border-color: var(--accent-hi); }
+    }
+    & .csel-arrow { color: var(--text); opacity: 1; }
+  }
+}
+
+@media (max-width: 520px) {
+  .stage .sheet-title small { line-height: 1.1045; letter-spacing: normal; }
+}
+#archiveGrid .meter-face { color: #fff; }
+.sk-tabela { display: contents; }
+
+/* Configurações da ficha */
+#dlg .dlg-body:has(> .cfg-nav) {
+  padding-top: 0;
+  scroll-padding-top: 84px;
+  & .cfg-nav {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding-block: var(--sp-3);
+    background: var(--dlg-bg);
+  }
+  & .cfg-tabs {
+    margin: 0;
+    border: var(--bd-soft);
+    box-shadow: var(--hair);
+    background: var(--bg-card);
+  }
+  & .cfg-tab-btn {
+    font: var(--font-tab);
+    min-height: var(--h-action);
+  }
+  & .cfg-card:last-child, & .cfg-field:last-child { margin-bottom: 0; }
+  & .theme-grp {
+    font: var(--font-kicker);
+    letter-spacing: var(--ls-section);
+    color: var(--card-copy);
+  }
+  & .cfg-hint, & .cfg-lbl small, & .leitura small, & .chk-txt small {
+    font: var(--font-hint);
+    color: var(--card-copy);
+    text-align: left;
+  }
+  & .cfg-hint { margin: 0 0 var(--sp-3); }
+  & .cfg-lbl, & .leitura strong, & .chk-txt b { font: var(--font-label); }
+  & .leitura {
+    margin: 0;
+    & legend {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      clip-path: inset(50%);
+      overflow: hidden;
+    }
+    & label {
+      text-align: left;
+      background: var(--bg-card);
+      border: var(--bd-soft);
+      padding: var(--sp-3);
+    }
+    & label:has(:checked) { background: var(--accent-soft); border-color: var(--accent-hi); }
+    & input { accent-color: var(--tab-active-bg); }
+  }
+  & .cfg-card .bg-sw {
+    position: relative;
+    height: auto;
+    min-height: 68px;
+    & span {
+      font: var(--font-kicker);
+      padding: 6px 8px;
+      background: #000b;
+    }
+    &.on::after {
+      content: "✓";
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 20px;
+      height: 20px;
+      display: grid;
+      place-items: center;
+      background: var(--tab-active-bg);
+      color: var(--tab-active-fg);
+      border-radius: 50%;
+      font: bold 14px/1 var(--f-body);
+    }
+  }
+  & .bonus-3 input, & .zero-grid button, & .cfg-row button { min-height: var(--h-action); }
+  & .cfg-reset .cfg-wide { margin: 0; }
+  @media (max-height: 480px) {
+    & .cfg-nav { padding-block: var(--sp-1); position: static; }
+    & .cfg-tab-btn { min-height: var(--h-ctrl); }
+    scroll-padding-top: var(--sp-2);
+  }
+}
+@media (max-width: 359px) {
+  #dlg[data-title="Configurações"] #dialogTitle {
+    font-size: min(5vw, calc(var(--fs-title-window) * var(--txt, 1)));
+    letter-spacing: normal;
+  }
+}
+
+/* O indicador ocupa a mesma célula do botão selecionado. */
+#dlg :is(.cfg-tabs, .seg[data-grupo]) {
+  position: relative;
+  & .mt-ind {
+    position: absolute;
+    grid-row: 1 / span 1;
+    inset: 0;
+    border-radius: var(--r-ctrl);
+    background: var(--tab-active-bg);
+    box-shadow: var(--hair);
+    pointer-events: none;
+  }
+  & > button {
+    position: relative;
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
+    transition: none;
+    &:not(.on) { color: var(--muted); }
+    &.on { color: var(--tab-active-fg); }
+    &:not(.on):hover { color: var(--text); }
+  }
+}
+
+#dlg .cfg-escala { display: none; }
+
+/* Resolver as unidades de contêiner na coluna, antes de herdar a escala nas abas. */
+@property --escala-coluna {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+/* Celular deitado com as três colunas do computador. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .stage:is([data-view="triple"], [data-view="dual"]) ~ #dlg .cfg-escala {
+    display: grid;
+    gap: var(--sp-2);
+    margin-block: var(--sp-3);
+    & .cfg-ajuste { align-items: center; }
+    & .cfg-ajuste button { flex: 0 0 44px; font-size: 20px; }
+    & .cfg-escalas { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: var(--sp-2); }
+    & button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+    & .cfg-slider > div { margin-bottom: 0; }
+    & label { font: inherit; text-transform: none; letter-spacing: inherit; }
+    & input {
+      display: block;
+      width: 100%;
+      height: 36px;
+      padding: 0;
+      margin: 0;
+      border: 0;
+      background: linear-gradient(var(--line), var(--line)) center / 100% 5px no-repeat;
+      cursor: pointer;
+    }
+    & button { min-height: 44px; }
+    & .cfg-hint { grid-column: 1 / -1; margin: 0; }
+  }
+  .stage:is([data-view="triple"], [data-view="dual"]) {
+    top: var(--visible-top, 0px);
+    padding-block-start: max(5px, env(safe-area-inset-top));
+    row-gap: 2px;
+  }
+  .stage:is([data-view="triple"], [data-view="dual"]) ~ :is(#dlg, #cpDlg)[open] {
+    inset-block: var(--visible-top, 0px) var(--keyboard-inset, 0px);
+    max-height: calc(var(--visible-height, 100dvh) - 16px);
+    margin-block: auto;
+  }
+  .stage:is([data-view="triple"], [data-view="dual"]) > header {
+    /* O toque no limite inferior pertence à ferramenta, acima das abas. */
+    z-index: 2;
+    padding-bottom: 2px;
+
+    & .sheet-title { gap: 7px; }
+    & .sheet-title .arq-sym { width: 24px; height: 24px; }
+    & .sheet-title > div {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    & .sheet-title small {
+      flex: none;
+      font-size: calc(9px * var(--txt, 1));
+      letter-spacing: .1em;
+      padding-right: 10px;
+      border-right: var(--bd-ctrl);
+    }
+    & .sheet-title strong {
+      font-size: calc(15px * var(--txt, 1));
+      line-height: 1.2;
+    }
+    & .hdr-tools {
+      gap: 18px;
+      margin-inline-end: 9px;
+    }
+    & .hdr-tools .ico-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      margin: 0;
+    }
+    & .hdr-tools .ico-btn::before {
+      top: 50%;
+      height: 36px;
+    }
+    & .hdr-tools [data-a="inicio"]::after { right: -10px; }
+    & .hdr-tools svg { width: 14px; height: 14px; }
+  }
+  @media (max-width: 520px) {
+    .stage:is([data-view="triple"], [data-view="dual"]) .sheet-title small { display: none; }
+  }
+
+  .stage:is([data-view="triple"], [data-view="dual"]) #app {
+    container-type: size;
+    grid-template-columns: minmax(0, 28.5fr) minmax(0, 32fr) minmax(0, 39.5fr);
+    /* A área útil começa abaixo do cabeçalho. O teclado pode cobrir parte
+       dela durante a edição sem mudar a escala da ficha. */
+    & > section {
+      --altura-ficha: calc(100cqh + var(--keyboard-inset, 0px) + var(--visible-top, 0px));
+      --ajuste: min(1, tan(atan2(100cqw, 1200px)), tan(atan2(var(--altura-ficha), 480px)));
+      --escala-coluna: calc(var(--ajuste) * var(--escala-paisagem, 1));
+      zoom: var(--escala-coluna);
+    }
+
+    & .col-left {
+      gap: 4px;
+      overflow-y: auto;
+    }
+    & .id-wrap { padding: 0; }
+    & .id-fields { gap: 0; }
+    & .id-fields .csel-btn {
+      height: calc(24px + (var(--txt, 1) - 1) * 12px);
+    }
+    & .id-fields .csel-val {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.1;
+    }
+    & .attribute-space {
+      container-type: size;
+      flex: 1 1 0;
+      min-height: 156px;
+    }
+    & .attribute-space .pentagram-box {
+      width: min(100cqw, 104cqh, 360px);
+      scale: 1;
+    }
+    & .pentagram-svg polygon {
+      transform-box: fill-box;
+      transform-origin: center;
+      scale: 1.12;
+    }
+    & .pentagram-svg polygon[fill="none"] { opacity: .4; }
+    & .attr-node {
+      & input {
+        width: 24cqw;
+        height: 10.8cqw;
+        font-size: 10.8cqw;
+        line-height: 1;
+      }
+      & input[data-digits="3"] { font-size: 8cqw; }
+      & input[data-digits="4"] { font-size: 6.6cqw; }
+      & > span {
+        color: var(--hex-text, #fff);
+        font-size: 3.65cqw;
+        line-height: 1;
+      }
+      & button {
+        font-size: 6.4cqw;
+        line-height: 1;
+        letter-spacing: 0;
+      }
+      & button::after {
+        inset: -3cqw auto auto 50%;
+        width: max(48px, 27cqw);
+        height: max(30px, 15cqw);
+      }
+    }
+    & .status-strip > div {
+      padding-block: 2px;
+      min-height: 40px;
+    }
+    & .res-row { min-height: 36px; }
+    & .res-mid { grid-template-rows: 15px 19px; }
+    & .res-bar { padding-inline: 3px; }
+    & .res-step {
+      min-width: clamp(32px, 30cqw - 52px, 44px);
+      line-height: 1;
+    }
+    & .res-dots { gap: 5px; }
+    /* Uma grade comum mantém os títulos alinhados aos controles. */
+    & .col-mid :is(.sk-head, .sk-row) {
+      grid-template-columns: minmax(0, 1fr) clamp(42px, 13cqw, 56px) clamp(54px, 16cqw, 66px)
+        clamp(38px, 11cqw, 48px) clamp(34px, 10cqw, 46px);
+      column-gap: clamp(4px, 1.5cqw, 9px);
+      padding-inline: clamp(6px, 2.5cqw, 12px);
+    }
+    & .sk-head {
+      padding-block: 2px 6px;
+      margin-bottom: 0;
+    }
+    & .sk-head span {
+      font-size: clamp(10px, 3cqw, 12px);
+      letter-spacing: 0;
+    }
+    & .sk-scroll { gap: 6px; }
+    & .sk-row {
+      padding-block: 5px;
+      & .sk-name { gap: 3px; }
+      & .sk-dots::before { inset: -2px min(-4px, 100% - 50px) -6px -5px; }
+      & .star-btn::after { inset: -11px -2px; }
+      & .csel-btn::after { inset: -13px -2px; }
+    }
+    & .xp-head :is(.xp-chev, .rit-chev) { position: relative; }
+    & .xp-head :is(.xp-chev, .rit-chev)::after {
+      content: "";
+      position: absolute;
+      inset: -5px;
+    }
+  }
+}
+
+/* Alvos de toque independentes do tamanho de texto escolhido. */
+@media (pointer: coarse) {
+  .stage[data-view="single"] #app {
+    & .res-step { min-width: 44px; }
+    & .id-fields .csel-btn { min-height: 36px; }
+  }
+}
+
+/* Na ficha curta, os quatro campos ocupam duas linhas ao lado da foto. */
+@media (width < 359px) and (height < 760px) and (orientation: portrait) {
+  .stage[data-view="single"] #app .col-left {
+    gap: 4px;
+    & .id-wrap { padding: 0; gap: 8px; }
+    & .avatar { width: 60px; height: 60px; }
+    & .id-fields {
+      display: grid;
+      grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+      gap: 0 8px;
+    }
+    & .id-fields > * { min-width: 0; }
+    & .id-fields input, & .id-fields .csel-btn {
+      min-height: 36px;
+      font-size: min(5.6vw, 16px * var(--txt, 1));
+    }
+    & [data-field="origem"]:has(+ .id-row-split > :nth-child(2)) { grid-column: 1 / -1; }
+    & .id-row-split:has(> :nth-child(2)) {
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    & .id-fields .csel-val { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    & .id-wrap:has(.id-row-split > :nth-child(2)) .id-fields :is(input, .csel-btn) { min-height: 32px; }
+    & .status-strip > div { min-height: 44px; padding: 3px 1px; }
+    @media (max-height: 630px) {
+      & .attr-node > button { font-size: min(6.5cqw, 15px); }
+    }
+    & .status-strip small { letter-spacing: 0; }
+    .leitura-fonte & .status-strip small { font-size: min(3.55vw, 11px * var(--txt, 1)); }
+    & .id-fields .csel-val { font-size: inherit; }
+  }
+}
+
+@media (pointer: coarse) and (width < 312px), (orientation: landscape) and (max-height: 560px) {
+  /* A escala manual também pode estreitar a lista. O nome e o dado ficam
+     acima dos valores para manter os controles na tela sem rolagem lateral. */
+  @container skills (width < 310px) or (width < 20em) {
+    .stage[data-view] #app > .col-mid {
+      & .sub-tabs-sk > button {
+        min-height: 36px;
+        font-size: min(6.9cqw, 12px * var(--txt, 1));
+        line-height: 1.2;
+      }
+      & .sk-tabela { display: contents; }
+      & :is(.sk-scroll, .sk-head) { width: 100%; min-width: 0; max-width: 100%; }
+      & .sk-tabela :is(.sk-head, .sk-row) {
+        grid-template-columns: minmax(0, 23fr) minmax(0, 32fr) minmax(0, 22fr) minmax(0, 23fr);
+        column-gap: 2px;
+        padding-inline: 3px;
+      }
+      & .sk-head {
+        margin-bottom: 0;
+        padding-block: 0 4px;
+        & span { font-size: min(6cqw, 11px * var(--txt, 1)); text-align: center; }
+        & span:first-child { position: absolute; white-space: nowrap; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+      }
+      & .sk-row {
+        --fonte-pericia: min(9cqw, 14px * var(--txt, 1));
+        flex: none;
+        padding-block: 2px 4px;
+        row-gap: 1px;
+        & .sk-name {
+          grid-column: 1 / -1;
+          flex-direction: row;
+          justify-content: space-between;
+          align-items: center;
+          gap: 2px;
+          padding-inline: 4px 6px;
+        }
+        & .sk-name strong, & .sk-extra input, & .sk-tot, & .sk-attr-wrap .csel-val {
+          font-size: var(--fonte-pericia);
+          line-height: 1.2;
+        }
+        & .sk-name .sk-dots {
+          flex: none;
+          min-width: 38px;
+          min-height: 32px;
+          max-width: 48%;
+          justify-content: flex-end;
+        }
+        & .sk-name .sk-dots:has(:nth-child(5)) .sk-die-ico {
+          width: min(20px, 8cqw);
+          height: min(20px, 8cqw);
+        }
+        & .sk-name .sk-dots::before { inset: 0 -2px 0 0; }
+        & :is(.star-btn, .sk-attr-wrap, .csel-btn, .sk-extra input, .sk-tot) {
+          min-height: 34px;
+          height: auto;
+          padding: 0;
+        }
+        & .sk-attr-wrap .csel-btn { gap: 2px; letter-spacing: 0; }
+        & .sk-attr-wrap .csel-arrow { position: static; }
+        & .sk-attr-wrap .csel-btn .csel-val { font-size: min(8.2cqw, var(--fonte-pericia)); }
+      }
+    }
+  }
+}
+
+/* O assistente mantém as ações alinhadas mesmo quando o texto ocupa duas linhas. */
+#dlg:has(.pf) .dlg-foot > button { align-self: stretch; height: auto; }
+@media (height > 540px) {
+  #dlg .dlg-body .pf .pf-pericias {
+    grid-template-rows: max-content max-content minmax(96px, 1fr);
+  }
+}
+
+/* O aviso não depende da variante compacta para telas abaixo de 359px. */
+#avisoRecursos {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (pointer: coarse) and (width < 700px) {
+  .stage[data-view="single"] #app .res-vals input { min-height: 25px; }
+  .stage[data-view="single"] #app .attr-node > span {
+    font-size: min(4.85cqw, 12px * var(--txt, 1));
+    letter-spacing: -.025em;
+    color: var(--hex-text, #fff);
+    background: var(--hex-fill, #121212);
+  }
+}
+/* A penalidade fica ao lado do valor, sem cobrir o nome ou bloquear o toque. */
+@media (pointer: coarse) and ((width < 700px) or ((orientation: landscape) and (height <= 560px))) {
+  #app .attr-node .cond-tag {
+    position: absolute;
+    top: 1cqw;
+    left: 69%;
+    margin: 0;
+    padding: 1px;
+    background: var(--hex-fill, #121212);
+    color: var(--hex-text, #fff);
+    font-size: min(6.2cqw, 12px);
+    line-height: 1;
+    letter-spacing: -.035em;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  #app .attr-node:has([data-i="INT"]) .cond-tag { left: auto; right: 69%; }
+  @container wheel (width < 200px) {
+    .stage[data-view="single"] #app .attr-node {
+      & input { margin-block: min(0px, 5.5cqw - 9.5px); }
+      & input:not([data-digits="3"], [data-digits="4"]) { font-size: 11cqw; }
+      & > button { font-size: 7.4cqw; }
+    }
+  }
+}
+#app .anot-more[hidden] { display: none; }
+
+#app [data-ord] > .cb-blk > .sec-hd > :is(span, i) { cursor: grab; }
+body.org-dragging #app * { cursor: grabbing; }
+
+/* O navegador precisa conhecer as áreas de arraste antes do primeiro movimento. */
+#app [data-ord] > .cb-blk > .sec-hd,
+#app [data-ord] > .cb-statblk,
+#app [data-ord] :is(.inv-load-n, .rf-lbl, .dt-box, .rs-count) {
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+#app [data-ord] .blk-drag {
+  position: relative;
+  z-index: 20;
+  pointer-events: none;
+  transition: none;
+  will-change: translate;
+}
+
+/* A grade e a escala são as do PC. As áreas transparentes aproveitam
+   o espaço livre de cada célula sem deslocar o conteúdo. */
+@media (pointer: coarse) and (orientation: landscape) and (height <= 560px) {
+  .stage[data-view="triple"] {
+    & > header {
+      justify-content: space-between;
+      gap: 18px;
+      border-bottom: 0;
+
+      & .sheet-title { gap: 6px; }
+      & .sheet-title .arq-sym { width: 20px; height: 20px; }
+      & .sheet-title > div { gap: 7px; }
+      & .sheet-title small { padding-right: 7px; }
+      & .sheet-title strong { font-size: calc(14px * var(--txt, 1)); }
+      & .hdr-tools .ico-btn { height: 24px; }
+      & .hdr-tools .ico-btn::before { height: 44px; top: 16px; }
+    }
+    & #app {
+      & .sk-row .sk-name { position: relative; align-self: stretch; justify-content: center; }
+      & .sk-row .sk-name .sk-dots { position: static; }
+      & .sk-row .sk-name .sk-dots::before { inset: -5px -2px -5px -6px; }
+      & .sk-row .star-btn::after { inset: -12px -2px; }
+      & .sk-row .csel-btn::after { inset: -14px -2px; }
+      & .res-bar > .res-step { z-index: 3; }
+      & .res-step > .alvo-recurso { position: absolute; inset: 0 -3px; }
+      & .res-step[data-a="dec"] > .alvo-recurso { right: -16px; }
+      & .res-step[data-a="inc"] > .alvo-recurso { left: -16px; }
+      & .res-dot::before { inset: -16px -4px -4px; }
+      & .res-dot:first-child::before { left: -18px; }
+      & .res-dot:last-child::before { right: -18px; }
+      /* Mesmo com zoom reduzido, o centro das abas fica abaixo dos alvos de 44px. */
+      & :is(.main-tabs, .sub-tabs-sk) {
+        min-height: calc(28px / var(--escala-coluna));
+      }
+      & :is(.main-tabs, .sub-tabs-sk) > button { position: relative; }
+      & :is(.main-tabs, .sub-tabs-sk) > button::after {
+        content: "";
+        position: absolute;
+        inset: -4px -1px;
+      }
+    }
+  }
+}

@@ -1,0 +1,2298 @@
+@layer componentes {
+  /* Página inicial, arquivo de agentes, conta e comunicados. */
+  #archive .meter-face::before {
+    will-change: auto;
+    filter: brightness(0.8);
+  }
+  #archive :focus-visible:not(#archiveTitle) {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #archive :is(button, .agent-identity, .agent-summary) {
+      transition: none;
+    }
+  }
+  #portal #results summary:focus-visible {
+    outline-offset: -3px;
+  }
+  @media (max-width: 600px) {
+    #portal.still ~ dialog[open] {
+      animation: none;
+    }
+  }
+  #portal .wrap h2 button {
+    order: 1;
+  }
+  #portal .ctas button:not(.primary):hover {
+    background: var(--accent-soft);
+  }
+  html.loading-archive,
+  html.loading-archive body {
+    background: #101013;
+  }
+  #archive .archive-masthead {
+    min-height: calc(var(--mast-height) + var(--bw));
+    border-bottom: var(--bd-soft);
+  }
+  #archive .archive-cover::before {
+    background-color: var(--accent-hi);
+  }
+  #archive :is(button, summary) {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #archive summary {
+    list-style: none;
+    cursor: pointer;
+  }
+  #archive details[open] summary svg {
+    transform: rotate(180deg);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    #archive :is(button, #archiveTools summary):hover {
+      border-color: var(--accent-hi);
+    }
+    #archive .archive-dropdown button:hover {
+      background: var(--row);
+    }
+  }
+  #archive #archiveStart > button:hover {
+    color: var(--accent-hi);
+  }
+  #panel .guia-progresso .feito {
+    background: var(--accent-hi);
+  }
+  #portal button {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #portal #panel button:disabled {
+    opacity: 0.65;
+    cursor: wait;
+  }
+  #archive {
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: linear-gradient(var(--bg-well), transparent 56%, var(--bg-well));
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+      env(safe-area-inset-left);
+    color: var(--text);
+    font-family: var(--f-body);
+  }
+  #archive[hidden] {
+    display: none;
+  }
+  #archive .archive-shell {
+    width: var(--spread);
+    margin: auto;
+    padding-bottom: 48px;
+  }
+  #archive
+    :is(
+      .archive-masthead,
+      .archive-brand,
+      .archive-tools-top,
+      .archive-cover,
+      .archive-actions,
+      .agent-actions,
+      .archive-heading-bar
+    ) {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+  }
+  #archive .archive-masthead,
+  #archive .archive-cover {
+    justify-content: space-between;
+  }
+  #archiveTitle {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 20px;
+    font: 400 calc(clamp(28px, 3vw, 36px) * var(--txt, 1)) / 1.2 var(--f-title);
+    letter-spacing: -0.03em;
+  }
+  #archiveTitle::after {
+    content: "";
+    flex: 1;
+    border-top: var(--bd-soft);
+  }
+  #archiveTitle:focus {
+    outline: none;
+  }
+  #archive :is(button, .archive-actions summary, select) {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 15px;
+    min-height: var(--h-action);
+    font: var(--btn-font);
+    text-transform: none;
+    color: var(--text);
+    letter-spacing: normal;
+    white-space: nowrap;
+    border-radius: var(--r-ctrl);
+    border: var(--bd-ctrl);
+    background: var(--bg-ctrl);
+    cursor: pointer;
+    transition:
+      background-color var(--motion-ui),
+      border-color var(--motion-ui),
+      scale var(--motion-fast) var(--ease);
+  }
+  #archive :is(button, #archiveStart, .archive-library, .archive-actions)[hidden] {
+    display: none;
+  }
+  #archive :is(button, summary, .archive-search) svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex: none;
+  }
+  #archive :is(.archive-actions, .first-actions) .archive-primary {
+    background: var(--tab-active-bg);
+    color: var(--tab-active-fg);
+    border-color: transparent;
+  }
+  #archive :is(button:enabled, summary):active {
+    opacity: 0.82;
+  }
+  #archiveTools {
+    position: relative;
+  }
+  #archive summary::-webkit-details-marker {
+    display: none;
+  }
+  #archive .archive-dropdown {
+    position: absolute;
+    z-index: 5;
+    top: calc(100% + 6px);
+    max-height: min(50dvh, 360px);
+    overflow-y: auto;
+    right: 0;
+  }
+  #archive .archive-dropdown button {
+    display: flex;
+    width: 100%;
+    justify-content: flex-start;
+    border: 0;
+    background: none;
+  }
+  #archive .archive-search {
+    display: flex;
+    align-items: center;
+    position: relative;
+  }
+  #archive .archive-search svg {
+    position: absolute;
+    left: 14px;
+    color: var(--muted);
+  }
+  #archive .archive-search input {
+    height: var(--h-action);
+    color: var(--text);
+  }
+  #archive #archiveSort {
+    background: var(--bg-field);
+    height: var(--h-action);
+    color: var(--text);
+  }
+  #archive .archive-search input {
+    padding: 0 14px 0 44px;
+    font: var(--field-font);
+    text-align: left;
+  }
+  #archiveCount {
+    color: var(--muted);
+    font: var(--font-hint);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+  #archiveCount:empty {
+    display: none;
+  }
+  #archive :is(.agent-identity, .agent-summary) {
+    transition: border-color var(--motion-ui);
+  }
+  #archive .agent-summary {
+    align-self: start;
+    border-radius: 0 0 var(--r-panel) var(--r-panel);
+  }
+  #archive .agent-identity {
+    container: agent / inline-size;
+    cursor: pointer;
+  }
+  #archive .agent-details {
+    display: grid;
+    gap: var(--sp-1);
+    overflow-wrap: anywhere;
+  }
+  #archive .agent-details b {
+    font: 400 calc(21px * var(--txt, 1)) / 1.2 var(--f-title);
+    color: var(--text);
+  }
+  #archive .agent-details em {
+    font: 400 calc(14px * var(--txt, 1)) / 1.35 var(--f-body);
+    color: var(--accent-hi);
+  }
+  #archive .agent-details small {
+    font: 400 calc(12px * var(--txt, 1)) / 1.3 var(--f-body);
+    color: var(--muted);
+    text-transform: none;
+    letter-spacing: normal;
+  }
+  #archive .agent-level {
+    font: var(--font-tab);
+    color: var(--muted);
+    letter-spacing: var(--ls-tab);
+    text-transform: uppercase;
+  }
+  #archive .agent-level b {
+    color: var(--accent-hi);
+    letter-spacing: normal;
+  }
+  #archive .record-bars {
+    display: grid;
+  }
+  #archive .res-row {
+    box-shadow: none;
+    color: #fff;
+    font: var(--font-label);
+    letter-spacing: normal;
+    text-transform: none;
+  }
+  #archive .res-ico {
+    width: 36px;
+  }
+  #archive .record-bars progress {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  #archive .meter-face {
+    padding: 4px 12px;
+    gap: 6px;
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+  }
+  #archive .meter-face > * {
+    position: relative;
+    text-shadow: 0 1px 2px #0008;
+  }
+  #archive .meter-face span {
+    font: var(--font-tab);
+    text-transform: uppercase;
+    letter-spacing: var(--ls-section);
+  }
+  #archive .agent-footer {
+    container: agent / inline-size;
+    align-self: start;
+  }
+  #archive .agent-actions button {
+    padding-inline: var(--sp-3);
+    gap: var(--sp-2);
+  }
+  #archive .agent-actions .agent-record {
+    background: var(--accent-soft);
+    color: var(--accent-hi);
+  }
+  #archive .agent-actions .agent-options {
+    padding: 0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    #archive .agent-actions .agent-record:hover {
+      color: var(--tab-active-fg);
+      background: var(--tab-active-bg);
+    }
+  }
+  @container agent (max-width: 332px) {
+    #archive .agent-details b {
+      font-size: calc(19px * var(--txt, 1));
+    }
+    #archive .agent-actions button {
+      padding-inline: var(--sp-2);
+      gap: 6px;
+    }
+  }
+  @container agent (max-width: 276px) {
+    #archive .agent-record svg {
+      display: none;
+    }
+  }
+  @media (max-width: 740px) {
+    #archive .archive-cover {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      padding: var(--sp-4) 0 var(--sp-2);
+      gap: var(--sp-3);
+    }
+    #archiveTitle {
+      font-size: calc((clamp(23px, 7.4vw, 36px)) * var(--txt, 1));
+      letter-spacing: -0.035em;
+    }
+    #archive .archive-cover::before {
+      display: block;
+      width: 32px;
+      height: 32px;
+    }
+    #archiveTitle::after {
+      display: none;
+    }
+    #archive .archive-actions {
+      grid-column: 1 / -1;
+    }
+    #archive :is(.archive-actions, .archive-heading-bar) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--sp-2);
+    }
+    #archive .archive-actions > * {
+      min-width: 0;
+    }
+    #archive #archiveTools summary {
+      width: 100%;
+    }
+    #archive #archiveTools summary,
+    #archive .archive-actions > button {
+      padding: 8px;
+      font-size: calc(14px * var(--txt, 1));
+      gap: var(--sp-2);
+      min-height: var(--h-action);
+    }
+    #archive .archive-heading-bar {
+      margin-bottom: var(--sp-3);
+    }
+    #archive .archive-search input {
+      padding-inline: 34px var(--sp-1);
+    }
+    #archive .archive-search svg {
+      left: 8px;
+    }
+    #archive .meter-face {
+      padding-block: 2px;
+    }
+    #archive .agent-entry {
+      touch-action: pan-y pinch-zoom;
+    }
+    #archive #archiveSort {
+      min-width: 0;
+      width: 100%;
+      font-size: calc((clamp(12px, 3.6vw, 14px)) * var(--txt, 1));
+      padding-inline: clamp(4px, 2vw, 12px);
+    }
+    #archiveCount {
+      max-width: 10ch;
+      overflow-wrap: anywhere;
+    }
+  }
+  @media (max-width: 360px) {
+    #archive .archive-cover {
+      column-gap: var(--sp-2);
+    }
+    #archive .archive-actions > button,
+    #archive #archiveTools summary {
+      font-size: calc(13px * var(--txt, 1));
+      gap: 6px;
+    }
+  }
+  @media (min-width: 600px) and (max-width: 960px) and (max-height: 480px) {
+    #archive .archive-cover {
+      display: flex;
+      gap: 10px;
+      padding-block: 14px;
+    }
+    #archive .archive-cover::before {
+      display: block;
+      height: 34px;
+      flex: 0 0 34px;
+      opacity: 0.85;
+    }
+    #archiveTitle {
+      font-size: calc(26px * var(--txt, 1));
+      margin-right: auto;
+    }
+    #archive .archive-actions {
+      display: flex;
+    }
+  }
+  #archiveStart {
+    text-align: center;
+  }
+  #archiveStart .first-actions {
+    display: flex;
+    justify-content: center;
+    gap: var(--sp-3);
+  }
+  #archive #archiveStart > button {
+    margin-top: var(--sp-4);
+    background: transparent;
+    border-color: transparent;
+    color: var(--muted);
+  }
+  @media (max-width: 740px) {
+    #archiveStart .first-actions {
+      flex-direction: column;
+      max-width: 340px;
+      margin: auto;
+    }
+    #archiveStart .first-actions button {
+      min-height: 48px;
+    }
+  }
+  #archive .archive-empty {
+    grid-column: 1/-1;
+    margin: 0;
+    padding: var(--sp-6);
+    text-align: center;
+    border: 1px dashed var(--line);
+    border-radius: var(--r-panel);
+    background: var(--empty-face);
+    color: var(--muted);
+    font: 400 calc(13px * var(--txt, 1)) / 1.5 var(--f-body);
+  }
+  #archive .archive-empty strong {
+    display: block;
+    color: var(--text);
+    font-family: var(--f-title);
+  }
+  #portal button:enabled:active {
+    opacity: 0.82;
+  }
+  #portal :focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+  #op-account-dialog :focus-visible,
+  #op-account-open:focus-visible,
+  #op-maintenance button:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: 2px;
+  }
+  #portal button.audio[aria-pressed="true"] {
+    background: var(--accent-soft);
+  }
+  #portal * {
+    box-sizing: border-box;
+  }
+  #portal button.audio {
+    color: var(--accent-hi);
+  }
+  #portal .burger span {
+    position: absolute;
+    clip-path: inset(100%);
+  }
+  #portal #panel .filters :is(select, input) {
+    height: var(--h-action);
+  }
+  #portal #results details[open] summary {
+    color: var(--accent-hi);
+  }
+  #portal #panel input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    vertical-align: middle;
+  }
+  #portal #panel.side > button[data-route="home"] {
+    color: var(--tab-active-fg);
+    background: var(--tab-active-bg);
+  }
+  #portal #panel:not(.side) [data-route="audio"] {
+    width: 100%;
+  }
+  #portal #panel:not(.side) #fx {
+    width: 22px;
+    height: 22px;
+  }
+  #op-account-dialog {
+    width: min(92vw, 510px);
+  }
+  #op-account-dialog .op-password button:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  #portal {
+    position: fixed;
+    inset: 0;
+    z-index: 550;
+    overflow: auto;
+    color: var(--text);
+    font: var(--font-copy);
+    text-align: left;
+    --soft-text: var(--muted);
+    background: var(--bg);
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+      env(safe-area-inset-left);
+  }
+  @supports (color: color-mix(in srgb, white, black)) {
+    #portal {
+      --soft-text: color-mix(in srgb, var(--text) 34%, var(--muted));
+    }
+  }
+  #portal :is(button, a) {
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-2);
+    text-decoration: none;
+    letter-spacing: normal;
+    text-transform: none;
+    transition:
+      background-color var(--motion-ui),
+      border-color var(--motion-ui),
+      color var(--motion-ui),
+      scale var(--motion-fast) var(--ease);
+    min-height: var(--h-action);
+    font: var(--btn-font);
+    border-radius: var(--r-ctrl);
+    color: var(--text);
+    background: var(--bg-ctrl);
+    border: var(--bd-ctrl);
+    padding: var(--sp-2) var(--sp-3);
+  }
+  #portal button svg {
+    width: var(--icon-action);
+    height: var(--icon-action);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex: none;
+  }
+  #portal #identity .profile {
+    padding: 5px 12px;
+    max-width: 155px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    #portal .ctas button:not(.primary):hover {
+      border-color: var(--accent-hi);
+    }
+  }
+  #portal #bulletins {
+    margin-top: 36px;
+  }
+  #portal #panel.library[open] { display: flex; }
+  #portal #panel.library {
+    flex-direction: column;
+    height: min(720px, 86dvh);
+  }
+  #portal .library > :not(#results) {
+    flex: none;
+  }
+  #portal #panel .filters input {
+    padding-left: 41px;
+  }
+  #portal #resultCount {
+    display: block;
+    margin-top: var(--sp-3);
+  }
+  #portal #results {
+    flex: 1 1 108px;
+    min-height: var(--h-action);
+    overflow: auto;
+    margin-top: var(--sp-3);
+    overscroll-behavior: contain;
+    padding: 0;
+    scroll-padding: var(--sp-2);
+  }
+  #portal #results details {
+    background: var(--bg-card);
+    border: var(--bd-soft);
+    border-radius: var(--r-ctrl);
+    padding: 0;
+    margin: 0 0 8px;
+    white-space: pre-line;
+  }
+  #portal #results details[open] {
+    border-color: var(--line);
+    background: var(--record-face);
+  }
+  #portal #results p {
+    color: var(--soft-text);
+    margin: 0;
+    padding: var(--sp-1) var(--sp-4) var(--sp-4);
+    overflow-wrap: anywhere;
+  }
+  #portal #results summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    min-height: var(--h-action);
+    padding: var(--sp-3) var(--sp-4);
+    font: var(--font-catalog-name);
+    overflow-wrap: anywhere;
+  }
+  #portal #results summary span {
+    flex: 1;
+    min-width: 0;
+  }
+  #portal #results summary small {
+    font: var(--font-hint);
+    color: var(--muted);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    #portal #results summary:hover {
+      color: var(--accent-hi);
+      background: var(--accent-soft);
+    }
+  }
+  #portal #results summary::-webkit-details-marker {
+    display: none;
+  }
+  #portal #results summary::after {
+    content: "";
+    flex: 0 0 7px;
+    height: 7px;
+    border: solid var(--muted);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+    transition: transform var(--motion-ui) var(--ease);
+  }
+  #portal #results details[open] summary::after {
+    transform: rotate(225deg);
+    border-color: currentColor;
+  }
+  #portal #panel [role="alert"] {
+    margin-top: var(--sp-4);
+  }
+  #portal .panelHeading h2:after {
+    display: none;
+  }
+  #portal #panel > p {
+    overflow-wrap: anywhere;
+    color: var(--soft-text);
+    margin: var(--sp-2) 0 var(--sp-4);
+  }
+  #portal #panel .danger {
+    color: #ffb4af;
+    border-color: #a65c59;
+  }
+  #portal #panel form label {
+    margin: 0;
+  }
+  #updates article {
+    white-space: pre-line;
+  }
+  #portal #bulletins:not(:has(article)) h2 {
+    margin: 0;
+    font-size: calc(19px * var(--txt, 1));
+  }
+  #portal footer .links :is(button, a):hover {
+    background: none;
+    text-decoration: underline;
+    color: var(--text);
+  }
+  #health {
+    margin-left: auto;
+  }
+  #op-maintenance {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483646;
+  }
+  #op-maintenance button {
+    min-height: var(--h-action);
+  }
+  #portal header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(8, 8, 8, 0.72);
+    -webkit-backdrop-filter: saturate(160%) blur(20px);
+    backdrop-filter: saturate(160%) blur(20px);
+    border-bottom: var(--bd-soft);
+  }
+  #portal .ctas button.primary {
+    background: var(--tab-active-bg);
+    border-color: var(--tab-active-bg);
+    color: var(--tab-active-fg);
+  }
+  #portal #panel.side [data-route]:not([data-route="close"]) {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--sp-3);
+    width: 100%;
+    min-height: 48px;
+    margin: 0 0 var(--sp-1);
+    padding: var(--sp-2) var(--sp-3);
+    background: transparent;
+    border: 0;
+    border-radius: var(--r-ctrl);
+    box-shadow: none;
+    color: var(--text);
+    font: 700 calc(14px * var(--txt, 1)) / 1.2 var(--f-title);
+    text-align: left;
+  }
+  #portal
+    #panel.side
+    [data-route="home"]:not([data-route="close"]) {
+    background: var(--tab-active-bg);
+    border-color: var(--tab-active-bg);
+    color: var(--tab-active-fg);
+  }
+  #portal #panel.side [data-route]:not([data-route="close"]) svg {
+    width: 18px;
+    height: 18px;
+    flex: none;
+  }
+  #portal #panel.side [data-route="close"] {
+    border-radius: var(--r-md);
+    background: var(--bg-card);
+    border: var(--bd-soft);
+  }
+  #portal #identity button {
+    padding-inline: var(--sp-3);
+  }
+  #portal #bulletins {
+    margin: 32px 0;
+    padding: 22px;
+    background: var(--bg-card);
+    border: var(--bd-soft);
+    border-radius: 22px;
+    text-align: left;
+  }
+  #portal #bulletins h2 {
+    margin: 0 0 10px;
+    text-align: left;
+    font: 400 calc(22px * var(--txt, 1)) / 1.2 var(--f-title);
+  }
+  #portal #bulletins h2::before,
+  #portal #bulletins h2::after {
+    display: none;
+  }
+  #portal #updates {
+    text-align: left;
+    color: var(--muted);
+  }
+  #portal #updates article {
+    padding: 14px 0;
+    margin: 0;
+    background: none;
+    border: 0;
+    border-top: var(--bd-soft);
+    border-radius: 0;
+  }
+  #portal footer {
+    border-top: var(--bd-soft);
+    padding-top: 16px;
+  }
+  #portal #panel:not(.side) {
+    border: var(--bd-ctrl);
+    border-radius: 24px;
+    background: #121212;
+  }
+  #portal #panel:not(.side) .window-heading {
+    background: #121212;
+  }
+  #portal #panel:not(.side) .window-heading button {
+    border-radius: var(--r-pill);
+  }
+  #portal #panel:not(.side) :is(input:not([type="checkbox"], [type="radio"]), textarea) {
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: var(--bg-ctrl);
+  }
+  #portal #panel:not(.side) :is(input, textarea):focus {
+    border-color: var(--accent-hi);
+  }
+  #portal #panel:not(.side) :is(form button, [data-route]:not([data-route="close"])) {
+    min-height: 48px;
+    border-radius: var(--r-pill);
+  }
+  #panel .leitura [data-route="audio"] {
+    margin: var(--sp-2) 0 0;
+  }
+  @media (max-width: 600px) {
+    #portal #panel:not(.side) {
+      border-radius: 24px 24px 0 0;
+    }
+  }
+  #portal #identity [data-route="account"]:not(.profile) {
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+  #portal dialog.side > button.menu-sound {
+    margin-top: var(--sp-4);
+    background: var(--bg-card);
+    border: var(--bd-soft);
+    color: var(--soft-text);
+    font-size: calc(14px * var(--txt, 1));
+  }
+  @media (hover: hover) and (pointer: fine) {
+    #portal dialog.side > button:hover {
+      background: var(--accent-soft);
+    }
+  }
+  #op-account-dialog .op-auth-links button:only-child {
+    margin-inline: auto;
+  }
+  #portal #panel input[aria-invalid="true"] {
+    border-color: var(--bad);
+  }
+  #portal .wrap {
+    width: var(--spread);
+    margin: auto;
+  }
+  #portal .brand {
+    text-align: left;
+    font-family: var(--f-title);
+    flex: none;
+  }
+  #portal button.primary {
+    color: var(--tab-active-fg);
+    background: var(--tab-active-bg);
+    border-color: var(--tab-active-bg);
+  }
+  #identity .profile b {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #identity .profile span {
+    font-size: calc(14px * var(--txt, 1));
+  }
+  #portal [role="alert"]:empty {
+    display: none;
+  }
+  #portal.still *,
+  #portal.still *::before,
+  #portal.still *::after {
+    animation: none;
+    transition: none;
+    scroll-behavior: auto;
+  }
+  #portal:not([hidden]) + #archive,
+  #portal[hidden],
+  #portal:has(#updates:empty) :is(#bulletins, [data-route="news"]) {
+    display: none;
+  }
+  #portal .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  #portal .hero p {
+    text-wrap: balance;
+    font-size: calc(17px * var(--txt, 1));
+  }
+  #portal .tile:active {
+    background: var(--row);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    #portal .tile:hover {
+      background: var(--accent-soft);
+      color: var(--accent-hi);
+    }
+  }
+  #portal #panel .menu-sound {
+    display: none;
+  }
+  #portal .hero h1 {
+    margin: 0;
+    max-width: 14ch;
+    font: 400 calc(clamp(32px, 5vw, 54px) * var(--txt, 1)) / 1.08 var(--f-title);
+    letter-spacing: -0.01em;
+    text-align: center;
+    text-wrap: balance;
+    text-shadow: none;
+    color: var(--text);
+  }
+  #portal .hero p {
+    margin: var(--sp-4) 0 24px;
+    max-width: 44ch;
+    font: var(--font-copy);
+    color: var(--muted);
+    text-align: center;
+  }
+  #portal .shortcuts .tile {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--sp-3);
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: 68px;
+    margin: 0;
+    padding: var(--sp-2) var(--sp-3);
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    text-align: left;
+    text-transform: none;
+    white-space: normal;
+    transition: background-color var(--motion-ui);
+  }
+  #portal .shortcuts .tile:enabled:is(:hover, :active) {
+    background: var(--accent-soft);
+  }
+  #portal .shortcuts .tile:focus-visible { outline-offset: -3px; }
+  #portal .shortcuts .tile svg {
+    width: 22px;
+    height: 22px;
+    margin: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+  }
+  #portal .shortcuts .tile > svg {
+    display: none;
+  }
+  #panel .guia :is(.guia-topo, .guia-nav) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-2);
+  }
+  #panel .guia :is(small, aside strong) {
+    display: block;
+    font: var(--font-label);
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    margin-bottom: 6px;
+  }
+  #panel .guia h3::before,
+  #panel .guia h3::after {
+    display: none;
+  }
+  #panel .guia-nav button.primary {
+    flex: 1;
+    background: var(--tab-active-bg);
+    color: var(--tab-active-fg);
+  }
+  #panel .guia.indice {
+    display: grid;
+    gap: 6px;
+  }
+  #panel .guia.indice button {
+    border-radius: var(--r-md);
+    text-align: left;
+    justify-content: flex-start;
+    gap: var(--sp-3);
+  }
+  #panel .guia.indice b {
+    color: var(--muted);
+    font: 400 calc(16px * var(--txt, 1)) var(--f-title);
+  }
+  #panel .guia.indice svg {
+    margin-left: auto;
+  }
+  #archive #archiveStart {
+    padding: 20px;
+    background: var(--bg-card);
+    border: var(--bd-soft);
+    border-radius: 18px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    #portal button,
+    #archive button {
+      transition:
+        background-color var(--motion-ui),
+        border-color var(--motion-ui),
+        scale var(--motion-fast);
+    }
+    #portal button:active,
+    #archive button:active {
+      scale: 0.98;
+    }
+  }
+  #archive #archiveCount {
+    color: var(--muted);
+  }
+  #archive #archiveSort {
+    min-height: var(--h-action);
+    border-radius: 12px;
+    background-color: var(--bg-ctrl);
+    border: 1px solid transparent;
+  }
+  #archive .agent-entry .agent-actions button {
+    min-height: 46px;
+    border-radius: var(--r-pill);
+  }
+  #archiveGrid .agent-entry :is(.agent-summary, .agent-footer) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    flex: none;
+    height: auto;
+    width: 100%;
+  }
+  #archiveGrid .agent-entry .agent-footer > * {
+    grid-area: auto;
+    position: static;
+    width: 100%;
+  }
+  #archiveGrid .agent-entry::before,
+  #archiveGrid .agent-entry .agent-identity::before,
+  #archiveGrid .agent-entry .agent-identity::after {
+    display: none;
+  }
+  @media (hover: hover) {
+    #archiveGrid .agent-entry:hover {
+      border-color: var(--accent-hi);
+    }
+  }
+  #archive .archive-shell:has(.agent-entry) .archive-cover::before {
+    grid-column: 1;
+    grid-row: 1;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+  }
+  #archive .archive-shell:has(.agent-entry) #archiveTitle {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: calc(28px * var(--txt, 1));
+    text-align: left;
+  }
+  #archive .archive-shell:has(.agent-entry) #archiveCount {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    font-size: calc(12px * var(--txt, 1));
+  }
+  #archiveGrid .agent-entry .agent-details b {
+    font-size: calc(18px * var(--txt, 1));
+    line-height: 1.2;
+  }
+  #archiveGrid .record-bars .res-row {
+    height: auto;
+  }
+  #archiveGrid .record-bars .meter-face {
+    padding-block: 0;
+    align-content: center;
+  }
+  #archive
+    .archive-shell:not(:has(.agent-entry:nth-child(4))):has(#agentSearch:placeholder-shown)
+    .archive-heading-bar:not(:focus-within) {
+    display: none;
+  }
+
+  #portal header .wrap,
+  #identity,
+  #portal footer,
+  #portal .panelHeading {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-3);
+  }
+  #portal .ctas {
+    align-items: center;
+  }
+  #portal header .wrap {
+    min-height: var(--mast-height);
+    padding-block: var(--sp-2);
+    justify-content: space-between;
+  }
+  @media (width > 1250px) {
+    #portal header .wrap {
+      display: grid;
+      grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+    }
+    #portal header .brand { justify-self: start; }
+    #portal header .tools { justify-self: end; }
+  }
+  #portal .tools {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-2);
+  }
+  #portal button.audio,
+  #portal button.burger {
+    min-width: var(--h-action);
+    min-height: var(--h-action);
+    padding: 0;
+  }
+  #portal .brand,
+  #portal footer a,
+  #portal footer button {
+    background: none;
+    border: none;
+    padding: 0;
+  }
+  #portal .burger {
+    display: none;
+  }
+  #portal .ctas button {
+    font-size: calc(15px * var(--txt, 1));
+  }
+  #portal .shortcuts {
+    padding-block: var(--sp-3);
+    border-block: var(--bd-soft);
+  }
+  #portal .library {
+    width: min(94%, 680px);
+  }
+  #portal #panel form:not(:first-child) {
+    margin-top: var(--sp-4);
+  }
+  #updates {
+    display: grid;
+    gap: var(--sp-3);
+  }
+  #portal #panel.side {
+    inset: 0 auto 0 0;
+    margin: 0;
+    max-height: none;
+    height: 100dvh;
+    width: min(330px, 90%);
+    border: 0;
+    border-right: var(--bd-ctrl);
+    border-radius: 0;
+    padding-block: env(safe-area-inset-top) max(20px, env(safe-area-inset-bottom));
+    animation-name: drawer-in;
+  }
+  @media (max-height: 480px) {
+    #portal #panel.library {
+      height: 94dvh;
+      max-height: 94dvh;
+      padding-bottom: var(--sp-2);
+    }
+    #portal .library .panelHeading {
+      margin-bottom: var(--sp-2);
+    }
+    #portal .library :is(#resultCount, #results) {
+      margin-top: var(--sp-2);
+    }
+  }
+  .op-pause strong,
+  .op-pause small {
+    display: block;
+    letter-spacing: 0.1em;
+  }
+  .op-pause small {
+    color: var(--muted);
+    margin: 10px auto;
+    font: var(--font-label);
+  }
+  .op-pause h1 {
+    font: calc(clamp(26px, 5vw, 42px) * var(--txt, 1)) / 1.2 var(--f-title);
+    margin: 32px 0 14px;
+  }
+  .op-pause p,
+  .op-message p {
+    white-space: pre-line;
+    margin: 10px 0;
+    line-height: 1.5;
+  }
+  .op-pause progress {
+    accent-color: var(--accent-hi);
+    margin-top: var(--sp-3);
+    width: 75%;
+    height: 9px;
+  }
+  .op-pause time {
+    display: block;
+    font: calc(28px * var(--txt, 1)) / 1.4 var(--f-body);
+    letter-spacing: 0.16em;
+  }
+  .op-message button {
+    font: inherit;
+    cursor: pointer;
+    color: inherit;
+    background: transparent;
+    border: var(--bd-ctrl);
+    border-radius: var(--r-ctrl);
+    padding: 8px 14px;
+  }
+  #portal .ctas button {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-2);
+    width: auto;
+    min-width: 0;
+    min-height: var(--h-action);
+    margin: 0;
+    padding: 0 var(--sp-3);
+    border-radius: var(--r-panel);
+    border: var(--bd-ctrl);
+    background: var(--bg-ctrl);
+    color: var(--text);
+    box-shadow: var(--hair);
+    font: var(--font-action);
+    text-transform: none;
+    transition:
+      scale var(--motion-fast),
+      background var(--motion-ui);
+  }
+  #portal .ctas svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+  }
+  #portal .shortcuts .chip {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    flex: none;
+  }
+  #portal .shortcuts .txt {
+    display: block;
+    min-width: 0;
+  }
+  #portal .shortcuts b {
+    display: block;
+    font: 400 calc(18px * var(--txt, 1)) / 1.25 var(--f-title);
+    color: var(--text);
+  }
+  #portal .shortcuts small {
+    display: block;
+    margin-top: var(--sp-1);
+    font: 400 calc(13px * var(--txt, 1)) / 1.4 var(--f-body);
+    color: var(--muted);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  #portal .tools > button,
+  #portal #identity button {
+    min-height: var(--h-action);
+    min-width: 44px;
+  }
+  #portal .tools > button,
+  #portal #identity button.profile {
+    border-radius: var(--r-pill);
+    border: var(--bd-soft);
+    background: var(--bg-ctrl);
+  }
+
+  #portal #identity button[data-route="signup"] {
+    border-radius: var(--r-pill);
+    background: var(--tab-active-bg);
+    border-color: var(--tab-active-bg);
+    color: var(--tab-active-fg);
+    white-space: nowrap;
+  }
+  #portal nav {
+    display: flex;
+    align-items: center;
+    gap: clamp(12px, 1.65vw, 28px);
+  }
+  #portal nav svg {
+    display: none;
+  }
+  #portal nav button {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--muted);
+    font: 700 calc(14px * var(--txt, 1)) / 1.35 var(--f-body);
+    white-space: nowrap;
+  }
+  #portal nav button:first-child {
+    box-shadow: inset 0 -2px var(--accent-hi);
+    color: var(--text);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    #portal nav button:hover,
+    #portal button.brand:hover {
+      color: var(--text);
+      background: transparent;
+    }
+  }
+
+  #portal header {
+    display: block;
+    margin: 0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    #portal button:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent-hi);
+      color: var(--text);
+    }
+    #portal button.primary:hover {
+      background: var(--tab-active-bg);
+      color: var(--tab-active-fg);
+      filter: brightness(1.12);
+    }
+  }
+  #identity .profile span,
+  #identity img {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    background: var(--accent-soft);
+    flex: none;
+  }
+  #portal h1 {
+    font: 400 calc(clamp(52px, 5.5vw, 86px) * var(--txt, 1)) / 1.01 var(--f-title);
+    letter-spacing: -0.045em;
+    color: var(--text);
+    margin: 24px 0 16px;
+    text-wrap: balance;
+    animation: interference 24s infinite;
+  }
+  #portal h1 span {
+    color: var(--accent-hi);
+  }
+  #portal .ctas button:not(.primary) {
+    background: var(--bg-ctrl);
+    border-color: var(--line);
+  }
+  #portal .wrap h2 {
+    margin: 0 0 16px;
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+    font: 400 calc(24px * var(--txt, 1)) / 1.3 var(--f-title);
+  }
+  #portal .wrap h2::after {
+    flex: 1;
+    content: "";
+    height: 1px;
+    background: var(--line-soft);
+  }
+  #portal article {
+    padding: 20px;
+    background: var(--bg-card);
+    border-radius: var(--r-panel);
+    border: var(--bd-soft);
+    color: var(--soft-text);
+    position: relative;
+    overflow-wrap: anywhere;
+  }
+  #portal article > strong {
+    display: block;
+    color: var(--text);
+    font: var(--font-brand);
+    margin-bottom: 6px;
+  }
+  #panel .choice-list button {
+    justify-content: flex-start;
+  }
+  #updates {
+    color: var(--muted);
+  }
+  #updates small {
+    font: var(--font-kicker);
+    color: var(--accent-hi);
+    display: block;
+    margin-bottom: var(--sp-2);
+  }
+  #bulletins:not(:has(article)) {
+    display: flex;
+    align-items: baseline;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  #portal footer {
+    flex-wrap: wrap;
+    padding-block: 20px 28px;
+    margin-top: var(--sp-2);
+    color: var(--muted);
+  }
+  #portal footer .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 24px;
+  }
+  #portal footer .links :is(button, a) {
+    font: 400 calc(13px * var(--txt, 1)) / 1.3 var(--f-body);
+    color: var(--muted);
+    min-height: 36px;
+  }
+  #portal footer p {
+    margin: 0;
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--sp-2);
+    font: 400 calc(12px * var(--txt, 1)) / 1.4 var(--f-body);
+  }
+  #portal article {
+    white-space: pre-line;
+    margin: 10px 0;
+  }
+  #portal article img {
+    float: right;
+    width: 52px;
+    height: 52px;
+    object-fit: cover;
+    border-radius: 50%;
+  }
+  #portal article button {
+    margin: 12px 8px 0 0;
+  }
+  #portal summary {
+    cursor: pointer;
+    color: var(--text);
+    font-weight: bold;
+  }
+  #portal [role="alert"] {
+    color: #ffaaaa;
+  }
+  #op-maintenance,
+  .op-preview {
+    display: grid;
+    place-content: safe center;
+    gap: 18px;
+    overflow: auto;
+    text-align: center;
+    padding: 20px;
+    background: repeating-linear-gradient(0deg, #ffffff03 0 1px, transparent 1px 4px),
+      radial-gradient(ellipse at top, var(--accent-soft), transparent 65%), #09090a;
+    color: var(--text);
+    font: calc(16px * var(--txt, 1)) / 1.55 var(--f-body);
+  }
+  .op-pause {
+    width: min(100%, 560px);
+    margin: auto;
+    overflow-wrap: anywhere;
+  }
+  .op-seal {
+    background: var(--accent-hi);
+    -webkit-mask: var(--icone-ordem) center/contain no-repeat;
+    mask: var(--icone-ordem) center/contain no-repeat;
+    display: block;
+    width: 94px;
+    height: 94px;
+    margin: 0 auto 14px;
+    animation: opBreath 6s infinite ease-in-out;
+  }
+  .op-reason {
+    color: var(--muted);
+    font-size: calc(14px * var(--txt, 1));
+  }
+  .op-messages {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    z-index: 2147483645;
+    max-height: 46dvh;
+    overflow: auto;
+    display: grid;
+    gap: var(--sp-2);
+    pointer-events: none;
+  }
+  .op-message {
+    pointer-events: auto;
+    overflow-wrap: anywhere;
+    background: var(--dlg-bg);
+    border: var(--bd-ctrl);
+    border-left: 4px solid var(--accent-hi);
+    border-radius: var(--r-panel);
+    box-shadow: var(--dialog-shadow);
+    padding: 16px;
+    color: var(--text);
+    font: calc(15px * var(--txt, 1)) / 1.45 var(--f-body);
+  }
+  .op-banner {
+    width: min(100%, 960px);
+    margin: auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .op-seal {
+      animation: none;
+    }
+  }
+  #portal .tile {
+    position: relative;
+    gap: var(--sp-3);
+    min-height: 60px;
+    padding: var(--sp-2);
+    font: 700 calc(16px * var(--txt, 1)) / 1.3 var(--f-body);
+    background: transparent;
+    border: 0;
+  }
+  #portal .tile + .tile::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    height: 48%;
+    width: var(--bw);
+    background: var(--line);
+    pointer-events: none;
+  }
+  #panel .guia {
+    text-align: left;
+    color: var(--text);
+    font: 400 calc(15px * var(--txt, 1)) / 1.45 var(--f-body);
+    overflow-wrap: anywhere;
+  }
+  #panel .guia-topo {
+    font: var(--font-label);
+  }
+  #archive :is(.first-actions button, .archive-masthead button) {
+    min-height: 48px;
+    border-radius: var(--r-pill);
+  }
+  #archive .archive-dropdown button {
+    min-height: var(--h-action);
+    border-radius: var(--r-md);
+  }
+  #archive .archive-search input {
+    width: 100%;
+    min-height: var(--h-action);
+    border-radius: 12px;
+    background: var(--bg-ctrl);
+    border: 1px solid transparent;
+  }
+  #archive .archive-cover::before {
+    content: "";
+    display: block;
+    inset: 10px 10px auto auto;
+    background: var(--text);
+    -webkit-mask: var(--emblem) center/contain no-repeat;
+    mask: var(--emblem) center/contain no-repeat;
+    pointer-events: none;
+    position: static;
+    grid-column: 1;
+    width: 84px;
+    height: 84px;
+    margin: 0 auto 6px;
+    opacity: 1;
+  }
+  #portal .filters {
+    display: grid;
+    grid-template-columns: minmax(135px, 34%) 1fr;
+    gap: var(--sp-3);
+  }
+  #portal .filters label {
+    position: relative;
+    min-width: 0;
+    margin: 0;
+  }
+  #portal .tile svg {
+    color: var(--accent-hi);
+    width: 24px;
+    height: 24px;
+    stroke-width: 1.6;
+  }
+  #panel .choice-list {
+    display: grid;
+    gap: var(--sp-2);
+  }
+
+  #portal .filters svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--icon-stroke);
+    width: 20px;
+    height: 20px;
+    position: absolute;
+    top: 12px;
+    left: 12px;
+  }
+  #health:before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: var(--led);
+    border-radius: 50%;
+    margin-right: 9px;
+  }
+  #portal dialog {
+    width: min(560px, 94%);
+    animation: rise var(--motion-panel) var(--ease-enter);
+    overscroll-behavior: contain;
+  }
+  #portal dialog.side > button[data-route="signup"]::before {
+    content: "";
+    flex: 0 0 18px;
+  }
+  #portal dialog.side > button {
+    display: flex;
+    justify-content: flex-start;
+    gap: var(--sp-3);
+    width: 100%;
+    margin: var(--sp-1) 0;
+    min-height: 48px;
+    font-size: calc(15px * var(--txt, 1));
+    border: none;
+    background: transparent;
+  }
+  #portal dialog details {
+    padding: 12px 0;
+    border-bottom: var(--bd-ctrl);
+  }
+  .op-toast {
+    width: min(100%, 380px);
+    margin-left: auto;
+  }
+  #op-account-dialog button:disabled {
+    opacity: 0.55;
+    cursor: wait;
+  }
+  #op-account-dialog [role="status"]:not(:empty) {
+    margin-top: var(--sp-3);
+  }
+  @media (max-width: 1250px) {
+    #portal nav {
+      display: none;
+    }
+    #portal button.burger {
+      display: flex;
+      background: none;
+      border: 0;
+    }
+    #portal .tools {
+      margin-left: auto;
+    }
+    #portal .tile {
+      font-size: calc(16px * var(--txt, 1));
+      gap: 10px;
+    }
+  }
+  @media (max-width: 960px) {
+    #portal .hero p {
+      font-size: calc(16px * var(--txt, 1));
+      max-width: 49%;
+    }
+    #portal .ctas button {
+      padding: 10px 12px;
+      font-size: calc(14px * var(--txt, 1));
+    }
+    #portal .tile {
+      flex-direction: column;
+      gap: var(--sp-2);
+      font-size: calc(14px * var(--txt, 1));
+    }
+    #portal footer .links {
+      gap: 0 16px;
+    }
+  }
+  @media (max-width: 740px) {
+    #portal header .wrap,
+    #archive .archive-masthead {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: var(--sp-1);
+      min-height: 62px;
+      padding: 8px 0;
+    }
+    #portal .brand,
+    #archive .archive-brand {
+      grid-column: 2;
+      grid-row: 1;
+      text-align: center;
+    }
+    #portal .brand strong,
+    #archive .archive-brand strong {
+      font: var(--phone-title);
+    }
+    #portal .brand small,
+    #archive .archive-brand small {
+      font-size: calc(10px * var(--txt, 1));
+      letter-spacing: 0.18em;
+      margin-bottom: 2px;
+    }
+    #archive .archive-tools-top {
+      display: contents;
+    }
+    #portal button.burger,
+    #archive #goHome {
+      grid-area: 1 / 1;
+      justify-self: start;
+      padding: 0;
+      width: 44px;
+      background: transparent;
+      border: 0;
+    }
+    #portal .burger svg,
+    #archive #goHome svg {
+      width: 22px;
+      height: 22px;
+    }
+    #portal .tools,
+    #archive #op-account-open {
+      grid-area: 1 / 3;
+      justify-self: end;
+    }
+    #portal #identity button[data-route="account"]:not(.profile) {
+      padding-inline: 0;
+    }
+    #portal #identity button,
+    #archive #op-account-open {
+      padding: 0;
+      min-width: 44px;
+      background: none;
+      font-size: calc(14px * var(--txt, 1));
+      border: none;
+    }
+    #archive #op-account-open {
+      white-space: normal;
+      max-width: 60px;
+    }
+    #portal .brand .arq-sym,
+    #archive .archive-brand .arq-sym,
+    #goHome span,
+    #portal header .audio,
+    #portal #identity [data-route="signup"],
+    #portal #identity [data-route="account"] svg {
+      display: none;
+    }
+    #portal #panel .menu-sound {
+      display: flex;
+    }
+    #portal #identity button.profile {
+      font-size: 0;
+      gap: 0;
+    }
+    #portal .profile span,
+    #portal .profile img {
+      width: 34px;
+      height: 34px;
+    }
+    #portal .hero {
+      text-align: center;
+    }
+    #portal h1 {
+      margin: 0 auto 8px;
+      font-size: calc((clamp(36px, 11.6vw, 56px)) * var(--txt, 1));
+      line-height: 1.03;
+      letter-spacing: -0.04em;
+    }
+    #portal .hero p {
+      max-width: 36ch;
+      font-size: calc((clamp(14px, 3.9vw, 16px)) * var(--txt, 1));
+      line-height: 1.45;
+      text-wrap: balance;
+    }
+    #portal .ctas {
+      display: grid;
+      gap: var(--sp-3);
+      max-width: 390px;
+      margin-inline: auto;
+    }
+    #portal .ctas button {
+      font-size: calc(16px * var(--txt, 1));
+      gap: var(--sp-3);
+      min-height: 48px;
+    }
+    #portal .ctas button:not(.primary) {
+      background: var(--bg-card);
+      border: var(--bd-ctrl);
+    }
+    #portal .ctas svg {
+      width: 20px;
+      height: 20px;
+    }
+    #portal .shortcuts {
+      padding-block: var(--sp-2);
+    }
+    #portal .tile {
+      flex-direction: column;
+      justify-content: center;
+      padding: 6px 0;
+      gap: 6px;
+      min-height: 64px;
+      font-size: calc((clamp(11px, 3.3vw, 14px)) * var(--txt, 1));
+      color: var(--text);
+    }
+    #portal .tile svg:first-child {
+      width: 23px;
+      height: 23px;
+    }
+    #portal #bulletins {
+      margin-top: 24px;
+      gap: 6px;
+    }
+    #portal .wrap h2 {
+      font-size: calc(20px * var(--txt, 1));
+    }
+    #portal #bulletins:not(:has(article)) {
+      display: grid;
+      text-align: center;
+      font-size: calc(14px * var(--txt, 1));
+    }
+    #portal #bulletins:not(:has(article)) h2 {
+      justify-content: center;
+      font-size: calc(18px * var(--txt, 1));
+    }
+    #portal #bulletins:not(:has(article)) h2::after {
+      display: none;
+    }
+    #portal footer {
+      margin-top: 0;
+      text-align: center;
+      justify-content: center;
+      padding: 16px 0 24px;
+    }
+    #portal footer .links {
+      display: grid;
+      grid-template-columns: 45fr 55fr;
+      gap: 0 var(--sp-1);
+      width: 100%;
+    }
+    #portal footer .links :is(button, a) {
+      min-height: var(--h-action);
+      font-size: calc((clamp(11px, 3.35vw, 13px)) * var(--txt, 1));
+      padding-inline: 0;
+      text-wrap: balance;
+    }
+    #portal footer p {
+      justify-content: center;
+      text-wrap: balance;
+    }
+    #health {
+      margin-left: 0;
+    }
+    #portal .filters label {
+      display: block;
+    }
+    #portal #resultCount {
+      font-size: calc(11px * var(--txt, 1));
+    }
+  }
+  @media (max-width: 355px) {
+    #portal .ctas button {
+      min-height: 46px;
+    }
+  }
+  #portal .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 0;
+    height: auto;
+    margin: 0;
+    padding: clamp(36px, 8dvh, 92px) 0 clamp(28px, 5dvh, 56px);
+    border: 0;
+    text-align: center;
+  }
+  #portal .hero-emblem {
+    width: 56px;
+    height: 56px;
+    margin-bottom: var(--sp-4);
+    background: var(--accent-hi);
+    -webkit-mask: var(--emblem) center/contain no-repeat;
+    mask: var(--emblem) center/contain no-repeat;
+  }
+  #panel .guia button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-2);
+    margin: 0;
+    min-height: var(--h-action);
+    width: auto;
+    padding: 8px 14px;
+    font: var(--font-action);
+    border-radius: var(--r-pill);
+  }
+  #panel .guia svg {
+    width: 16px;
+    height: 16px;
+    flex: none;
+  }
+  #panel .guia-progresso {
+    display: flex;
+    gap: var(--sp-1);
+    margin: 10px 0 20px;
+  }
+  #panel .guia-progresso i {
+    flex: 1;
+    height: 3px;
+    background: var(--line);
+    border-radius: 4px;
+  }
+  #panel .guia h3 {
+    font: 400 calc(25px * var(--txt, 1)) / 1.18 var(--f-title);
+    margin: 0;
+    text-transform: none;
+    text-align: left;
+    border: 0;
+    padding: 0;
+    display: block;
+  }
+  #panel .guia p {
+    margin: 14px 0;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+  }
+  #panel .guia aside {
+    padding: 14px;
+    background: var(--bg-card);
+    border: var(--bd-soft);
+    border-radius: 12px;
+    font-size: calc(14px * var(--txt, 1));
+  }
+  #panel .guia-nav {
+    margin-top: 18px;
+  }
+  #archive #archiveTitle::after {
+    display: none;
+  }
+  #archive #archiveTitle {
+    margin: 0;
+    font: 400 calc(clamp(34px, 5vw, 48px) * var(--txt, 1)) / 1.1 var(--f-title);
+  }
+  #archive #archiveSort {
+    flex: 0 0 auto;
+    max-width: 52%;
+    padding-inline: var(--sp-2);
+    font-size: calc(12px * var(--txt, 1));
+  }
+  #archive #archiveTitle,
+  #archive #archiveCount {
+    grid-column: 1;
+    text-align: center;
+  }
+
+  @media (max-width: 480px) {
+    #portal .filters {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  #op-maintenance button:last-child {
+    background: transparent;
+    color: var(--muted);
+    border: 0;
+  }
+  .op-bulletin::backdrop {
+    background: var(--backdrop);
+  }
+  #portal .ctas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sp-2);
+    width: min(100%, 480px);
+    margin: 0;
+  }
+  #portal .shortcuts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    width: min(100%, 940px);
+    margin: 0 auto 32px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    overflow: hidden;
+  }
+  @media (min-width: 900px) {
+    #portal .shortcuts .tile + .tile { border-inline-start: var(--bd-soft); }
+  }
+  @media (min-width: 540px) and (max-width: 960px) and (max-height: 480px) {
+    #portal header .wrap,
+    #archive .archive-masthead {
+      min-height: 56px;
+      padding-block: 6px;
+    }
+    #portal .hero {
+      text-align: left;
+    }
+    #portal h1 {
+      font-size: calc((clamp(36px, 5.4vw, 44px)) * var(--txt, 1));
+      margin: 0 0 8px;
+    }
+    #portal .hero p {
+      max-width: min(62%, 42ch);
+      margin: 0 0 14px;
+      font-size: calc(14px * var(--txt, 1));
+      line-height: 1.35;
+      text-wrap: balance;
+    }
+    #portal .shortcuts {
+      padding-block: var(--sp-2);
+    }
+    #portal .tile {
+      padding: var(--sp-2) var(--sp-1);
+      min-height: 48px;
+      flex-direction: row;
+      justify-content: center;
+      gap: 6px;
+      font: var(--font-label);
+    }
+    #portal .tile svg:first-child {
+      width: var(--icon-action);
+      height: var(--icon-action);
+    }
+    #portal .ctas {
+      display: flex;
+      gap: var(--sp-2);
+      margin: 0;
+    }
+    #portal .ctas button {
+      padding: 8px 12px;
+      min-height: var(--h-action);
+      gap: 6px;
+      font-size: calc(13px * var(--txt, 1));
+    }
+  }
+  @media (max-width: 899px) {
+    #portal .shortcuts {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 480px;
+    }
+    #portal .shortcuts .tile { min-height: 60px; gap: var(--sp-2); }
+    #portal .shortcuts .tile + .tile { border-top: var(--bd-soft); }
+    #portal .shortcuts .txt { flex: 1; }
+    #portal .shortcuts .tile > svg {
+      display: block;
+      width: 16px;
+      height: 16px;
+      color: var(--muted);
+    }
+  }
+  @media (max-width: 740px) {
+    #portal .hero { padding: 28px 0 24px; }
+    #portal .hero-emblem { width: 44px; height: 44px; margin-bottom: var(--sp-3); }
+    #portal .hero p { margin: var(--sp-3) 0 20px; }
+  }
+  @media (max-width: 539px) {
+    #portal .ctas { grid-template-columns: minmax(0, 1fr); }
+  }
+  #portal .hero {
+    background: radial-gradient(
+      ellipse 60% 55% at 50% 30%,
+      rgba(255, 255, 255, 0.09),
+      transparent 70%
+    );
+  }
+  #archive .first-actions {
+    display: grid;
+    gap: 10px;
+    max-width: 420px;
+    margin-inline: auto;
+  }
+  #archive .archive-cover {
+    display: grid;
+    align-items: baseline;
+    gap: 4px 12px;
+    padding-block: 20px 12px;
+  }
+  #archive .archive-actions {
+    grid-column: 1/-1;
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    margin-top: var(--sp-3);
+  }
+  #archive .archive-actions > * {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  #archive .archive-actions :is(.archive-primary, summary) {
+    width: 100%;
+    min-height: 48px;
+    justify-content: center;
+    border-radius: var(--r-pill);
+  }
+  #archive .archive-dropdown {
+    padding: 6px;
+    border-radius: 16px;
+    border: var(--bd-ctrl);
+    background: #161616;
+    box-shadow: var(--shadow-2);
+  }
+  #archive .archive-library {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+  #archive .archive-heading-bar {
+    display: flex;
+    gap: var(--sp-2);
+    padding: 0;
+    margin-bottom: var(--sp-4);
+    border: 0;
+    background: none;
+  }
+  #archive .agent-entry :is(.agent-identity, .agent-summary, .agent-footer) {
+    background: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+  }
+  #archive .agent-entry .agent-details {
+    flex: 1;
+    min-width: 0;
+  }
+  #archive .agent-entry .portrait {
+    flex: none;
+    border: var(--bd-soft);
+    outline: 0;
+    box-shadow: none;
+  }
+  #archive .agent-entry .portrait::before,
+  #archive .agent-entry .portrait::after {
+    display: none;
+  }
+  #archive .agent-entry .agent-level {
+    border: 0;
+    background: transparent;
+  }
+  #archive .agent-entry .agent-footer {
+    display: grid;
+    gap: 10px;
+  }
+  #archive .agent-entry .agent-actions {
+    order: -1;
+  }
+  #archive .agent-entry .agent-actions .agent-record {
+    flex: 1;
+    justify-content: center;
+    background: var(--tab-active-bg);
+    border-color: var(--tab-active-bg);
+    color: var(--tab-active-fg);
+  }
+  #archive .agent-entry .agent-actions .agent-options {
+    width: 46px;
+    flex: none;
+    justify-content: center;
+  }
+  #archive .archive-heading-bar {
+    flex-wrap: nowrap;
+  }
+  #archive .archive-search {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  #archive .archive-cover {
+    position: relative;
+    z-index: 3;
+    margin-block: 14px;
+    padding: 24px 20px 20px;
+    border-radius: 24px;
+    border: var(--bd-soft);
+    background: var(--bg-card);
+    box-shadow: var(--hair);
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+  }
+  #archive .archive-actions {
+    justify-content: center;
+  }
+  #archive .archive-shell:has(.agent-entry) .archive-cover {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    justify-items: start;
+    gap: 0 10px;
+    padding: 14px;
+  }
+
+  #op-maintenance[hidden] {
+    display: none;
+  }
+  #op-maintenance .op-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+  }
+  #op-account-open,
+  #op-account-dialog button,
+  #op-maintenance button {
+    font: var(--btn-font);
+    padding: var(--sp-2) var(--sp-3);
+    min-height: var(--h-action);
+    color: var(--text);
+    background: var(--bg-ctrl);
+    border: var(--bd-ctrl);
+    border-radius: var(--r-ctrl);
+    cursor: pointer;
+  }
+  #op-account-dialog .op-auth-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    column-gap: var(--sp-3);
+  }
+  #op-account-dialog .op-auth-links button {
+    background: none;
+    border: 0;
+    padding: 0;
+    min-height: var(--h-action);
+    font: var(--btn-font);
+    color: var(--accent-hi);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  @media (max-width: 359px) {
+    #op-account-dialog .op-auth-links {
+      flex-direction: column;
+    }
+  }
+  #op-account-dialog section {
+    display: grid;
+    gap: var(--sp-3);
+    min-width: 0;
+  }
+  #op-account-dialog .op-password {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    row-gap: var(--sp-2);
+  }
+  #op-account-dialog .op-password label,
+  #op-account-dialog .op-password small {
+    grid-column: 1/-1;
+  }
+  #op-account-dialog .op-password small {
+    font: var(--font-hint);
+    color: var(--muted);
+  }
+  #op-account-dialog #op-password {
+    grid-area: 2 / 1 / 3 / -1;
+    padding-inline-end: 86px;
+  }
+  #op-account-dialog .op-password button {
+    grid-area: 2 / 2;
+    width: 80px;
+    border: 0;
+    background: transparent;
+    color: var(--accent-hi);
+    outline-offset: -4px;
+  }
+  #op-account-dialog button[type="submit"] {
+    background: var(--tab-active-bg);
+    color: var(--tab-active-fg);
+    border-color: var(--tab-active-bg);
+    min-height: var(--h-action);
+  }
+  #op-account-dialog button:hover,
+  #op-account-open:hover {
+    border-color: var(--accent-hi);
+  }
+  #op-account-dialog [role="status"]:empty {
+    display: none;
+  }
+  #op-account-dialog [role="status"] {
+    min-height: 1.3em;
+    overflow-wrap: anywhere;
+  }
+
+  #op-account-open[hidden] {
+    display: none;
+  }
+}

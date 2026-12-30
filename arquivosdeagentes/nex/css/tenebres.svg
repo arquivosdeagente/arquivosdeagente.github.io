@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1280">
+  <defs>
+    <g id="elo" fill="black" stroke="white">
+      <circle r="135" stroke-width="16"/>
+      <circle r="111" stroke-width="14"/>
+      <circle r="78" stroke-width="9"/>
+      <circle r="66" stroke-width="6"/>
+    </g>
+    <g id="raio" stroke-linejoin="round">
+      <path d="M599 647V57Q640 48 681 57V647" fill="black" stroke="white" stroke-width="14"/>
+      <path d="M616 640V67H664V640" fill="none" stroke="white" stroke-width="6"/>
+    </g>
+    <mask id="selo" maskUnits="userSpaceOnUse" x="0" y="0" width="1280" height="1280">
+      <g fill="none" stroke="white" stroke-width="15">
+        <g transform="translate(640 599)">
+          <circle r="534"/>
+          <circle r="476"/>
+          <circle r="454" stroke-width="8"/>
+          <circle r="430"/>
+        </g>
+        <path d="M200 298H1080L640 1090ZM221 312H1059L640 1064Z" stroke-width="8"/>
+        <path d="M244 354H1036L640 1042Z" stroke-width="8"/>
+        <path d="M217 371H1063L640 1090Z"/>
+      </g>
+      <use href="#raio"/>
+      <use href="#raio" transform="rotate(120 640 636)"/>
+      <use href="#raio" transform="rotate(240 640 636)"/>
+      <use href="#elo" x="220" y="373"/>
+      <use href="#elo" x="1060" y="373"/>
+      <use href="#elo" x="640" y="636"/>
+      <use href="#elo" x="640" y="1091"/>
+    </mask>
+  </defs>
+  <rect width="1280" height="1280" fill="white" mask="url(#selo)"/>
+</svg>

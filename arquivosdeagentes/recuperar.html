@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="supported-color-schemes" content="dark" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Redefinir senha • Arquivos de Agentes</title>
+    <script src="nex/js/efeitos.js?v=20261229-135"></script>
+    <link rel="stylesheet" href="./nex/css/base.css?v=20261229-141" />
+    <link rel="stylesheet" href="./nex/css/paineis.css?v=20261229-138" />
+    <script defer src="./vendor/supabase.min.js"></script>
+    <script defer src="./nex/js/senha.js?v=20261224-4"></script>
+    <script defer src="./nex/js/recuperar.js?v=20261229-141"></script>
+  </head>
+  <body>
+    <div class="gate">
+      <section class="panel">
+        <i class="seal"></i>
+        <h1>Redefinir senha</h1>
+        <p role="status">Verificando link…</p>
+        <form hidden>
+          <label
+            >Nova senha<input
+              type="password"
+              autocomplete="new-password"
+              minlength="8"
+              maxlength="128"
+              required /></label
+          ><button class="primary">Salvar nova senha</button>
+        </form>
+        <a href="./">Voltar ao site</a>
+      </section>
+    </div>
+  </body>
+</html>

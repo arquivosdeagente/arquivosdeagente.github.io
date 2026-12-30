@@ -1,0 +1,280 @@
+:is(#panel, #dlg) .leitura {
+  min-width: 0;
+  padding: 0;
+  margin: 0 0 var(--sp-4);
+  border: 0;
+  text-align: left;
+  & legend {
+    font: var(--font-section);
+    color: var(--text);
+    margin-bottom: var(--sp-2);
+  }
+  & label {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sp-3);
+    padding: var(--sp-3);
+    min-height: var(--h-action);
+    background: var(--bg-card);
+    border: var(--bd-ctrl);
+    border-radius: var(--r-panel);
+    color: var(--text);
+    text-transform: none;
+    letter-spacing: normal;
+    &:has(:checked) { border-color: var(--text); }
+    &:has(:focus-visible) { outline: var(--focus-ring); outline-offset: 2px; }
+  }
+  & label + label { margin-top: var(--sp-2); }
+  & strong { font: var(--font-section); }
+  & small { text-transform: none; letter-spacing: normal; display: block; margin-top: var(--sp-1); font: var(--font-detail); color: var(--muted); }
+  & input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--text); cursor: pointer; }
+}
+
+/* O tema fica intacto. As preferências têm precedência sobre as cores inline. */
+:root.leitura-contraste {
+  --text: #fff !important;
+  --muted: #e1e1e1 !important;
+  --bg: #000 !important;
+  --panel: #080808 !important;
+  --dlg-bg: #080808 !important;
+  --custom-bg: none !important;
+  --glow-1: transparent !important;
+  --glow-2: transparent !important;
+  --glow-3: transparent !important;
+  --line: #bebebe !important;
+  --line-soft: #818181 !important;
+  --row: #121212 !important;
+  --accent-hi: #fff !important;
+  --accent-soft: #303030 !important;
+  --tab-active-bg: #fff !important;
+  --tab-active-fg: #000 !important;
+  --bg-ctrl: #171717;
+  --bg-field: #000;
+  --bg-card: #141414;
+  & #dlg .pf-linha:has(:checked) { box-shadow: inset 4px 0 #fff; }
+  & :is(#app, #dlg, #archive) input::placeholder { color: var(--muted); opacity: 1; }
+}
+
+:root.leitura-fonte {
+  & .stage .rotulo-aba { -webkit-text-fill-color: currentColor; }
+  & .stage .rotulo-aba > .arte-aba { display: none; }
+}
+
+/* O foco acompanha a caixa visível, sem aumentar a área de toque. */
+:is(#portal, #archive, #app, #pnav, #dlg, #panel, #op-account-dialog, .stage > header)
+  :is(button, a, summary, select, textarea, input:not([type=radio], [type=checkbox])):focus-visible {
+  --traco-foco: clamp(1px, .13em, 2px);
+  outline: var(--traco-foco) solid currentColor;
+  outline-offset: calc(-1 * var(--traco-foco));
+  box-shadow: none;
+}
+
+/* A busca inclui ícone e ações. Só o campo de texto delega o foco à caixa. */
+:is(#app, #dlg, #panel, #archive, #portal) .search-box:has(input:focus-visible) {
+  outline: 2px solid white;
+  outline-offset: -2px;
+  box-shadow: none;
+  & input:focus-visible { outline: none; box-shadow: none; }
+}
+
+/* Os valores e as siglas ocupam quase toda a altura da linha. Inverter
+   o contraste preserva os caracteres e a posição das legendas vizinhas. */
+@media (forced-colors: none) {
+  /* A edição direta já tem cursor e seleção. Não duplicar esse destaque. */
+  :root :is(#app, #dlg, #panel, #archive, #portal, #op-account-dialog, #cpDlg)
+    :is([data-foco-direto]:focus, .search-box:has([data-foco-direto]:focus)) {
+    outline: none;
+    box-shadow: none;
+  }
+  #app .attr-node > input:focus { transform: none; }
+
+  #app :is(.attr-node, .res-vals, .status-strip, .sk-extra, .cb-stat, .dt-box)
+    input:focus-visible:not([data-foco-direto]),
+  #app .attr-node > button:focus-visible {
+    outline: none;
+    box-shadow: none;
+    border-radius: .28em;
+    background: var(--tab-active-bg, #fff);
+    color: var(--tab-active-fg, #111);
+    -webkit-text-fill-color: currentColor;
+    caret-color: currentColor;
+    text-shadow: none;
+  }
+  #app .attr-node > :is(input, button):focus-visible:not([data-foco-direto]) {
+    background: var(--hex-text, #fff);
+    color: var(--hex-fill, #121212);
+    transform: none;
+  }
+  /* Preservar a caixa de toque. A superfície acompanha o número dentro do hexágono. */
+  #app .attr-node > input:focus-visible:not([data-foco-direto]) {
+    background: radial-gradient(closest-side, var(--hex-text, #fff) 94%, transparent)
+      center / min(1em, 10cqw) min(100%, 1em, 10cqw) no-repeat;
+    &:is([data-digits="2"], [data-digits="3"], [data-digits="4"]) {
+      background: linear-gradient(var(--hex-text, #fff) 0 0)
+        center / min(100%, 18cqw) min(100%, 1.1em, 9.5cqw) no-repeat;
+      border-radius: .35em;
+    }
+  }
+}
+@media (forced-colors: active) {
+  .stage .rotulo-aba { -webkit-text-fill-color: currentColor; }
+  .stage .rotulo-aba > .arte-aba { display: none; }
+  :is(#app, #dlg, #pnav, #archive) :is(.on, [aria-pressed=true], .pf-linha:has(:checked)) {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+  :root body :focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: -2px !important;
+  }
+}
+
+/* O campo nativo mantém teclado, foco e leitura do estado. */
+:is(#dlg, #panel) .leitura label:has(> .sw) {
+  position: relative;
+  & input[role="switch"] {
+    position: absolute;
+    right: var(--sp-3);
+    opacity: 0;
+  }
+  & .sw { pointer-events: none; }
+}
+@media (forced-colors: active) {
+  :is(#dlg, #panel) .leitura label:has(> .sw) {
+    & input[role="switch"] { position: static; opacity: 1; }
+    & .sw { display: none; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(#dlg, #panel) .sw, :is(#dlg, #panel) .sw::after { transition: none; }
+}
+body.nex-still :is(#dlg, #panel) .sw,
+body.nex-still :is(#dlg, #panel) .sw::after { transition: none; }
+
+/* A máquina de escrever dos títulos identifica o documento; o corpo monoespaçado
+   organiza instruções, ações e valores, respeitando a opção Fonte simples. */
+:is(#portal, #archive) {
+  --font-nav: 700 calc(var(--fs-ctrl) * var(--txt, 1)) / 1.35 var(--f-body);
+}
+#portal .hero p {
+  font: 400 calc(clamp(15px, 1.5vw, 17px) * var(--txt, 1)) / 1.5 var(--f-body);
+  letter-spacing: normal;
+  text-wrap: balance;
+}
+#portal .shortcuts .tile .txt {
+  --card-copy: var(--muted);
+}
+#panel :is(.guia p, .guia aside, #results p) {
+  font: 400 calc(15px * var(--txt, 1)) / 1.55 var(--f-body);
+}
+#archive :is(.archive-actions button, .archive-actions summary, .agent-record) {
+  font-family: var(--f-body);
+  font-weight: 700;
+}
+
+/* Nomes de perícias, opções e ações são textos de consulta. */
+#app :is(.sk-name strong, .csel-btn .csel-val, .sec-hd > .sec-add, .sec-add-label),
+#dlg .pf-pericias .sk-name strong {
+  font-family: var(--f-body);
+  letter-spacing: normal;
+}
+#app .sk-name strong,
+#dlg .pf-pericias .sk-name strong {
+  font-weight: 700;
+  hyphens: auto;
+}
+
+/* O valor atual ganha destaque sobre o limite, sem deslocar os algarismos. */
+#app :is(.attr-node input, .status-strip input, .status-strip b, .status-progress .csel-val,
+  .res-vals input, .cb-stat strong, .cb-stat input, .inv-load-n strong, .inv-load-n strong i),
+#archive :is(.meter-face b, .agent-level b) {
+  font-family: var(--f-body);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: normal;
+}
+#app :is(.res-vals input:last-child, .inv-load-n strong i),
+#archive .meter-face data:last-child { font-weight: 400; }
+#app .col-right :is(.cb-stat small, .inv-load-top small) {
+  font: var(--font-kicker);
+  letter-spacing: .05em;
+  @media (height > 560px) {
+    font-size: calc(var(--fs-sm) * var(--txt, 1));
+  }
+}
+#archive .meter-face > span {
+  font-family: var(--f-body);
+  font-weight: 700;
+  letter-spacing: .05em;
+}
+#app :is(.id-fields .csel-val, .id-fields input[aria-label="Jogador"]),
+#app .id-fields input::placeholder {
+  font-family: var(--f-body);
+  letter-spacing: normal;
+}
+#app .id-fields input[aria-label="Personagem"] { font-weight: 700; }
+#app .col-right :is(.use-btn, .mini-btn, .hab2-tag, .anot-more) {
+  font-family: var(--f-body);
+  letter-spacing: normal;
+  & :is(b, em) { font-family: inherit; }
+}
+.stage[data-view="single"] #app .res-vals input {
+  font-size: calc(16px * var(--txt, 1));
+  line-height: 1.15;
+}
+
+/* Com a leitura acessível, as legendas longas ganham espaço sem reduzir a fonte. */
+:root:is(.leitura-fonte, .leitura-contraste) .stage[data-view="single"] {
+  @container profile (max-width: 365px) {
+    & #app .col-left .status-strip {
+      grid-template-columns: 23% 21% 29% 27%;
+      & > div { padding-inline: 2px; }
+      & small { font-size: calc(11px * var(--txt, 1)); letter-spacing: normal; }
+    }
+  }
+  @media (width < 359px) and (max-height: 630px) and (orientation: portrait) {
+    & #app .col-left .status-strip > div { padding-block: 1px; }
+  }
+  &:not(.immersive) #pnav {
+    & button { height: auto; max-height: none; padding-block: 1px; }
+    & button > .ra {
+      display: flex;
+      flex-wrap: wrap;
+      height: auto;
+      max-height: none;
+      line-height: 1.15;
+    }
+  }
+  & > header {
+    & .sheet-title small { white-space: normal; line-height: 1.05; }
+    & .sheet-title strong { line-height: 1.1; }
+    & .hdr-tools { gap: 10px; }
+  }
+}
+
+:root.leitura-fonte .stage[data-view="single"] {
+  @media (pointer: fine), (width >= 700px) {
+    & #app .attr-node > span { font-size: min(4cqw, clamp(8px, 3.3cqw, 11px) * var(--txt, 1)); }
+  }
+  & #app .attr-node > button { min-width: 100%; letter-spacing: normal; }
+}
+
+:root:is(.leitura-fonte, .leitura-contraste) #app .col-right .dt-box > span {
+  white-space: normal;
+  text-wrap: balance;
+}
+@container actions (width < 27em) {
+  :root:is(.leitura-fonte, .leitura-contraste) .stage #app .col-right > .main-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, 40px);
+    gap: var(--sp-1);
+    height: auto;
+    flex: none;
+    & .mt-ind { inset: 0; width: auto; grid-area: 1 / 1 / 2 / 2; }
+    &:has(button.on:nth-of-type(even)) .mt-ind { grid-column: 2 / 3; }
+    &:has(button.on:nth-of-type(n+3)) .mt-ind { grid-row: 2 / 3; }
+  }
+}

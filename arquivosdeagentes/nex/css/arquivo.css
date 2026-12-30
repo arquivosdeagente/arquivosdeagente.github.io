@@ -1,0 +1,650 @@
+/* Minhas Fichas — cabeçalho e ações do arquivo */
+#archive {
+  --linha-suave: color-mix(in srgb, var(--text) 13%, transparent);
+  & [hidden] { display: none !important; }
+  & .archive-shell {
+    width: var(--spread);
+    margin-inline: auto;
+    padding-inline: 0;
+    container: arquivo / inline-size;
+  }
+  & .archive-masthead nav { display: flex; align-items: center; }
+  & .archive-masthead nav button, & #op-account-open {
+    min-height: var(--h-action);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  @media (min-width: 900px) {
+    & .archive-masthead {
+      display: grid;
+      grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+      gap: var(--sp-4);
+    }
+    & .archive-tools-top { justify-self: end; }
+    & .archive-brand { white-space: nowrap; }
+    & .archive-masthead nav {
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0 clamp(12px, 1.65vw, 24px);
+    }
+    & .archive-masthead nav button {
+      color: var(--muted);
+      font: var(--font-nav);
+    }
+    & .archive-masthead nav button:is(:hover, :focus-visible) { color: var(--text); }
+    & .archive-masthead nav svg { display: none; }
+  }
+  @media (900px <= width < 1050px) {
+    & .archive-brand strong { font-size: calc(16px * var(--txt, 1)); }
+    & .archive-masthead nav button { font-size: calc(13px * var(--txt, 1)); }
+  }
+  /* O modo compacto acompanha a mesma largura do botão de início. */
+  @media (width < 900px) {
+    & .archive-masthead {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: var(--sp-1);
+    }
+    & .archive-masthead nav {
+      grid-area: 1 / 1;
+      justify-self: start;
+    }
+    & .archive-brand {
+      grid-area: 1 / 2;
+      text-align: center;
+    }
+    & .archive-tools-top {
+      grid-area: 1 / 3;
+      justify-self: end;
+    }
+    & .archive-masthead nav button:not(#goHome),
+    & #goHome span,
+    & .archive-brand .arq-sym { display: none; }
+  }
+  @media (max-width: 740px) {
+    & #op-account-open {
+      min-width: 0;
+      max-width: 100%;
+      font-size: clamp(12px, 3.6vw, 14px);
+    }
+  }
+
+  & .archive-cover {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-3);
+    margin: 0 0 16px;
+    padding: clamp(24px, 3.6vw, 44px) 0 24px;
+    border: 0;
+    box-shadow: none;
+    text-align: center;
+    background: none;
+  }
+  & .archive-cover:not(.vazio) { padding-block: 1.6rem .75rem; }
+  & .archive-cover::before { content: none; }
+  & #archiveTitle {
+    display: block;
+    margin: 0;
+    padding: 0;
+    color: var(--text);
+    font: var(--page-heading);
+    text-transform: none;
+    letter-spacing: normal;
+  }
+  & #archiveTitle::before, & #archiveTitle::after { content: none; }
+  & #archiveCount {
+    max-width: none;
+    margin: 0;
+    color: var(--muted);
+    font: var(--font-detail);
+    letter-spacing: normal;
+  }
+  & .archive-actions {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    gap: var(--sp-2);
+    width: min(100%, 480px);
+    margin: 10px 0 0;
+  }
+  & .archive-actions > *, & .archive-actions summary { width: 100%; min-width: 0; margin: 0; }
+  & .archive-actions > button, & .archive-actions summary, & #archiveStart button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-2);
+    min-height: var(--h-action);
+    height: 100%;
+    border-radius: var(--r-ctrl);
+    padding: var(--sp-2) var(--pad-ctrl-x);
+    white-space: normal;
+  }
+  & .archive-dropdown {
+    width: 100%;
+    min-width: 0;
+    transform-origin: top center;
+  }
+  & .archive-dropdown button { white-space: normal; text-align: left; }
+  @container arquivo (width < 480px) {
+    & .archive-actions :is(button, summary) { gap: 5px; padding-inline: 5px; }
+    & .archive-dropdown button { gap: 12px; padding-inline: 12px; }
+  }
+  @container arquivo (width < 335px) {
+    & .archive-actions { grid-template-columns: minmax(0, 1fr) auto; }
+    & .archive-actions .archive-primary svg { display: none; }
+  }
+  & #archiveStart {
+    width: min(100%, 440px);
+    margin: 0 auto var(--sp-4);
+    padding: 0;
+    background: var(--record-face);
+    border: var(--bd-soft);
+    border-radius: var(--r-panel);
+    text-align: center;
+    overflow-wrap: anywhere;
+    & .first-actions, & .first-import {
+      display: grid;
+      justify-items: center;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--sp-3);
+      max-width: none;
+      margin: 0;
+      padding: clamp(16px, 5cqw, 24px);
+    }
+    & .avatar {
+      width: 88px;
+      height: 88px;
+      margin: 0 0 4px;
+      pointer-events: none;
+    }
+    & .arq-sym { width: 58%; height: 58%; margin: 0; }
+    & h2 { margin: 0; font: var(--font-section); }
+    & p { margin: 0 0 6px; max-width: 34ch; color: var(--muted); font: var(--font-copy); text-wrap: balance; }
+    & button {
+      width: 100%;
+      margin: 0;
+      border-radius: var(--r-ctrl);
+      &:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+    }
+    & .first-import {
+      border-block: var(--bd-soft);
+      gap: var(--sp-2);
+      & button { padding-inline: var(--pad-ctrl-x); }
+    }
+    & > button { margin: 0; min-height: 52px; border: 0; border-radius: 0 0 var(--r-panel) var(--r-panel); }
+    & button:not(.archive-primary):is(:hover, :focus-visible) { background: var(--accent-soft); color: var(--text); }
+  }
+
+  /* A busca acompanha a largura da grade. A última linha mantém o tamanho das demais. */
+  & .archive-library, & .archive-cover:has(.archive-actions:not([hidden])) {
+    max-width: 370px;
+    margin-inline: auto;
+    @container arquivo (min-width: 655px) { max-width: 755px; }
+    @container arquivo (min-width: 990px) { max-width: 1140px; }
+  }
+  & .archive-library {
+    --colunas: 1;
+    display: block;
+    padding: 0;
+  }
+  @container arquivo (min-width: 655px) {
+    & .archive-library { --colunas: 2; }
+  }
+  @container arquivo (min-width: 990px) {
+    & .archive-library { --colunas: 3; }
+  }
+  & #archiveFilter, & #archiveSort .csel-btn, & #archiveClear {
+    height: var(--h-action);
+    min-height: var(--h-action);
+    border-radius: var(--r-ctrl);
+    background: var(--bg-ctrl);
+    font: var(--btn-font);
+    padding-inline: var(--pad-ctrl-x);
+  }
+  & #archiveSort { display: contents; }
+  & #archiveSort .csel { min-width: 0; }
+  & #archiveSort .csel-btn {
+    max-width: none;
+    min-width: 0;
+    width: 100%;
+    padding-inline: 10px;
+    font-size: calc(14px * var(--txt, 1));
+  }
+  & #archiveFilter[aria-expanded="true"] { border-color: var(--accent-hi); }
+  & #archiveFilters {
+    display: grid;
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--sp-2);
+    margin-bottom: var(--sp-4);
+  }
+  & .filtro-grupo {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+    font: var(--font-label);
+    & > span { display: flex; align-items: center; gap: 6px; }
+    & .filtro-seta {
+      padding: 0;
+      display: grid;
+      place-items: center;
+      min-width: var(--h-ico);
+      min-height: var(--h-ico);
+      background: var(--bg-ctrl);
+      border: var(--bd-soft);
+      color: var(--text);
+      font: 20px/1 var(--f-body);
+      @media (pointer: coarse) {
+        min-width: var(--h-action);
+        min-height: 38px;
+      }
+      border-radius: var(--r-ctrl);
+      &:first-of-type { margin-left: auto; }
+      &:disabled { opacity: .4; }
+    }
+  }
+  & .filtro-faixa {
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+    border: var(--bd-soft);
+    background: var(--bg-card);
+    border-radius: var(--r-panel);
+    box-shadow: var(--hair);
+    padding: 3px;
+    scroll-padding-inline: 3px;
+    & [role="radiogroup"] {
+      display: grid;
+      position: relative;
+      grid-auto-flow: column;
+      grid-auto-columns: calc(100% / var(--visiveis, 1));
+      width: 100%;
+      min-height: 36px;
+      &::before {
+        content: "";
+        position: absolute;
+        grid-column: 1 / 2;
+        inset: 0;
+        transform: translateX(calc(var(--i, 0) * 100%));
+        border-radius: var(--r-ctrl);
+        background: var(--tab-active-bg);
+        box-shadow: var(--hair);
+        transition: transform var(--motion-panel) var(--ease-settle);
+      }
+    }
+    & label {
+      display: grid;
+      place-items: center;
+      position: relative;
+      scroll-snap-align: start;
+      padding-inline: 4px;
+      overflow-wrap: anywhere;
+      text-align: center;
+      font: var(--font-tab);
+      font-size: calc(clamp(10.5px, 2.85vw, 12px) * var(--txt, 1));
+      text-transform: uppercase;
+      color: var(--muted);
+      border-radius: var(--r-ctrl);
+      transition: color var(--motion-ui);
+      &:has(:checked) { color: var(--tab-active-fg); }
+      &:has(:focus-visible) { outline: var(--focus-ring); outline-offset: -2px; }
+    }
+    & input[type="radio"] {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+  }
+  & #archiveNotice { text-align: center; color: var(--muted); font: var(--font-hint); }
+  & #archiveNotice:empty { display: none; }
+  & :where(#archiveGrid) .archive-empty button { margin: 12px auto 0; }
+  @container arquivo (width < 655px) {
+    & .archive-actions { max-width: 370px; margin-top: 4px; }
+    & #archiveTools { position: static; }
+    & .archive-cover { gap: var(--sp-2); padding-block: var(--sp-4) var(--sp-1); }
+    & #archiveFilters {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--sp-2);
+      margin-bottom: var(--sp-3);
+    }
+    & #archiveFilter, & #archiveClear { padding-inline: 6px; gap: 6px; }
+    & #archiveSort .csel-btn { padding-inline: 5px; font-size: calc(13px * var(--txt, 1)); }
+    & #archiveClear { grid-column: 1 / -1; width: 100%; }
+  }
+  /* Mantém as ações junto ao título quando já existem fichas. */
+  & #archiveCount:empty { display: none; }
+  & .archive-cover:has(.archive-actions:not([hidden])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(22rem, 44%);
+    gap: var(--sp-2) var(--sp-4);
+    padding-block: 24px var(--sp-2);
+    text-align: left;
+    & #archiveTitle { grid-area: 1 / 1; }
+    & #archiveCount { grid-area: 2 / 1; justify-self: start; }
+    & .archive-actions {
+      grid-area: 1 / 2 / 3;
+      justify-self: end;
+      margin: 0;
+      max-width: 430px;
+      @container arquivo (min-width: 850px) {
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      }
+    }
+    @container arquivo (width < 850px) {
+      display: flex;
+      flex-flow: row wrap;
+      justify-content: space-between;
+      align-items: center;
+      padding-block: var(--sp-4) 0;
+      & .archive-actions { max-width: none; width: 100%; }
+    }
+  }
+  /* Em paisagem, deixa a busca e a primeira linha de fichas mais próximas. */
+  @media (pointer: coarse) and (orientation: landscape) and (max-height: 560px) {
+    @container arquivo (min-width: 655px) {
+      & .archive-cover:has(.archive-actions:not([hidden])) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(360px, 54%);
+        padding-block: var(--sp-2) 0;
+        row-gap: 0;
+        & #archiveTitle { font-size: calc(22px * var(--txt, 1)); }
+      }
+      & .archive-library .archive-heading-bar { margin-bottom: var(--sp-2); }
+      & #archiveGrid .agent-entry {
+        padding: var(--sp-2);
+        gap: var(--sp-2);
+        & .agent-identity { --retrato: 48px; }
+        & .agent-details { gap: 1px; }
+        & .agent-details b { margin-bottom: 0; }
+        & .record-bars { gap: 3px; }
+        & .record-bars .res-row { min-height: max(24px, 1.7em); }
+        & .agent-summary { gap: var(--sp-2); }
+      }
+    }
+  }
+  & :where(#archiveGrid) .agent-details b {
+    display:block;
+    font: var(--font-brand);
+    letter-spacing: normal;
+    margin-bottom: .3rem;
+  }
+  & .archive-actions > button, & .archive-actions summary, & :where(#archiveGrid) .agent-entry button {
+    border-radius: var(--r-ctrl);
+    &:not(.agent-grip) { touch-action: manipulation; }
+    &:focus-visible { outline: 2px solid var(--accent-hi); outline-offset: 2px; }
+    &:active { opacity:.8; }
+  }
+  @media (prefers-reduced-transparency:reduce), (prefers-contrast:more) {
+    --linha-suave: var(--muted);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &:not(body.nex-still *) {
+      & :where(#archiveGrid).archive-enter .agent-entry:not(.moving) {
+        animation: nex-entrada var(--motion-panel) var(--ease-enter) backwards;
+        animation-delay: var(--atraso, 0ms);
+      }
+      & :where(#archiveGrid).archive-enter .agent-entry:nth-child(2) { --atraso: var(--motion-step); }
+      & :where(#archiveGrid).archive-enter .agent-entry:nth-child(n+3) { --atraso: calc(2 * var(--motion-step)); }
+      & :where(#archiveGrid).archive-enter .meter-face::before {
+        transform-origin: left center;
+        animation: nex-progresso var(--motion-sheet) var(--ease-enter) var(--atraso, 0ms) backwards;
+      }
+      & #archiveFilters:not([hidden]) {
+        animation: nex-lista var(--motion-panel) var(--ease-enter);
+        transform-origin: center top;
+      }
+      & :where(#archiveGrid) .agent-entry:not(.moving) {
+        transition: border-color var(--motion-ui), background-color var(--motion-ui);
+      }
+      & .portrait, & .agent-actions button {
+        transition: scale var(--motion-panel) var(--ease-settle), background-color var(--motion-ui);
+      }
+      & .agent-record svg { transition: translate var(--motion-panel) var(--ease-settle); }
+      @media (hover: hover) {
+        & .agent-identity:hover .portrait { scale: 1.05; }
+        & .agent-record:hover svg { translate: 3px 0; }
+      }
+    }
+  }
+
+}
+:where(#portal:has(#updates:empty)) + #archive nav [data-route="news"] { display: none; }
+
+/* Em celulares deitados, os dois atalhos do arquivo cabem lado a lado. */
+@media (min-width: 540px) and (max-width: 960px) and (max-height: 480px) {
+  #portal .hero {
+    padding: 14px 0 22px;
+    & .hero-emblem { width: 42px; height: 42px; margin-bottom: 10px; }
+    & h1 { max-width: 100%; font-size: calc(clamp(28px, 5.5vw, 42px) * var(--txt, 1)); }
+    & p { margin: 10px 0 16px; font-size: calc(15px * var(--txt, 1)); line-height: 1.4; }
+    & .ctas { width: min(100%, 460px); max-width: none; }
+    & .ctas button { flex: 1; min-width: 0; min-height: 46px; padding-inline: 8px; }
+  }
+}
+
+/* Reserva o mesmo espaço para Entrar nos dois cabeçalhos estreitos. */
+@media (max-width: 355px) {
+  #portal #identity [data-route="account"]:not(.profile) {
+    padding-inline: 0;
+    font-size: clamp(12px, 3.6vw, 14px);
+  }
+}
+
+/* Grade de agentes e resumo de recursos. */
+#archiveGrid {
+  container-type: inline-size;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: stretch;
+  gap: var(--sp-3);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  & .archive-empty { width: 100%; }
+  & .agent-entry {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    flex: 0 0 calc((100% + var(--sp-3)) / var(--colunas) - var(--sp-3));
+    min-width: 0;
+    max-width: none;
+    gap: var(--sp-3);
+    margin: 0;
+    padding: var(--sp-3);
+    border: var(--bw) solid var(--linha-suave);
+    border-radius: var(--r-panel);
+    background: var(--record-face);
+    box-shadow: inset 0 1px #ffffff08, 0 6px 18px #0001;
+  }
+  & .agent-entry .agent-identity {
+    display: grid;
+    flex-grow: 1;
+    --retrato: clamp(58px, 16vw, 66px);
+    grid-template-columns: var(--retrato) minmax(0, 1fr) auto;
+    grid-template-areas: "foto dados nivel";
+    align-items: center;
+    gap: clamp(8px, 2.6vw, 12px);
+    border-radius: 0;
+    box-shadow: none;
+    text-align: left;
+  }
+  & .agent-entry .portrait { grid-area: foto; width: var(--retrato); height: var(--retrato); margin: 0; }
+  & .agent-details { grid-area: dados; }
+  & .agent-details small { font-size: calc(13px * var(--txt, 1)); }
+  & .agent-entry .agent-level {
+    grid-area: nivel;
+    display: grid;
+    gap: var(--sp-1);
+    padding: 0;
+    text-align: right;
+  }
+  & .agent-entry .agent-level span { color: var(--muted); }
+  & .agent-level b {
+    font: 700 calc(clamp(19px, 5vw, 23px) * var(--txt, 1)) / 1.1 var(--f-body);
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+  & .agent-details :is(em, small) { overflow-wrap: anywhere; }
+  & .agent-entry .agent-summary {
+    margin-top: auto;
+    gap: var(--sp-3);
+  }
+  & .agent-entry .agent-footer {
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0;
+  }
+  & .agent-grip { touch-action: none; user-select: none; }
+  & .agent-entry.moving {
+    position: relative;
+    pointer-events: none;
+    z-index: 5;
+    background: var(--panel);
+    box-shadow: var(--shadow-2);
+    opacity: .88;
+    transition: none;
+  }
+  & .move-target { outline: 2px dashed var(--text); outline-offset: 3px; }
+  /* Ícone, nome e valores compartilham o centro da linha. */
+  & .record-bars { margin: 0; gap: 4px; }
+  & .record-bars .res-row { min-height: max(28px, 1.95em); }
+  & .record-bars .res-ico i,
+  & .record-bars .res-ico::before {
+    width: 20px;
+    height: 20px;
+  }
+  & .record-bars .meter-face {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--sp-1);
+    padding-inline: 10px;
+  }
+  & .meter-face > span {
+    font-size: calc(13px * var(--txt, 1));
+    font-weight: 700;
+    line-height: 1.25;
+    padding-block: 0;
+  }
+  & .meter-face b {
+    display: inline-grid;
+    grid-template-columns: minmax(3ch, max-content) auto minmax(3ch, max-content);
+    align-items: center;
+    gap: .45ch;
+    line-height: 1.25;
+    padding-block-start: 0;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  & .meter-face data:first-child { text-align: right; }
+  & .meter-face data:last-child { text-align: left; }
+  @container arquivo (width < 320px) {
+    & .record-bars .res-ico { width: 32px; }
+    & .record-bars .meter-face { padding-inline: 6px; gap: 2px; }
+    & .meter-face > span { letter-spacing: normal; }
+    & .meter-face b { gap: .3ch; }
+  }
+  @media (hover: hover) {
+    & .agent-entry:hover { border-color: var(--line); }
+  }
+}
+#agentSearch {
+  font: var(--field-font);
+  letter-spacing: normal;
+}
+#archiveGrid .agent-entry .agent-details em {
+  font: var(--font-detail);
+  color: var(--muted);
+  letter-spacing: normal;
+}
+
+/* A barra se adapta à largura disponível, mesmo com um único registro. */
+#archive .archive-heading-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 176px;
+  gap: var(--sp-2);
+  & :is(button, input) {
+    height: var(--h-action);
+    min-height: var(--h-action);
+    background: var(--bg-ctrl);
+    border: var(--bd-soft);
+    border-radius: var(--r-ctrl);
+  }
+  & button {
+    font: var(--btn-font);
+    padding-inline: var(--pad-ctrl-x);
+  }
+  & button[aria-expanded=true] { border-color: var(--accent-hi); }
+  @container (width < 655px) {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    & .archive-search { grid-column: 1 / -1; }
+    & button { padding-inline: 5px; font-size: calc(13px * var(--txt,1)); }
+  }
+
+  margin-bottom: var(--sp-4);
+  @container arquivo (width < 655px) { margin-bottom: 12px; }
+}
+#archiveGrid .agent-entry .agent-actions {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) var(--h-action);
+  gap: var(--sp-2);
+  margin: 0;
+  & button:only-child { grid-column: 1 / -1; }
+  & button {
+    width:100%;
+    min-height:var(--h-action);
+    margin:0;
+    border-radius:var(--r-ctrl);
+  }
+}
+
+/* A barra de navegação usa o mesmo trilho das abas da ficha. */
+@media (min-width: 900px) {
+  #portal header nav, #archive .archive-masthead nav {
+    background: var(--bg-card);
+    border-radius: var(--r-panel);
+    padding: var(--sp-1);
+    gap: var(--sp-1);
+    min-width: 0;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  #portal header nav button, #archive .archive-masthead nav button {
+    min-height: var(--h-tab);
+    padding-inline: clamp(8px, 1vw, 16px);
+    border-radius: var(--r-ctrl);
+    font: var(--font-tab);
+    text-transform: uppercase;
+    letter-spacing: var(--ls-tab);
+    color: var(--muted);
+    box-shadow: none;
+    &:disabled { display: none; }
+    &:hover { color: var(--text); background: var(--accent-soft); }
+    &[aria-current] {
+      background: var(--tab-active-bg);
+      color: var(--tab-active-fg);
+    }
+  }
+}
+
+/* A lista compartilhada fica acima da camada fixa de Minhas Fichas. */
+#archive:not([hidden]) ~ #cselMenu { z-index: 501; }
+
+@media (orientation: landscape) and (max-height: 480px) {
+  #archive .archive-cover:has(.archive-actions:not([hidden])) { margin-bottom: 8px; padding-top: 8px; }
+  #archive .archive-dropdown { max-height: 46dvh; overflow-y: auto; overscroll-behavior: contain; }
+}

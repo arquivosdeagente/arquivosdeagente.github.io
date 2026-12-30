@@ -1,0 +1,465 @@
+/* Escala dos componentes comuns. As perícias e o diagrama têm medidas próprias. */
+:is(#portal, #archive, #panel, #dlg, #cpDlg, #op-account-dialog, #cselMenu, .stage > header, #pnav) {
+  --r-ctrl: var(--r-action);
+  --r-panel: var(--r-card);
+  --r-md: var(--r-card);
+  --r-sm: var(--r-action);
+  --btn-font: var(--font-action);
+  --dialog-pad: var(--sp-4);
+  --page-heading: 400 calc(clamp(24px, 6vw, 28px) * var(--txt, 1)) / 1.2 var(--f-title);
+  @media (width < 359px) { --dialog-pad: var(--sp-3); }
+}
+
+/* O alto contraste, as paletas coloridas e os temas salvos mantêm suas cores. */
+:root:not(.leitura-contraste, [data-paleta-personalizada])
+  :is(#portal, #archive, #panel, #dlg, #cpDlg, #op-account-dialog, #cselMenu, .stage > header, #pnav) {
+  --panel: #080808;
+  --dlg-bg: var(--panel);
+  --bg-card: #101010;
+  --bg-ctrl: #171717;
+  --bg-field: var(--bg-ctrl);
+  --accent-soft: #242424;
+  --line: #303030;
+  --line-soft: var(--line);
+  --bd-soft: var(--bw) solid var(--line);
+  --bd-ctrl: var(--bd-soft);
+  --text: #f5f5f5;
+  --muted: #b8b8b8;
+  --tab-active-bg: #fff;
+  --tab-active-fg: #000;
+  color: var(--text);
+}
+
+/* Janelas, cartões e campos compartilhados entre a ficha e o portal. */
+:is(#dlg, #cpDlg, #panel, #op-account-dialog) {
+  background: var(--dlg-bg);
+  box-shadow: var(--dialog-shadow);
+  clip-path: none;
+  &::backdrop {
+    background: #050506b8;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+}
+
+:is(#dlg, #cpDlg, #panel, #op-account-dialog):not(.side) {
+  border-radius: var(--raio-janela);
+  border: var(--bd-soft);
+  background-color: var(--dlg-bg);
+  @media (max-width: 600px) {
+    border-radius: var(--raio-janela) var(--raio-janela) 0 0;
+  }
+}
+#panel.side { background-color: var(--dlg-bg); }
+
+#cselMenu {
+  border: var(--bd-soft);
+  border-radius: var(--r-card);
+  box-shadow: var(--shadow-2);
+}
+
+:is(#dlg, #cpDlg) .dlg-head h3 {
+  font: var(--font-dialog);
+  letter-spacing: var(--ls-window);
+  text-align: center;
+}
+
+:is(#dlg, #cpDlg) .dlg-x,
+#panel [data-route="close"],
+#op-account-dialog .op-close {
+  box-sizing: border-box;
+  width: var(--h-close);
+  height: var(--h-close);
+  border: var(--bd-soft);
+  border-radius: var(--r-action);
+  background: var(--bg-card);
+  min-width: var(--h-close);
+  min-height: var(--h-close);
+}
+#panel [data-route="close"],
+#op-account-dialog .op-close {
+  right: var(--dialog-pad);
+}
+
+#dlg .dlg-head {
+  --recuo: var(--dialog-pad);
+  overflow: hidden;
+  scrollbar-gutter: stable both-edges;
+  &::-webkit-scrollbar { width: 5px; }
+  & .dlg-x {
+    right: var(--recuo);
+    top: 50%;
+    translate: 0 -50%;
+    margin: 0;
+  }
+}
+#dlg.cat-dlg .dlg-body { --catalog-pad: var(--dialog-pad); }
+#dlg .dlg-body:has(> .form-grid-2) { padding-inline: var(--dialog-pad); }
+
+#dlg .dlg-head,
+:is(#panel, #op-account-dialog) .window-heading {
+  padding-inline: calc(var(--recuo, var(--dialog-pad)) + var(--h-close) + var(--sp-1));
+}
+
+/* A coluna de ações compartilha as medidas de controles e cartões dos catálogos. */
+#app .col-right {
+  --r-ctrl: var(--r-action);
+  --r-panel: var(--r-card);
+  --r-md: var(--r-card);
+  --font-detail: 400 calc(14px * var(--txt, 1)) / 1.4 var(--f-body);
+  --font-section: 700 calc(14px * var(--txt, 1)) / 1.35 var(--f-title);
+  --font-catalog-name: 700 calc(14px * var(--txt, 1)) / 1.35 var(--f-name);
+  --item-border: var(--bd-soft);
+  --item-title: 400 calc(16px * var(--txt, 1)) / 1.25 var(--f-title);
+  --item-padding: var(--sp-3);
+  --item-gap: var(--sp-2);
+}
+
+/* A moldura é comum. Rituais mantêm a cor do elemento e cartões ativos mantêm o destaque. */
+:is(#app, #dlg, #cpDlg, #archive, #portal, #panel) {
+  & :is(
+    .wp-card, .inv-card, .hab2, .rit-card, .anot-card, .item-card,
+    .cfg-card, .slot-action-card, .preview-card,
+    .hb-card, .cloud-code-card, .recipient-box, .work-item
+  ) {
+    box-sizing: border-box;
+    min-width: 0;
+    border: var(--item-border, var(--bd-soft));
+    border-radius: var(--r-card);
+    box-shadow: none;
+    clip-path: none;
+    &:not(.rit-card, .preview-card:has(.preview-element), .on) {
+      background: var(--bg-card);
+    }
+  }
+  & .preview-card.on { border-color: var(--accent-hi); }
+  & .cfg-card { padding: var(--sp-3); }
+
+  & :is(.wp-card, .inv-card, .hab2, .rit-card, .anot-card, .item-card) {
+    overflow: hidden;
+    &:where(:not(.agent-menu-id)) { margin-block: 0 var(--sp-2); }
+    & .xp-head :is(h3, h4) {
+      font: var(--item-title, var(--font-catalog-name));
+      letter-spacing: 0;
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+    & .xp-pad { padding: var(--item-padding, var(--sp-3)); }
+  }
+  & :is(.wp-top, .inv-card-top, .hab2-top, .rit-main, .item-top) {
+    box-sizing: border-box;
+    min-height: 60px;
+    padding: var(--sp-2) var(--sp-1) var(--sp-2) var(--sp-3);
+    gap: var(--item-gap, var(--sp-2));
+    align-items: center;
+  }
+}
+
+#app .col-right .sec-hd {
+  min-height: var(--h-action);
+  align-items: center;
+  gap: var(--sp-2);
+  & > .sec-add {
+    font: var(--font-compact-action);
+    text-transform: none;
+    letter-spacing: normal;
+    & .sec-add-label { font: inherit; text-transform: inherit; letter-spacing: inherit; }
+    box-sizing: border-box;
+    width: 104px;
+    min-width: 104px;
+    height: var(--h-action);
+    min-height: var(--h-action);
+    margin-right: 0;
+  }
+}
+
+/* Controles de navegação e formulários. */
+.stage #pnav,
+#app :is(.main-tabs, .sub-tabs-sk) {
+  background: var(--bg-card);
+  border: var(--bd-soft);
+  box-shadow: var(--hair);
+}
+
+#panel:not(.side) button:not([data-route="close"]),
+#portal :is([data-route="new"], [data-route="files"]),
+#op-account-dialog :is(input, button[type="submit"]) {
+  border-radius: var(--r-action);
+}
+
+:is(#portal, #panel, #archive) :is(
+  .shortcuts, aside, details, label:has(> input[type="checkbox"], > input[type="radio"]),
+  .archive-cover, :where(#archiveStart)
+) {
+  border-radius: var(--r-card);
+  border-color: var(--line-soft);
+}
+#portal aside,
+#panel details,
+#app .col-right :is(.inv-load, .cb-stat) {
+  background-color: var(--bg-card);
+}
+
+#app .col-right :is(.inv-load, .cb-stat),
+#app .sub-tabs:not(.sub-tabs-sk),
+#dlg :is(.cat-tabs, .cat-subs, .cfg-tabs) {
+  border: var(--bd-soft);
+  border-radius: var(--r-card);
+  box-shadow: var(--hair);
+}
+
+:is(#app, #dlg, #panel, #archive, #op-account-dialog)
+  :is(
+    input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"], [type="hidden"]),
+    select, textarea, .form-grid-2.carga-item .csel-btn, .an-editor, .rit-search
+  ):not(.col-left *, .col-mid *, .res-bar *) {
+  border-radius: var(--r-field);
+  border-color: var(--line-soft);
+}
+:is(#dlg, #panel, #op-account-dialog)
+  :is(input[type="text"], input[type="email"], input[type="password"], input[type="number"],
+      input[type="search"], input:not([type]), select, textarea, .an-editor) {
+  background-color: var(--bg-field);
+}
+
+:is(#app, #dlg, #panel, #archive) :is(
+  .sec-add, .archive-action, .mini-btn:not(.cat-tabs > *, .cat-subs > *, .dlg-x, [data-a="cast"])
+),
+#dlg :is(.dlg-foot, .criar-menu, .creation-options, .an-editor ~ *) button {
+  border-radius: var(--r-action);
+}
+
+:is(#dlg, #panel, #archive) :is(button, .mini-btn):not(
+  .primary, .archive-primary, .on, .use-btn,
+  .cat-tabs > *, .cat-subs > *, .cfg-tabs > *, .work-tabs > *
+) {
+  border-color: var(--line-soft);
+}
+
+/* Ações principais e campos de formulário. Preserva os controles compactos da ficha. */
+#portal .hero .ctas,
+:is(#dlg, #cpDlg) .dlg-foot,
+#dlg .form-grid-2 {
+  gap: var(--sp-2);
+}
+:is(#dlg .form-grid-2, #panel, #op-account-dialog)
+  :is(input[type="text"], input[type="email"], input[type="password"], input:not([type]), select),
+#archive #agentSearch,
+#dlg .carga-item .csel-btn,
+#dlg .pf input[type="search"] {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: var(--h-action);
+  padding: var(--sp-2) var(--pad-ctrl-x);
+  border: var(--bd-soft);
+  border-radius: var(--r-field);
+  background-color: var(--bg-field);
+  color: var(--text);
+  font: var(--field-font);
+  &:focus { border-color: var(--accent-hi); }
+}
+#dlg .carga-item .csel-val { font: inherit; }
+#archive #agentSearch { padding-inline-start: var(--search-inset); }
+:is(#dlg, #panel, #archive, #op-account-dialog) :is(input, textarea)::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+#dlg .dlg-body .cb-empty,
+#app .col-right .cb-empty,
+#archive .archive-empty,
+#portal #results > p {
+  grid-column: 1 / -1;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: var(--sp-4);
+  border: var(--bd-soft);
+  border-radius: var(--r-card);
+  background: var(--bg-card);
+  color: var(--muted);
+  font: var(--font-detail);
+  text-align: center;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+:is(#portal .ctas, #archive, #dlg .dlg-foot, #cpDlg .dlg-foot, #panel, #op-account-dialog)
+  :is(button, summary, input, select, textarea):focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Tipografia e controles da ficha */
+:where(.stage .sheet-title strong) {
+  font: var(--font-brand);
+  letter-spacing: normal;
+  color: var(--text);
+}
+:where(.stage .sheet-title small) {
+  font: var(--font-kicker);
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+:where(#app .sec-hd > span) {
+  font: var(--fw-strong) calc(var(--fs-title-section) * var(--txt, 1)) / 1.3 var(--f-title);
+  letter-spacing: var(--ls-section);
+  text-transform: uppercase;
+}
+:where(#app .main-tabs) {
+  border-radius: var(--r-panel);
+}
+:where(#app .main-tabs > button) {
+  border-radius: var(--r-ctrl);
+  font: var(--font-tab);
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: var(--ls-tab);
+}
+:where(#dlg .form-grid-2:has(.an-editor) label) {
+  font: var(--fw-ctrl) calc(var(--fs-ctrl) * var(--txt, 1)) / 1.35 var(--f-body);
+  letter-spacing: normal;
+  gap: 5px;
+  color: var(--muted);
+}
+:where(#dlg .form-grid-2 .an-editor) {
+  font: 400 calc(var(--fs-copy) * var(--txt, 1)) / var(--leading-copy) var(--f-body);
+  letter-spacing: normal;
+  padding: 8px 10px;
+  background: var(--bg-field);
+  border: var(--bd-soft);
+  border-radius: var(--r-card);
+}
+:where(#dlg .form-grid-2:has(.an-editor) #f_n) {
+  font: var(--font-section);
+  letter-spacing: normal;
+  background: var(--bg-field);
+  border: var(--bd-soft);
+  border-radius: var(--r-card);
+  min-height: var(--h-action);
+  padding: 0 10px;
+}
+
+/* Mesma coluna para cabeçalho, busca, conteúdo e rodapé. */
+:is(#dlg, #cpDlg) .dlg-head,
+:is(#portal #panel, #op-account-dialog) .window-heading {
+  min-height: var(--h-window-head);
+  padding-inline: calc(var(--dialog-pad) + var(--h-close) + var(--sp-1));
+  & :is(h2, h3) {
+    font: var(--font-dialog);
+    letter-spacing: normal;
+    text-wrap: balance;
+    @media (max-width: 380px) {
+      font-size: min(5.8vw, var(--fs-title-window) * var(--txt, 1));
+    }
+  }
+  & :is(.dlg-x, .op-close, [data-route="close"]) {
+    right: var(--dialog-pad);
+    width: var(--h-close);
+    height: var(--h-close);
+    border-radius: var(--r-action);
+    display: grid;
+    place-items: center;
+    padding: 0;
+  }
+  & :is(h2, h3)::before {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--dialog-pad) + (var(--h-close) - 22px) / 2);
+    transform: translateY(-50%);
+  }
+}
+:is(#dlg, #cpDlg) .dlg-foot {
+  align-items: stretch;
+  gap: var(--sp-2);
+  padding-inline: var(--dialog-pad);
+  & > button {
+    min-height: var(--h-action);
+    height: auto;
+    font: var(--font-action);
+    border-radius: var(--r-action);
+    padding-block: var(--sp-2);
+  }
+}
+:is(#dlg, #cpDlg) .dlg-foot > button:not(.primary) {
+  border: var(--bd-ctrl);
+  background: var(--bg-ctrl);
+  color: var(--text);
+}
+:is(#dlg, #cpDlg, #portal, #archive, #op-account-dialog)
+  :is(button.primary, button.archive-primary, button.agent-record):not(.danger) {
+  background-color: var(--tab-active-bg);
+  color: var(--tab-active-fg);
+}
+:is(#dlg, #cpDlg, #op-account-dialog) :is(button.danger, .agent-menu-danger, button.op-remover) {
+  color: #ff999f;
+  border-color: #9e444e;
+}
+:is(#dlg, #cpDlg).is-danger .dlg-foot > button.primary {
+  background: #a21e30;
+  border-color: #d84251;
+  color: #fff;
+}
+#app .res-row, #archive .record-bars .res-row { border-radius: var(--r-action); }
+#dlg :is(.slot-action-card, .cfg-card, .pf-linha, .creation-options button) { border-radius: var(--r-card); }
+#dlg .form-grid-2 :is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, .an-editor) {
+  border-radius: var(--r-field);
+}
+#dlg .form-grid-2 .an-editor {
+  font: var(--field-font);
+  line-height: var(--leading-copy);
+  padding: var(--sp-3);
+  &:focus-visible { outline: var(--focus-ring); outline-offset: -2px; }
+}
+
+/* Ficha: realçar o resultado sem mover as colunas ou a área de toque. */
+#app .col-mid .sk-scroll {
+  gap: var(--sp-2);
+}
+#app .col-mid .sk-row {
+  border-radius: var(--r-card);
+  & .sk-tot {
+    border-radius: var(--r-action);
+    box-shadow: inset 0 0 0 1px var(--line-soft);
+  }
+  &:focus-within .sk-tot { background-color: var(--accent-soft); }
+  &:has(.sk-dots:enabled:active) .sk-tot {
+    background-color: var(--tab-active-bg);
+    color: var(--tab-active-fg);
+  }
+}
+
+.stage :is(#pnav, .main-tabs, .sub-tabs-sk) > button:focus-visible,
+#app :is(.sec-add, .res-step, .sk-dots, .star-btn):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+
+#app :is(.dt-ctl .dt-box, .sec-hd > .sec-add) {
+  border-radius: var(--r-action);
+  border: var(--bd-ctrl);
+}
+#app .sec-hd > .sec-add:enabled:active {
+  background-color: var(--accent-soft);
+  border-color: var(--muted);
+}
+/* Um bloco em movimento cobre os controles por baixo, mesmo sobre imagens. */
+#app [data-ord] .blk-drag :is(.dt-box, .rit-search, .rit-fil, .cb-stat, .inv-load),
+#app [data-ord] .blk-drag > .sec-hd {
+  background: var(--dlg-bg);
+  border-radius: var(--r-card);
+  border-color: var(--muted);
+  box-shadow: var(--shadow-1);
+}
+#app [data-ord] .blk-drag .dt-box { border-radius: var(--r-action); }
+#app [data-ord] .blk-drag .rit-search { border-radius: var(--r-field); }
+@media (hover: hover) and (pointer: fine) {
+  #app .dt-ctl .dt-box:hover,
+  #app .sec-hd > .sec-add:enabled:hover:not(:active),
+  #app .col-mid .sk-row:hover:not(:focus-within) {
+    border-color: color-mix(in srgb, var(--text) 32%, transparent);
+  }
+  #app .col-mid .sk-row:hover .sk-tot {
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+}

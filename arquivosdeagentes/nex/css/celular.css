@@ -1,0 +1,238 @@
+/* Mantém as preferências de fonte, tamanho, contraste e movimento. */
+:is(#portal, #archive, #panel, #dlg, #op-account-dialog) {
+  --font-hint: 400 calc(14px * var(--txt, 1)) / 1.4 var(--f-body);
+}
+#portal .hero .ctas button, #archive .agent-actions .agent-record,
+#dlg .dlg-foot button, #panel.side button[data-route] {
+  font-size: calc(15px * var(--txt, 1));
+}
+#portal .shortcuts .tile .txt b { font-size: calc(16px * var(--txt, 1)); }
+#portal #panel :is(.choice-list button, #results summary) {
+  min-height: 52px;
+  font-size: calc(15px * var(--txt, 1));
+}
+:is(#portal, #archive, #app, #dlg, #op-account-dialog) :is(input, textarea)::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+:is(#archive, #panel, #dlg, #op-account-dialog) :is(input:is([type="search"], [type="text"], [type="email"], [type="password"]), textarea) {
+  font-size: max(16px, 1em);
+}
+:is(#portal, #archive, #app, #dlg, #op-account-dialog) :is(input, textarea, select) {
+  scroll-margin-block: var(--sp-3);
+}
+:is(#app, #dlg, #panel, #archive) .search-box:focus-within,
+#app [role="button"]:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+}
+
+/* A área sensível inclui a faixa em torno do controle deslizante. */
+#dlg .cfg-slider input.op-range[type="range"] {
+  display: block;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(var(--muted), var(--muted)) center / 100% 4px no-repeat;
+  cursor: pointer;
+  &::-webkit-slider-thumb { width: 24px; height: 24px; border-radius: var(--r-ctrl); }
+  &::-moz-range-thumb { width: 24px; height: 24px; background: var(--text); }
+}
+#dlg .dlg-body:has(> .cfg-nav) :is(.cfg-tab-btn, .seg-btn), #archive .filtro-faixa label {
+  min-height: 44px;
+  font-size: calc(12px * var(--txt, 1));
+}
+
+/* Título e contagem compartilham uma linha quando há espaço. */
+#archive {
+  & .archive-cover:has(.archive-actions:not([hidden])) {
+    display: flex;
+    flex-flow: row wrap;
+    justify-content: space-between;
+    gap: 10px;
+    padding-block: 12px 0;
+    margin-bottom: 10px;
+    & #archiveTitle { flex: none; max-width: 100%; }
+    & .archive-actions { margin: 0; width: 100%; max-width: none; }
+    @container arquivo (min-width: 655px) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(370px, 50%);
+      row-gap: 2px;
+      & .archive-actions { grid-area: 1 / 2 / 3; }
+    }
+  }
+  & .archive-heading-bar { margin-bottom: 10px; }
+  & .filtro-grupo .filtro-seta {
+    min-width: 44px;
+    min-height: 44px;
+    border: var(--bd-ctrl);
+    background: var(--bg-ctrl);
+    font-size: 24px;
+  }
+  & .archive-dropdown button, & .csel-btn { min-height: 44px; }
+}
+#portal header .wrap, #archive .archive-masthead {
+  & :is(.burger, .audio, #goHome, #identity [data-route="account"], #op-account-open) {
+    min-height: 44px;
+  }
+}
+@media (width <= 540px) {
+  #portal header .wrap, #archive .archive-masthead {
+    --lateral: clamp(60px, 18vw, 78px);
+    grid-template-columns: var(--lateral) minmax(0, 1fr) var(--lateral);
+    & :is(.brand, .archive-brand) {
+      justify-self: center;
+      min-width: 0;
+      & :is(small, strong) {
+        white-space: normal;
+        text-wrap: balance;
+      }
+    }
+    & :is(#identity [data-route="account"], #op-account-open):not(.profile) {
+      max-width: var(--lateral);
+      padding-inline: 3px;
+      white-space: normal;
+      font-size: min(4.1vw, 14px * var(--txt, 1));
+    }
+  }
+}
+@media (min-width: 541px) {
+  #archive .archive-cover:has(.archive-actions:not([hidden])) {
+    padding-top: 8px;
+    margin-bottom: 8px;
+  }
+  #archive .archive-heading-bar { margin-bottom: 8px; }
+  #archiveGrid .agent-entry {
+    gap: 6px;
+    padding: 8px;
+    & .agent-identity { --retrato: 46px; }
+    & .record-bars .res-row { min-height: max(24px, 1.7em); }
+  }
+}
+
+/* Ficha em uma coluna. As três barras usam a mesma escala de texto. */
+.stage[data-view="single"] {
+  & > header .sheet-title :is(small, strong) {
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  & #pnav > button > span, & #app :is(.main-tabs, .sub-tabs-sk) > button {
+    font-size: calc(clamp(11px, 3.25vw, 13px) * var(--txt, 1));
+  }
+  & #app .res-step {
+    min-width: clamp(46px, 14vw, 64px);
+    font-size: calc(25px * var(--txt, 1));
+    line-height: 1;
+  }
+  & #app .res-vals input {
+    font-size: max(16px, 14px * var(--txt, 1));
+    min-height: 25px;
+  }
+  & #app .res-mid .res-title { letter-spacing: 0; }
+  @media (width < 320px) {
+    & #app .col-left .res-step { min-width: 32px; flex: 0 0 15%; }
+  }
+  & #app .res-dots { gap: 10px; }
+  & #app .res-dot { width: 20px; height: 20px; }
+  & #app .sk-row {
+    & .sk-dots { min-width: 30px; min-height: 26px; }
+    & .sk-dots::before { inset: -2px -4px -5px -5px; }
+    & .sk-die-ico { width: 20px; height: 20px; }
+    & .sk-extra input { min-height: 40px; }
+    & .csel-val { font-size: calc(14px * var(--txt, 1)); }
+  }
+  & #app .col-mid .sk-head span {
+    font-family: var(--f-body);
+    font-size: clamp(10px, 3.1cqw, 12px);
+    line-height: 1.25;
+  }
+}
+
+/* A fonte simples usa texto real nas abas e pode ocupar uma segunda linha. */
+.leitura-fonte .stage[data-view="single"]:not(.immersive) #pnav {
+  & button { height: auto; max-height: none; padding-block: 3px; }
+  & button > .ra {
+    display: flex;
+    flex-wrap: wrap;
+    height: auto;
+    max-height: none;
+    line-height: 1.15;
+  }
+}
+
+/* Mantém o tamanho do texto e as áreas de toque em telas estreitas. */
+@media (width < 359px) and (orientation: portrait) {
+  .stage[data-view="single"]:not(.immersive) {
+    & #pnav button .ra {
+      display: flex;
+      flex-wrap: wrap;
+      height: auto;
+      line-height: 1.1;
+    }
+    & #pnav button { height: auto; max-height: none; padding-block: 3px; }
+    & #app .col-mid .sk-head span { letter-spacing: -.035em; }
+    @media (width < 312px) {
+      & #pnav button svg { display: none; }
+      & #app .col-left .id-fields :is(input, .csel-btn) { min-height: 32px; }
+    }
+    @media (height <= 600px) {
+      & > header .sheet-title small { display: none; }
+      & #app .col-left .id-wrap .avatar { width: 48px; height: 48px; }
+      & #app .col-left .res-list { gap: 3px; }
+      .leitura-fonte & #app .col-left .status-strip small { font-size: min(3.65vw, 11px * var(--txt, 1)); }
+      .leitura-fonte & #app .status-progress .csel-val { font-size: min(5vw, 16px * var(--txt, 1)); }
+      & #app .col-left > .attribute-space .pentagram-box { scale: 1; }
+      @media (height < 545px) {
+        & #app .col-left { gap: 2px; }
+        /* Preserva espaço para as três barras com o texto ampliado. */
+        & #app .col-left .status-strip {
+          grid-template-columns: 23% 21% 29% 27%;
+          & > div { padding-block: 1px; }
+          & small { font-size: min(3.9vw, 11px * var(--txt, 1)); }
+          & :is(b, input) { font-size: min(5.7vw, 16px * var(--txt, 1)); }
+          & .csel-val { font-size: min(4.8vw, 14px * var(--txt, 1)); }
+        }
+        & #app .col-left .res-row { min-height: 40px; }
+        & #app .col-left .res-list { gap: 2px; }
+        & #app .col-left .res-vals input { min-height: 24px; }
+      }
+    }
+  }
+  #portal .hero { padding-block: clamp(12px, 2.8dvh, 20px); }
+  #portal .hero-emblem { margin-bottom: var(--sp-2); }
+  #portal .hero p { margin-block: var(--sp-3) 0; }
+  #portal section.hero .ctas { margin-block-start: var(--sp-4); gap: var(--sp-2); }
+  #portal #atalhos { margin-bottom: var(--sp-2); }
+  #portal .shortcuts .tile { padding-block: var(--sp-2); }
+
+  #portal #panel.library {
+    height: min(720px, 94dvh, 100dvh - env(safe-area-inset-top) - 12px);
+    max-height: 94dvh;
+    & .window-heading { margin-bottom: var(--sp-2); }
+    & :is(#results, #resultCount) { margin-top: var(--sp-2); }
+  }
+
+  #archive .archive-cover:has(.archive-actions:not([hidden])) {
+    padding-top: var(--sp-2);
+    gap: var(--sp-2);
+    margin-bottom: var(--sp-2);
+  }
+  #archive .archive-heading-bar { margin-bottom: var(--sp-2); }
+
+  #archiveGrid .agent-entry { padding: var(--sp-2); gap: var(--sp-2); }
+  #portal header .wrap, #archive .archive-masthead {
+    --lateral: 52px;
+    column-gap: var(--sp-1);
+    & :is(.brand, .archive-brand) small { letter-spacing: .06em; }
+    @media (height <= 600px) {
+      padding-block: var(--sp-1);
+      min-height: 52px;
+    }
+  }
+
+  @media (height <= 600px) {
+    .stage[data-view="single"] #app .col-right,
+    .stage[data-view="single"] #app .com-inv { gap: var(--sp-2); }
+  }
+}

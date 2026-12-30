@@ -1,0 +1,498 @@
+#fx-system { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  #fx-system { display: block; }
+  #fx-site { display: none; }
+}
+#portal .hero-selo { display: flex; }
+@keyframes nex-revelar-selo {
+  from { opacity: .35; transform: scale(.94); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes nex-resultado {
+  from { opacity: .72; transform: translateY(4px) scale(.94); }
+  58% { opacity: 1; transform: translateY(-1px) scale(1.035); }
+  to { transform: none; }
+}
+@keyframes nex-dado {
+  from { transform: translateX(-3px) rotate(-38deg) scale(.85); opacity: .45; }
+  70% { transform: rotate(4deg); opacity: 1; }
+  to { transform: none; }
+}
+#dlg .nex-d20 b::before {
+  content: "";
+  display: inline-block;
+  vertical-align: -.18em;
+  width: 1.25em;
+  height: 1.25em;
+  margin-right: .42em;
+  background: currentColor;
+  mask: var(--icone-d20) center / contain no-repeat;
+}
+#dlg .nex-d20 em { display: inline-block; position: relative; }
+#dlg .nex-d20 em::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: currentColor;
+  transform-origin: left center;
+}
+@keyframes nex-progresso {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes nex-passo {
+  from { opacity: .45; transform: translateX(var(--entrada-passo, 12px)); }
+}
+#portal #motto .prefixo { color: inherit; }
+#portal #motto .fim-lema { white-space: nowrap; }
+#portal #motto .pontuacao { display: inline-block; width: 0.5em; text-align: left; }
+/* Duas faixas deslocadas nos dois trechos do lema. */
+@keyframes nex-falha {
+  0%, 100% { opacity: 0; }
+  12.5% { opacity: 0.62; clip-path: inset(30% 0 55%); translate: 0.11em 0; }
+  25% { clip-path: inset(56% 0 33%); translate: -0.13em 0; }
+  37.5% { clip-path: inset(40% 0 39%); translate: 0.06em 0; }
+  50% { opacity: 0; }
+  75% { opacity: 0.52; clip-path: inset(62% 0 27%); translate: 0.09em 0; }
+  87.5% { clip-path: inset(26% 0 65%); translate: -0.05em 0; }
+}
+/* O texto permanece legível durante a interferência nas duas faixas. */
+@media (prefers-reduced-motion: no-preference) {
+  #portal:not(.still) #motto .falha {
+    position: relative;
+  }
+  #portal:not(.still) #motto .falha:not(.prefixo) {
+    display: inline-block;
+  }
+  #portal:not(.still) #motto .falha.ativa::before,
+  #portal:not(.still) #motto .falha.ativa::after {
+    content: attr(data-palavra) / "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    user-select: none;
+    opacity: 0;
+    animation: nex-falha 320ms steps(1, end);
+  }
+  #portal:not(.still) #motto .falha.ativa::after {
+    animation-delay: 70ms;
+  }
+  #portal:not(.still):not([hidden]) .hero-selo {
+    animation: nex-revelar-selo var(--motion-sheet) var(--ease-enter);
+  }
+  #portal:not(.still):not([hidden]) .hero > :is(h1, p, .ctas) {
+    animation: nex-entrada var(--motion-sheet) var(--ease-enter) backwards;
+  }
+  #portal:not(.still):not([hidden]) .hero > p { animation-delay: var(--motion-step); }
+  #portal:not(.still):not([hidden]) .hero > .ctas { animation-delay: calc(2 * var(--motion-step)); }
+  /* Só o resultado real aparece. O traço marca o dado que entrou no cálculo. */
+  body:not(.nex-still) #dlg[open] {
+    & :is(.nex-resultado, #diceInlineRes strong) {
+      animation: nex-resultado var(--motion-panel) ease-out;
+    }
+    & .nex-d20 b::before {
+      animation: nex-dado var(--motion-sheet) ease-out;
+    }
+    & .dlg-stats:has(.nex-resultado) + .dlg-rows > .dlg-row {
+      animation: nex-entrada var(--motion-section) var(--ease-enter) 40ms backwards;
+      &:nth-child(n+2) { animation-delay: calc(2 * var(--motion-step)); }
+    }
+    & .nex-d20 em::after {
+      animation: nex-progresso var(--motion-section) var(--ease-enter) 85ms backwards;
+    }
+    & .pf-linha {
+      transition: background-color var(--motion-ui), border-color var(--motion-ui);
+    }
+    & .pf-poder:not(:empty), & .pf-habilidades:not(:empty) {
+      animation: nex-entrada var(--motion-section) var(--ease-enter);
+    }
+  }
+  /* Leitura em sequência curta, sem atrasar a disponibilidade dos controles. */
+  #portal:not(.still):not([hidden]) :where(#atalhos, footer, .shortcuts > .tile) {
+    animation: nex-entrada var(--motion-panel) var(--ease-enter) backwards;
+    animation-delay: calc(2 * var(--motion-step));
+  }
+  #portal:not(.still):not([hidden]) .shortcuts > .tile:nth-child(n+2) { animation-delay: calc(3 * var(--motion-step)); }
+  #portal:not(.still):not([hidden]) .shortcuts > .tile:nth-child(n+3) { animation-delay: calc(4 * var(--motion-step)); }
+  #portal:not(.still) #panel .guia-progresso .feito:not(:has(+ .feito)) {
+    transform-origin: left;
+    animation: nex-progresso var(--motion-sheet) var(--ease-enter);
+  }
+  /* Apenas o conteúdo atrás da janela recua. O cabeçalho fica fixo. */
+  body:not(.nex-still) :is(#portal > .wrap, #archive > .archive-shell) {
+    transition: scale var(--motion-panel) var(--ease-section);
+    transform-origin: center top;
+  }
+  #portal:not(.still):has(> #panel[open]) > .wrap,
+  body:not(.nex-still):has(> :is(#dlg, #op-account-dialog, .op-bulletin)[open])
+    :is(#portal > .wrap, #archive > .archive-shell) {
+    scale: .991;
+  }
+  body:not(.nex-still) #dlg[open] .pf-opcao {
+    animation: nex-entrada var(--motion-panel) var(--ease-section) backwards;
+  }
+  body:not(.nex-still) #dlg[open] #primeira-livre { animation-delay: calc(2 * var(--motion-step)); }
+  body:not(.nex-still) #dlg .pf-opcao > svg:last-child {
+    transition: translate var(--motion-ui) var(--ease-enter);
+  }
+  body:not(.nex-still) #dlg .pf-opcao:is(:hover, :focus-visible) > svg:last-child {
+    translate: 3px 0;
+  }
+  /* Cabeçalho e abas entram antes do conteúdo, inclusive na criação direta. */
+  body:not(.nex-still) .stage:not([inert]) > :is(header, #pnav, #app) {
+    animation: nex-entrada var(--motion-section) var(--ease-section) backwards;
+  }
+  body:not(.nex-still) .stage:not([inert]) > #app { animation-delay: var(--motion-step); }
+  #portal:not(.still):not([hidden]) header > .wrap,
+  #archive:not([hidden]) .archive-masthead,
+  #portal:not(.still) #panel[open] > :is(.guia, .texto-legal, .filters, .leitura, .panelHeading),
+  body:not(.nex-still) #op-account-dialog[open] > .window-heading,
+  body:not(.nex-still) .op-bulletin[open] > :first-child,
+  #portal:not(.still) #bulletins:focus > h2 {
+    animation: nex-entrada var(--motion-section) var(--ease-section);
+  }
+  #portal:not(.still) #panel[open] > .guia[data-passo] {
+    animation-name: nex-passo;
+  }
+  #portal #panel .guia[data-passo="voltar"] { --entrada-passo: -12px; }
+  #portal:not(.still) #panel[open] :is(.choice-list, .guia.indice) > button,
+  #portal:not(.still) #panel.side[open] > button,
+  #portal:not(.still) #panel.library[open] > #resultCount {
+    animation: nex-entrada var(--motion-panel) var(--ease-section) backwards;
+  }
+  #portal:not(.still) #panel[open] :is(.choice-list, .guia.indice) > button:nth-child(n+2),
+  #portal:not(.still) #panel.side[open] > button:nth-of-type(n+2),
+  #portal:not(.still) #panel.library[open] > #resultCount,
+  #portal:not(.still) #panel[open] > .leitura + .leitura {
+    animation-delay: var(--motion-step);
+    animation-fill-mode: backwards;
+  }
+  #portal:not(.still) #panel.side[open] > button:nth-of-type(n+4) { animation-delay: calc(2 * var(--motion-step)); }
+  #portal:not(.still) [data-route="audio"] > svg {
+    animation: nex-icone var(--motion-panel) var(--ease-settle);
+  }
+  @supports (transition-behavior: allow-discrete) and (overlay: auto) {
+    #portal:not(.still) #panel.side {
+      scale: none;
+      translate: -16px 0;
+      transition-property: opacity, translate, display, overlay;
+    }
+    #portal:not(.still) #panel.side[open] { translate: none; }
+    @starting-style {
+      #portal:not(.still) #panel.side[open] { translate: -16px 0; }
+    }
+  }
+  #portal:not(.still) ~ .csel-menu.show,
+  #portal:not(.still) ~ dialog .csel-menu.show,
+  #archive #archiveTools[open] .archive-dropdown {
+    animation: nex-lista var(--motion-panel) var(--ease-enter);
+    transform-origin: center top;
+  }
+  #archive #archiveTools[open] .archive-dropdown { transform-origin: right top; }
+}
+/* O fechamento nativo libera o foco de imediato. O navegador mantém a janela
+   na camada superior apenas enquanto o último quadro desaparece. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Só o ícone se move. Os rótulos e as áreas de toque ficam no lugar. */
+  body:not(.nex-still) #pnav > button > svg,
+  body:not(.nex-still) #portal .ctas button > svg {
+    transition: translate var(--motion-panel) var(--ease-settle),
+                scale var(--motion-panel) var(--ease-settle);
+  }
+  body:not(.nex-still) :is(#portal .tile:enabled .chip, #dlg .agent-action-next) {
+    transition: translate var(--motion-section) var(--ease-enter), scale var(--motion-section) var(--ease-settle);
+  }
+  #portal:not(.still) .tile:enabled:is(:active, :focus-visible) .chip {
+    scale: 1.08;
+  }
+  body:not(.nex-still) #dlg .agent-menu-list button:enabled:is(:active, :focus-visible) .agent-action-next {
+    translate: 3px 0;
+  }
+  body:not(.nex-still) #pnav > button.on > svg {
+    translate: 0 -1px;
+    scale: 1.06;
+  }
+  body:not(.nex-still) #portal .ctas button:focus-visible > svg {
+    translate: 0 -2px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    body:not(.nex-still) #portal .ctas button:hover > svg {
+      translate: 0 -2px;
+    }
+  }
+  body:not(.nex-still) :is(#archive .archive-search, #panel.library label, #app .search-box, #dlg .search-box) {
+    & > svg {
+      transition: scale var(--motion-panel) var(--ease-settle), color var(--motion-ui);
+    }
+    &:focus-within > svg {
+      scale: 1.09;
+      color: var(--accent-hi);
+    }
+  }
+  /* A entrada ocorre apenas ao passar de uma lista para o estado vazio. */
+  body:not(.nex-still) #portal #results:has(> :is(p, [data-busca-global]):only-child) {
+    animation: nex-entrada var(--motion-panel) var(--ease-section);
+  }
+  body:not(.nex-still) #portal #results summary::after {
+    transition: transform var(--motion-panel) var(--ease-section), border-color var(--motion-ui);
+  }
+  body:not(.nex-still) dialog[open] {
+    animation: dlgIn var(--motion-panel) var(--ease-enter) both;
+  }
+  @supports (transition-behavior: allow-discrete) and (overlay: auto) {
+    body:not(.nex-still) dialog,
+    body:not(.nex-still) dialog::backdrop {
+      animation: none;
+      opacity: 0;
+      transition: opacity var(--motion-ui) ease-in, scale var(--motion-ui) ease-in,
+                  display var(--motion-ui) allow-discrete, overlay var(--motion-ui) allow-discrete;
+    }
+    body:not(.nex-still) dialog:not([open]) {
+      scale: .988;
+      position: fixed;
+      pointer-events: none;
+    }
+    body:not(.nex-still) dialog:not([open])::backdrop {
+      pointer-events: none;
+    }
+    body:not(.nex-still) dialog[open],
+    body:not(.nex-still) dialog[open]::backdrop {
+      animation: none;
+      opacity: 1;
+      transition-duration: var(--motion-panel);
+      transition-timing-function: var(--ease-enter);
+    }
+    @starting-style {
+      body:not(.nex-still) dialog[open] {
+        opacity: 0;
+        scale: .988;
+      }
+      body:not(.nex-still) dialog[open]::backdrop { opacity: 0; }
+    }
+  }
+  body:not(.nex-still) :is(.xp-card, .preview-card, .agent-entry, summary) {
+    transition: translate var(--motion-panel) var(--ease-enter), background-color var(--motion-ui), border-color var(--motion-ui);
+  }
+  body:not(.nex-still) :is(.stage, #dlg, #cpDlg)
+    button:enabled:not(.res-step, .res-dot, .attr-node, .combat-grip, .blk-drag) {
+    transition: scale var(--motion-fast) var(--ease-settle), background-color var(--motion-ui), border-color var(--motion-ui), color var(--motion-ui);
+  }
+  body:not(.nex-still) .stage :is(#pnav, #app .main-tabs, #app .sub-tabs-sk) > button:enabled {
+    transition: background-color var(--motion-ui);
+    scale: none;
+  }
+  body:not(.nex-still) :is(.stage #pnav, #app .main-tabs, #app .sub-tabs-sk, #dlg .cfg-tabs, #dlg .seg).nex-gliding {
+    isolation: isolate;
+  }
+  body:not(.nex-still) :is(.stage #pnav, #app .main-tabs, #app .sub-tabs-sk, #dlg .cfg-tabs, #dlg .seg).nex-gliding > button:enabled {
+    mix-blend-mode: difference;
+    color: var(--muted);
+  }
+  body:not(.nex-still) :is(.stage #pnav, #app .main-tabs, #app .sub-tabs-sk, #dlg .cfg-tabs, #dlg .seg).nex-gliding > button.on {
+    color: var(--text);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    body:not(.nex-still) :is(.stage, #dlg, #cpDlg)
+      button:enabled:not(.res-step, .res-dot, .attr-node, .combat-grip, .blk-drag, .on, .agent-record, :where(.agent-menu-list button)):hover {
+      scale: 1.008;
+    }
+    #portal:not(.still) .tile:enabled:hover .chip { scale: 1.08; }
+    body:not(.nex-still) #dlg .agent-menu-list button:enabled:hover .agent-action-next { translate: 3px 0; }
+    #portal:not(.still) .shortcuts .tile > svg {
+      transition: translate var(--motion-ui) var(--ease-enter);
+    }
+    #portal:not(.still) .shortcuts .tile:hover > svg { translate: 3px 0; }
+    body:not(.nex-still) :is(.xp-card, .preview-card, .agent-entry, summary):hover:not(.org-dragging *) {
+      translate: 0 -2px;
+    }
+  }
+  @supports (interpolate-size: allow-keywords) {
+    body:not(.nex-still) :is(#results details, .texto-legal details, #dlg .pf details, .cfg-fold, .cloud-secondary)::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      block-size: 0;
+      opacity: 0;
+      transition: block-size var(--motion-expand) var(--ease-section), opacity var(--motion-ui) var(--ease-section), content-visibility var(--motion-expand) allow-discrete;
+    }
+    body:not(.nex-still) :is(#results details, .texto-legal details, #dlg .pf details, .cfg-fold, .cloud-secondary)[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
+}
+#app .anot-card .anot-desc.nex-reading { overflow: clip; }
+#app .res-bar.zeroed { animation: none; }
+#app .res-bar::before {
+  transition: none;
+  will-change: auto;
+}
+#app .res-bar.nex-meter::before {
+  display: block;
+  width: var(--nex-length);
+  transform-origin: left;
+  transform: scaleX(var(--nex-progress));
+}
+#app .res-vals input.nex-ticking:not(:focus) { opacity: 0; }
+#app .nex-count, #app .nex-sheen {
+  pointer-events: none;
+  position: absolute;
+  user-select: none;
+}
+#app .nex-count {
+  z-index: 3;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#app .res-pv { --nex-glow: var(--bar-pv-2); }
+#app .res-pe { --nex-glow: var(--bar-pe-2); }
+#app .res-san { --nex-glow: var(--bar-san-2); }
+#app .nex-sheen {
+  z-index: 1;
+  inset: 0 -10%;
+  background: linear-gradient(105deg, transparent 10%,
+    color-mix(in srgb, var(--nex-glow) 40%, transparent) 35%,
+    color-mix(in srgb, var(--text) 26%, transparent) 50%,
+    color-mix(in srgb, var(--nex-glow) 36%, transparent) 65%, transparent 90%);
+}
+.nex-cast-light.el-Sangue { --nex-ink: rgb(196 24 38); }
+.nex-cast-light.el-Energia { --nex-ink: rgb(143 45 226); }
+.nex-cast-light.el-Morte { --nex-ink: color-mix(in srgb, rgb(33 31 38) 55%, var(--text)); }
+.nex-cast-light.el-Conhecimento { --nex-ink: rgb(212 148 28); }
+.nex-cast-light.el-Medo { --nex-ink: rgb(87 184 217); }
+:is(#app, #dlg) .nex-casting {
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+}
+:is(#app, #dlg) .nex-cast-light {
+  --tint: var(--nex-ink, var(--text));
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  border-radius: inherit;
+  box-shadow: inset 0 0 16px var(--tint);
+  background: radial-gradient(ellipse at 50% 85%, color-mix(in srgb, var(--tint) 32%, transparent), transparent 72%);
+}
+#app .rit-main > .nex-cast-light {
+  transform-origin: 8% 50%;
+  background: radial-gradient(ellipse at 8% 50%, color-mix(in srgb, var(--tint) 68%, transparent), transparent 78%);
+}
+#app .nex-casting .rit-sigil {
+  position: relative;
+  z-index: 4;
+}
+body.nex-still *, body.nex-still ::before, body.nex-still ::after,
+body.nex-still dialog::backdrop {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after, dialog::backdrop {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (transition-behavior: allow-discrete) {
+    body:not(.nex-still) #cselMenu:not(:empty) {
+      flex-direction: column;
+      gap: 2px;
+      opacity: 0;
+      scale: .974;
+      pointer-events: none;
+      transition: opacity var(--motion-ui) ease, scale var(--motion-panel) var(--ease-enter), display var(--motion-panel) allow-discrete;
+    }
+    body:not(.nex-still) #cselMenu.csel-menu.show:not(:empty) {
+      animation: none;
+      opacity: 1;
+      scale: none;
+      pointer-events: auto;
+    }
+    @starting-style {
+      body:not(.nex-still) #cselMenu.csel-menu.show:not(:empty) {
+        opacity: 0;
+        scale: .974;
+      }
+    }
+  }
+  body.org-dragging:not(.nex-still) #app [data-org]:not(.org-ph) {
+    transition: translate var(--motion-ui) cubic-bezier(.2,.8,.2,1);
+  }
+}
+
+/* Retorno curto ao soltar o botão de adicionar. */
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.nex-still) #app .sec-hd > .sec-add:enabled:active {
+    scale: var(--motion-press);
+    transition-duration: var(--motion-fast);
+  }
+}
+
+/* O foco permanece no controle. A ordem visual é título, conteúdo e ações. */
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.nex-still) {
+    & :is(#portal, #archive, #op-account-dialog, .op-bulletin, .op-messages, #op-maintenance)
+      :is(button:enabled, a, summary):not(.agent-grip, [aria-disabled=true]) {
+      transition: scale var(--motion-fast) var(--ease-settle), color var(--motion-ui),
+        background-color var(--motion-ui), border-color var(--motion-ui);
+      &:active { scale: var(--motion-press); }
+    }
+    & :is(#portal header, .archive-masthead, .archive-actions, #panel.side, .choice-list)
+      button:enabled > svg {
+      transition: translate var(--motion-section) var(--ease-settle);
+    }
+    & :is(#panel, #dlg) .leitura label {
+      transition: background-color var(--motion-ui), border-color var(--motion-ui);
+      &:focus-within { border-color: var(--accent-hi); }
+      & .sw::after {
+        transition: transform var(--motion-section) var(--ease-settle), background-color var(--motion-ui);
+      }
+    }
+    & :is(#archiveStart > .first-actions, #archive .archive-cover, #archive .archive-heading-bar,
+      #panel[open] > #results, #op-account-dialog[open] > section) {
+      animation: nex-entrada var(--motion-panel) var(--ease-enter) var(--motion-step) backwards;
+    }
+    & :is(#archiveStart > .first-import, #archiveStart > button, #panel[open] .guia-nav,
+      #op-account-dialog[open] .op-auth-links) {
+      animation: nex-entrada var(--motion-panel) var(--ease-enter) calc(2 * var(--motion-step)) backwards;
+    }
+    & :is(#archive .archive-empty, #archiveNotice:not(:empty), #panel [role=alert]:not(:empty),
+      #op-account-dialog [role=status]:not(:empty), .op-messages > [role=status],
+      #updates > article, .op-pause, #results details[open] > p, .texto-legal details[open] > :not(summary)) {
+      animation: nex-entrada var(--motion-section) var(--ease-enter);
+    }
+    & :is(#op-account-dialog, #panel, #archive, #dlg .form-grid-2) :is(input, select, textarea):not([type=checkbox], [type=radio]),
+    & :is(#app .rit-search, #dlg .cat-q, #dlg .an-editor, #oficina .work-search) {
+      transition: border-color var(--motion-ui), background-color var(--motion-ui), box-shadow var(--motion-ui);
+    }
+    & :is(#op-account-dialog .op-password, #archiveTools summary, #panel .guia-nav) svg {
+      transition: transform var(--motion-section) var(--ease-settle);
+    }
+    & :is(#panel, #op-account-dialog, #dlg) :is([data-route=close], .op-close, .dlg-x) svg {
+      transition: rotate var(--motion-section) var(--ease-settle);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      & :is(#portal header, .archive-masthead, .archive-actions, #panel.side, .choice-list)
+        button:enabled:not([data-route=close]):hover > svg { translate: 0 -2px; }
+      & :is(#panel, #op-account-dialog, #dlg) :is([data-route=close], .op-close, .dlg-x):hover svg {
+        rotate: 12deg;
+      }
+      & #panel .guia-nav button.primary:hover svg { transform: translateX(3px); }
+      & :is(#panel, #dlg) .leitura label:hover { background-color: var(--accent-soft); }
+    }
+  }
+}
+
+@media (pointer: coarse) {
+  #portal header {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(8, 8, 8, 0.96);
+  }
+}

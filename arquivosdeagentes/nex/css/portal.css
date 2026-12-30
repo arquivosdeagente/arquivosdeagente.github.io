@@ -1,0 +1,375 @@
+/* Navegação externa. A ficha e seus diálogos mantêm os próprios estilos. */
+#portal header .wrap, #archive .archive-masthead {
+  & :is(.burger, .audio, #goHome, #identity [data-route="account"], #op-account-open) {
+    border: var(--bd-soft);
+    border-radius: var(--r-action);
+    background: var(--bg-ctrl);
+    box-shadow: var(--hair);
+    min-height: var(--h-action);
+    color: var(--text);
+    &:is(:hover, :focus-visible) { border-color: var(--line); background: var(--accent-soft); }
+  }
+  & :is(#identity [data-route="account"], #op-account-open):not(.profile) {
+    font: var(--font-nav);
+    padding-inline: var(--sp-2);
+  }
+  & :is(#identity [data-route="account"], #op-account-open) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    & svg {
+      flex: none;
+      width: var(--icon-action);
+      height: var(--icon-action);
+      fill: none;
+      stroke: currentColor;
+      stroke-width: var(--icon-stroke);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    &.profile {
+      max-width: min(155px, 100%);
+      padding: 5px 10px 5px 7px;
+      font: var(--font-action);
+      & span, & img {
+        flex: none;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+      }
+      & span {
+        display: grid;
+        place-items: center;
+        background: var(--accent-soft);
+        box-shadow: 0 0 0 1px var(--line);
+        font-size: calc(14px * var(--txt, 1));
+      }
+      & img { object-fit: cover; }
+      & b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      & svg { width: 14px; height: 14px; transform: rotate(90deg); }
+    }
+    @media (width < 900px) {
+      & svg, &.profile b { display: none; }
+      &.profile {
+        width: 44px;
+        min-height: 44px;
+        padding: 0;
+        & span, & img { width: 34px; height: 34px; }
+      }
+    }
+  }
+  & :is(.burger, .audio) svg { width: var(--icon-action); height: var(--icon-action); }
+  @media (width < 900px) {
+    & :is(.burger, #goHome) {
+      width: var(--h-close);
+      min-height: var(--h-close);
+      padding: 0;
+      justify-content: center;
+    }
+    & #goHome svg { width: var(--icon-action); height: var(--icon-action); }
+    & :is(.brand, .archive-brand) strong { font: var(--font-brand); }
+    & :is(.brand, .archive-brand) small { font: var(--font-kicker); }
+  }
+  @media (max-width: 380px) {
+    & :is(.brand, .archive-brand) strong { font-size: calc(14px * var(--txt, 1)); }
+    & :is(.brand, .archive-brand) small { font-size: calc(10px * var(--txt, 1)); }
+  }
+  @media (900px <= width < 1100px) {
+    & nav { gap: 2px; }
+    & nav button { padding-inline: var(--sp-1); letter-spacing: 0; }
+  }
+  @media (min-width: 900px) {
+    & nav {
+      border: var(--bd-soft);
+      box-shadow: var(--hair);
+      background: var(--bg-card);
+      border-radius: var(--r-card);
+      & button {
+        border-radius: var(--r-action);
+        font: var(--font-compact-action);
+        @media (min-width: 1100px) { letter-spacing: var(--ls-tab); }
+      }
+      & #goHome:not([aria-current]) {
+        background: transparent;
+        box-shadow: none;
+        border: 0;
+        min-height: var(--h-tab);
+        color: var(--muted);
+        &:hover { color: var(--text); background: var(--accent-soft); }
+      }
+    }
+  }
+}
+
+/* No desktop, a navegação acompanha as bordas da janela. A grade de fichas
+   mantém os próprios limites e as mesmas larguras de troca de colunas. */
+@media (min-width: 900px) and (pointer: fine) {
+  #portal header .wrap { width: 100%; }
+  #archive .archive-shell {
+    --margem-arquivo: 24px;
+    width: auto;
+    margin-inline: var(--margem-arquivo);
+  }
+  #archive .archive-masthead { margin-inline: calc(-1 * var(--margem-arquivo)); }
+  #archive .archive-brand { justify-self: start; }
+  #portal header .wrap, #archive .archive-masthead {
+    padding-inline: clamp(24px, 2.5vw, 48px);
+    & :is(.burger, .audio, #identity [data-route="account"], #op-account-open) {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      &:is(:hover, :focus-visible, [aria-pressed="true"]) { background: var(--accent-soft); }
+    }
+    & :is(#identity [data-route="account"], #op-account-open).profile {
+      max-width: clamp(155px, 16vw, 260px);
+    }
+  }
+  #portal header #identity::before {
+    content: "";
+    height: 20px;
+    border-inline-start: var(--bd-soft);
+  }
+}
+
+/* Linhas de consulta e títulos de seção. */
+#portal .shortcuts .tile, #portal #panel :is(.guia.indice, .choice-list) button,
+#archive #archiveStart .first-import button, #portal #results details {
+  border: var(--bd-soft);
+  border-radius: var(--r-panel);
+  background: var(--bg-card);
+  box-shadow: var(--hair);
+  &:not(:disabled):is(:hover, :focus-visible) { border-color: var(--line); background: var(--accent-soft); }
+}
+#portal .shortcuts .tile {
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  & .chip {
+    display: grid;
+    place-items: center;
+    width: var(--h-ctrl);
+    height: var(--h-ctrl);
+    flex: none;
+    border-radius: var(--r-ctrl);
+    background: var(--bg-ctrl);
+    border: var(--bd-soft);
+    & svg { width: var(--icon-action); height: var(--icon-action); }
+  }
+  & .txt { min-width: 0; }
+  & .txt b { font: var(--font-section); }
+  & .txt small {
+    display: block;
+    margin-top: var(--sp-1);
+    font: var(--font-hint);
+    color: var(--card-copy);
+    text-wrap: pretty;
+  }
+  @media (max-width: 359px) { gap: var(--sp-2); padding-inline: var(--sp-2); }
+}
+#portal #panel.side button:not([data-route="close"]) {
+  font: var(--font-action);
+  min-height: var(--h-action);
+  border-radius: var(--r-ctrl);
+  &:not(:disabled, [aria-current]):hover { background: var(--bg-ctrl); }
+}
+#archive #archiveGrid .agent-entry:not(.moving), #archive #archiveStart {
+  background: var(--bg-card);
+  border: var(--bd-soft);
+  box-shadow: var(--hair);
+}
+#archive #archiveGrid .agent-entry:is(:hover, :focus-within) { border-color: var(--line); }
+#archive #archiveGrid .agent-details b { font: var(--font-brand); overflow-wrap: anywhere; }
+#archive #archiveGrid .agent-level span, #portal #panel #resultCount {
+  font: var(--font-kicker);
+  letter-spacing: var(--ls-section);
+  text-transform: uppercase;
+}
+#archive #archiveFilter, #archive #archiveSort .csel-btn, #archive #archiveTools summary {
+  border: var(--bd-soft);
+  background: var(--bg-ctrl);
+  border-radius: var(--r-action);
+  &:is(:hover, :focus-visible, [aria-expanded="true"]) { border-color: var(--accent-hi); }
+}
+
+/* Campos do portal, da biblioteca e da conta. */
+#archive #agentSearch, #portal #panel :is(input[type="search"], select, textarea),
+#op-account-dialog.auth-view input:not([type="checkbox"], [type="radio"]) {
+  border: var(--bd-soft);
+  background-color: var(--bg-field);
+  border-radius: var(--r-field);
+  min-height: var(--h-action);
+  color: var(--text);
+  &:focus { border-color: var(--accent-hi); }
+}
+#portal #panel.library .filters select {
+  font: var(--font-nav);
+  background-color: var(--bg-ctrl);
+  cursor: pointer;
+}
+@supports (appearance: base-select) {
+  #portal #panel.library .filters select,
+  #portal #panel.library .filters select::picker(select) { appearance: base-select; }
+  #portal #panel.library .filters select {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    &::picker(select) {
+      margin-block: var(--sp-1);
+      padding: var(--sp-1);
+      border: var(--bd-soft);
+      border-radius: var(--r-panel);
+      background: var(--dlg-bg);
+      box-shadow: var(--shadow-2);
+      max-height: min(280px, 48dvh);
+    }
+    & option {
+      font: var(--font-nav);
+      text-transform: none;
+      letter-spacing: normal;
+      min-height: var(--h-action);
+      padding-inline: var(--sp-3);
+      border-radius: var(--r-ctrl);
+      color: var(--text);
+      &:hover { background: var(--bg-ctrl); }
+      &:checked { background: var(--tab-active-bg); color: var(--tab-active-fg); }
+      &::checkmark { order: 1; margin-left: auto; }
+    }
+  }
+}
+
+/* Os painéis da biblioteca e de preferências também abrem sobre o arquivo. */
+#portal.sobre-arquivo {
+  display: contents;
+  & > :not(#panel) { display: none; }
+}
+
+/* Espaços iguais nas duas extremidades mantêm o nome do site centralizado. */
+@media (359px <= width <= 740px) {
+  #portal header .wrap, #archive .archive-masthead {
+    --lateral: clamp(66px, 18vw, 84px);
+    grid-template-columns: var(--lateral) minmax(0, 1fr) var(--lateral);
+    & :is(.brand, .archive-brand) {
+      min-width: 0;
+      justify-self: center;
+      & :is(small, strong) { white-space: normal; text-wrap: balance; }
+      & strong { font-size: calc(clamp(14px, 5vw - 4px, 18px) * var(--txt, 1)); }
+    }
+    & :is(#identity [data-route="account"], #op-account-open):not(.profile) {
+      max-width: var(--lateral);
+      min-width: min(60px, var(--lateral));
+      min-height: 44px;
+      padding-inline: 3px;
+      font-size: min(14px * var(--txt, 1), 4vw);
+    }
+  }
+}
+#portal header .wrap, #archive .archive-masthead {
+  & :is(.tools, #identity, .archive-tools-top) { min-width: 0; }
+  @media (min-width: 741px) {
+    & #identity button:not(.profile) { border-radius: var(--r-action); font: var(--font-action); }
+  }
+  @media (min-width: 1100px) {
+    & nav button { padding-inline: 8px; letter-spacing: normal; }
+  }
+}
+#portal #panel.side > button[data-route="signup"]::before { content: none; }
+
+#portal #atalhos, #portal #bulletins > h2, #portal #panel .leitura legend { font: var(--font-section); }
+#portal .hero p { margin-block-end: 0; }
+#portal .hero .ctas { gap: var(--sp-2); margin-block-start: var(--sp-6); }
+@media (min-height: 760px) {
+  #portal .hero .ctas { margin-block-start: var(--sp-7); }
+}
+#portal .hero .ctas button {
+  font: var(--font-action);
+  border-radius: var(--r-action);
+  min-height: var(--h-action);
+}
+#portal .shortcuts { gap: var(--sp-3); }
+@media (width < 900px) {
+  #portal .shortcuts { gap: var(--sp-2); }
+}
+#portal #bulletins {
+  margin-block: var(--sp-6);
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  & h2::before, & h2::after { display: block; }
+  &:not(:has(article)) {
+    gap: 0;
+    & h2 { justify-content: flex-start; font: var(--font-section); margin-bottom: var(--sp-3); }
+    & h2::after { display: block; }
+  }
+}
+#portal #updates {
+  width: 100%;
+  border-radius: var(--r-panel);
+  border: var(--bd-soft);
+  background: var(--bg-card);
+  padding: var(--sp-3) var(--sp-4);
+  font: var(--font-detail);
+  & article:first-child { padding-block-start: 0; border-top: 0; }
+  & article:last-child { padding-block-end: 0; }
+  & article strong { display: block; margin-block: var(--sp-1); font: var(--font-catalog-name); color: var(--text); }
+}
+#portal #panel .filters { gap: var(--sp-2); }
+#portal #results [data-busca-global], #archive .archive-empty button {
+  min-height: var(--h-action);
+  padding: var(--sp-2) var(--sp-3);
+  font: var(--font-action);
+  border: var(--bd-ctrl);
+  border-radius: var(--r-action);
+  background: var(--bg-ctrl);
+  color: var(--text);
+  &:is(:hover, :focus-visible) { background: var(--accent-soft); border-color: var(--accent-hi); }
+}
+/* Mesma altura, recuo e contraste nos dois campos de busca. */
+#archive .archive-search, #portal #panel.library .filters label {
+  & svg {
+    left: var(--sp-3);
+    width: var(--icon-action);
+    height: var(--icon-action);
+    pointer-events: none;
+  }
+  & input[type="search"] {
+    padding-inline-start: var(--search-inset);
+    font: var(--field-font);
+    &::placeholder { color: var(--muted); opacity: 1; }
+  }
+}
+#portal #results {
+  & details { overflow: clip; }
+  & details[open] summary { border-bottom: var(--bd-soft); }
+  & details[open], & details[open]:hover { border-color: var(--line); background: var(--bg-card); }
+  & summary {
+    font: var(--font-catalog-name);
+    &:focus-visible { outline-offset: -3px; }
+    min-height: var(--h-action);
+    & small { font: var(--font-kicker); max-width: 48%; text-align: end; text-wrap: balance; }
+  }
+  & details[open] p { font: var(--font-copy); color: var(--text); }
+}
+@media (width < 540px) {
+  #portal #results summary:has(small) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--sp-1) var(--sp-3);
+    & small { grid-column: 1; max-width: none; text-align: start; }
+    &::after { grid-area: 1 / 2 / 3; }
+  }
+}
+#portal #panel .choice-list button { min-height: var(--h-action); padding: var(--sp-3); }
+#archive #archiveGrid .agent-actions button,
+#archive #archiveSort .csel-val,
+#archive :is(#archiveFilter, #archiveClear, .archive-actions > button, .archive-actions summary) {
+  font: var(--font-action);
+  border-radius: var(--r-action);
+  letter-spacing: normal;
+}
+@container arquivo (width < 365px) {
+  #archive .archive-actions :is(button, summary) { font-size: calc(13px * var(--txt, 1)); }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  #portal .hero .ctas { margin-block-start: var(--sp-4); }
+}
