@@ -373,3 +373,103 @@
 @media (orientation: landscape) and (max-height: 480px) {
   #portal .hero .ctas { margin-block-start: var(--sp-4); }
 }
+
+/* Em celulares deitados, os dois atalhos do arquivo cabem lado a lado. */
+@media (min-width: 540px) and (max-width: 960px) and (max-height: 480px) {
+  #portal .hero {
+    padding: 14px 0 22px;
+    & .hero-emblem { width: 42px; height: 42px; margin-bottom: 10px; }
+    & h1 { max-width: 100%; font-size: calc(clamp(28px, 5.5vw, 42px) * var(--txt, 1)); }
+    & p { margin: 10px 0 16px; font-size: calc(15px * var(--txt, 1)); line-height: 1.4; }
+    & .ctas { width: min(100%, 460px); max-width: none; }
+    & .ctas button { flex: 1; min-width: 0; min-height: 46px; padding-inline: 8px; }
+  }
+}
+
+/* Reserva o mesmo espaço para Entrar nos dois cabeçalhos estreitos. */
+@media (max-width: 355px) {
+  #portal #identity [data-route="account"]:not(.profile) {
+    padding-inline: 0;
+    font-size: clamp(12px, 3.6vw, 14px);
+  }
+}
+
+/* A barra de navegação usa o mesmo trilho das abas da ficha. */
+@media (min-width: 900px) {
+  #portal header nav, #archive .archive-masthead nav {
+    background: var(--bg-card);
+    border-radius: var(--r-panel);
+    padding: var(--sp-1);
+    gap: var(--sp-1);
+    min-width: 0;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  #portal header nav button, #archive .archive-masthead nav button {
+    min-height: var(--h-tab);
+    padding-inline: clamp(8px, 1vw, 16px);
+    border-radius: var(--r-ctrl);
+    font: var(--font-tab);
+    text-transform: uppercase;
+    letter-spacing: var(--ls-tab);
+    color: var(--muted);
+    box-shadow: none;
+    &:disabled { display: none; }
+    &:hover { color: var(--text); background: var(--accent-soft); }
+    &[aria-current] {
+      background: var(--tab-active-bg);
+      color: var(--tab-active-fg);
+    }
+  }
+}
+
+/* A prévia só ocupa o diálogo durante uma espera perceptível. */
+.prev-painel {
+  display: block;
+  padding-block: var(--sp-3);
+  color: var(--text);
+  & > span { display: grid; gap: var(--sp-3); }
+  & i {
+    display: block;
+    background: currentColor;
+    opacity: .12;
+    border-radius: 4px;
+    height: 10px;
+  }
+  & > span > i { width: 38%; height: 14px; margin-bottom: 4px; }
+  & span span {
+    display: grid;
+    align-content: center;
+    gap: 9px;
+    padding: 14px;
+    border: var(--bd-soft);
+    border-radius: var(--r-panel);
+  }
+  & span span i:first-child { width: 58%; }
+  & span span i:last-child { width: 82%; opacity: .07; }
+  & span span:nth-child(odd) i:first-child { width: 45%; }
+  &.prev-fichas span span {
+    grid-template-columns: 40px 1fr;
+    &::before {
+      content: "";
+      grid-row: span 2;
+      aspect-ratio: 1;
+      background: currentColor;
+      opacity: .1;
+      border-radius: 50%;
+    }
+  }
+  &.prev-livros > span > i { width: 100%; height: 40px; border-radius: var(--r-ctrl); }
+  &.prev-texto span span {
+    padding-inline: 0;
+    border: none;
+    & i:first-child { width: 100%; }
+  }
+}
+#dlg .pf:has(.prev-painel) {
+  & > :is(h4, .pf-opcao) { display: none; }
+  & > p { margin: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.nex-still) .prev-painel > span { animation: pulso-inicial 1.6s ease-in-out 2; }
+}

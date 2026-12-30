@@ -80,6 +80,7 @@ function montarAgentesFicha({
   function nomeAgente(ficha) {
     return String(ficha.personagem || "").trim() || "Agente sem nome";
   }
+  const portal = util.buscar("#portal");
   const grade = util.buscar("#archiveGrid");
   const contador = util.buscar("#archiveCount");
   const organizador = prepararArquivo({
@@ -137,10 +138,12 @@ function montarAgentesFicha({
     filtrarLista(entrada);
   }
   function filtrarLista(entrada = false) {
-    grade.classList.toggle("archive-enter", entrada === true);
+    // O portal restaura dados e temas. Só montar cartões e retratos ao abrir Minhas Fichas.
+    const visivel = portal.hidden || portal.classList.contains("sobre-arquivo");
     const quantidade = sessao.repositorio.slots.length;
-    mostrarBoasVindas(!quantidade);
-    if (!quantidade) {
+    grade.classList.toggle("archive-enter", visivel && entrada === true);
+    if (visivel) mostrarBoasVindas(!quantidade);
+    if (!visivel || !quantidade) {
       grade.replaceChildren();
       contador.replaceChildren();
       contador.removeAttribute("aria-label");

@@ -1,4 +1,4 @@
-function prepararDocumentos({ painel: r, portal: o, abrir: P, arquivo: B }) {
+function prepararDocumentos({ painel: r, portal: o, abrir: P }) {
   // Conteúdo estático do rodapé. Nenhum dado de conta ou de ficha é interpolado.
   const revisao = '<p class="revisao">Última atualização em <time datetime="2026-12-24">24 de dezembro de 2026</time></p>';
   const L = {
@@ -91,7 +91,6 @@ function prepararDocumentos({ painel: r, portal: o, abrir: P, arquivo: B }) {
     event.preventDefault();
     mostrar(link.hash === "#termos" ? "terms" : "privacy");
   });
-  B.ready.then(abrirDocumento);
   addEventListener("hashchange", abrirDocumento);
   r.addEventListener("close", () => {
     if (!r.open && documentoDaURL() && r.querySelector(".texto-legal"))

@@ -43,7 +43,7 @@ function acompanharPublicacoes(arquivo) {
   window.addEventListener("online", verificar);
 }
 
-function iniciarPortal(cabecalho) {
+function iniciarPortal(cabecalho, carregar) {
   const iconURL = getComputedStyle(document.documentElement).getPropertyValue("--icone-ordem").trim();
   const iconMatch = iconURL.match(/^url\(["']?([^"')]+)["']?\)$/);
   if (iconMatch) document.getElementById("icone-site").href = iconMatch[1];
@@ -305,8 +305,58 @@ function iniciarPortal(cabecalho) {
       aviso.scrollIntoView({ block: "nearest" });
     }
   }
-  const mostrarDocumento = prepararDocumentos({ painel, portal, abrir: abrirPainel, arquivo: { ready: pronto } });
-  const { mostrarGuia } = criarGuia({ botao, icone });
+  const esperaVisual = 180;
+  const titulos = {
+    books: "Biblioteca", files: "Minhas Fichas", new: "Criar personagem", import: "Importar ficha",
+    account: "Entrar", signup: "Criar conta", guia: "Como jogar", terms: "Termos de uso", privacy: "Política de privacidade", credits: "Créditos",
+  };
+  function esqueleto(rota) {
+    const texto = ["guia", "terms", "privacy", "credits"].includes(rota);
+    const tipo = texto ? "texto" : rota === "books" ? "livros" :
+      ["account", "signup"].includes(rota) ? "campos" : "fichas";
+    const linha = '<span><i></i><i></i></span>';
+    return `<span role="status" aria-label="Carregando ${titulos[rota]}" class="prev-painel prev-${tipo}">
+      <span aria-hidden="true"><i></i>${linha.repeat(rota === "new" || rota === "import" ? 2 : 3)}</span>
+    </span>`;
+  }
+
+  // Um diálogo fechado, outro destino ou uma troca de conta cancela a navegação, não o cache.
+  async function aguardar(tarefa, origem, rota, pedido) {
+    const conta = contaAtiva;
+    let ancora = origem;
+    const vigente = () => pedido === navegacao && conta === contaAtiva && !portal.hidden &&
+      !sessao.blocked && ancora.isConnected && painel.open === painel.contains(ancora);
+    origem.setAttribute("aria-busy", "true");
+    const aviso = setTimeout(() => {
+      if (!vigente()) return;
+      abrirPainel(titulos[rota], esqueleto(rota));
+      ancora = painel.querySelector(".prev-painel");
+    }, esperaVisual);
+    try {
+      await tarefa;
+      return vigente();
+    } catch (erro) {
+      console.error(erro);
+      if (vigente()) {
+        abrirPainel(titulos[rota],
+          '<p role="alert">Não foi possível carregar. Verifique sua conexão.</p>' +
+          botao(origem.dataset.route, "Tentar novamente", "primary"));
+      }
+      return false;
+    } finally {
+      clearTimeout(aviso);
+      origem.removeAttribute("aria-busy");
+    }
+  }
+
+  let mostrarDocumento, mostrarGuia;
+  function abrirLinkDireto() {
+    if (portal.hidden || mostrarDocumento) return;
+    const rota = location.hash === "#privacidade" ? "privacy" : location.hash === "#termos" ? "terms" : null;
+    if (rota) portal.querySelector(`footer [data-route="${rota}"]`).click();
+  }
+  pronto.then(abrirLinkDireto);
+  addEventListener("hashchange", abrirLinkDireto);
   const menu = buscar('#portal .burger');
   menu.setAttribute('aria-haspopup', 'dialog');
   menu.setAttribute('aria-controls', 'panel');
@@ -330,17 +380,23 @@ function iniciarPortal(cabecalho) {
       if (!vigente()) return;
       aguardando = true;
       opcao.setAttribute("aria-busy", "true");
-      aviso.setAttribute("role", "status");
-      aviso.textContent = "Preparando ficha…";
+      const timer = setTimeout(() => {
+        if (!vigente()) return;
+        if (opcao.matches(":focus")) janela.querySelector(".dlg-foot [data-a=close]")?.focus();
+        aviso.innerHTML = esqueleto("new");
+      }, esperaVisual);
       try {
         await apiFicha.prepararEdicao();
       } catch {
         if (vigente()) {
           aguardando = false;
           opcao.removeAttribute("aria-busy");
+          aviso.setAttribute("role", "alert");
           aviso.textContent = "Não foi possível carregar a ficha. Toque na opção para tentar novamente.";
         }
         return;
+      } finally {
+        clearTimeout(timer);
       }
       if (vigente() && !apiFicha.agents().length) apiFicha.newAgent(modo);
     }
@@ -351,23 +407,31 @@ function iniciarPortal(cabecalho) {
 
   let navegacao = 0;
   portal.onclick = async evento => {
-    const destino = evento.target.closest("[data-route]")?.dataset.route;
+    const origem = evento.target.closest("[data-route]");
+    const destino = origem?.dataset.route;
     if (!destino) return;
     const [rota, secao] = destino.split(":");
     const pedido = ++navegacao;
+    if (!apiFicha && (rota === "account" || rota === "signup")) {
+      if (!await aguardar(pronto, origem, rota, pedido)) return;
+    }
     if (rota === "new") {
       if (!apiFicha) {
-        const conta = contaAtiva;
-        const origem = evento.target.closest("[data-route]");
-        origem.setAttribute("aria-busy", "true");
-        // Aproveitar a restauração da sessão para adiantar os mesmos downloads.
+        // Downloads e restauração local em paralelo.
         Promise.all([globalThis.nexCarregarCatalogo(), globalThis.nexCarregarEdicao()]).catch(() => {});
-        await pronto;
-        origem.removeAttribute("aria-busy");
-        if (pedido !== navegacao || conta !== contaAtiva || portal.hidden || sessao.blocked ||
-            !origem.isConnected || painel.open !== painel.contains(origem)) return;
+        const tarefa = pronto.then(() => apiFicha.primeiraCriacao() ? undefined : apiFicha.prepararEdicao());
+        if (!await aguardar(tarefa, origem, rota, pedido)) return;
       }
       if (apiFicha.primeiraCriacao()) return oferecerCriacao(pedido);
+    }
+    if (rota === "guia" && !mostrarGuia) {
+      if (!await aguardar(carregar.guia(), origem, rota, pedido)) return;
+      mostrarGuia = criarGuia({ botao, icone }).mostrarGuia;
+    }
+    if (["privacy", "terms", "credits"].includes(rota) && !mostrarDocumento) {
+      if (!await aguardar(carregar.documentos(), origem, rota, pedido)) return;
+      removeEventListener("hashchange", abrirLinkDireto);
+      mostrarDocumento = prepararDocumentos({ painel, portal, abrir: abrirPainel });
     }
     // Prepare antes de oferecer a importação. O clique no seletor de arquivo
     // continua síncrono e preserva a ativação exigida pelo navegador.
@@ -378,36 +442,7 @@ function iniciarPortal(cabecalho) {
       const tarefa = apiFicha ? preparar() : Promise.all([
         pronto, globalThis.nexCarregarCatalogo(), livros ? null : globalThis.nexCarregarEdicao(),
       ]).then(preparar);
-      if (tarefa) {
-        const origem = evento.target.closest("[data-route]");
-        const conta = contaAtiva;
-        let ancora = origem;
-        const vigente = () => pedido === navegacao && conta === contaAtiva && !portal.hidden &&
-          !sessao.blocked && ancora.isConnected && painel.open === painel.contains(ancora);
-        origem.setAttribute("aria-busy", "true");
-        const aviso = setTimeout(() => {
-          if (vigente()) {
-            abrirPainel(livros ? "Biblioteca" : "Fichas",
-              '<p role="status" class="carregando-ficha">' + (livros ? "Preparando biblioteca…" : "Preparando fichas…") + "</p>");
-            ancora = painel.querySelector(".carregando-ficha");
-          }
-        }, 240);
-        try {
-          await tarefa;
-        } catch (erro) {
-          console.error(erro);
-          if (vigente()) {
-            abrirPainel(livros ? "Biblioteca" : "Fichas",
-              '<p role="alert">Não foi possível carregar ' + (livros ? "a biblioteca" : "as fichas") + ". Verifique sua conexão.</p>" +
-              botao(rota, "Tentar novamente", "primary"));
-          }
-          return;
-        } finally {
-          clearTimeout(aviso);
-          origem.removeAttribute("aria-busy");
-        }
-        if (!vigente()) return;
-      }
+      if (tarefa && !await aguardar(tarefa, origem, rota, pedido)) return;
     }
     if (rota === "new") {
       painel.close();
@@ -478,10 +513,6 @@ function iniciarPortal(cabecalho) {
     else if (rota === "books") apiFicha.consultarBiblioteca(abrirPainel, painel);
     else if (["privacy", "terms", "credits"].includes(rota)) mostrarDocumento(rota);
     else if (rota === "account" || rota === "signup") {
-      if (!apiFicha) {
-        await pronto;
-        if (pedido !== navegacao || portal.hidden || sessao.blocked) return;
-      }
       const abrirConta = new CustomEvent("account-open", { cancelable: true, detail: { signup: rota === "signup" } });
       window.dispatchEvent(abrirConta) &&
         abrirPainel("Conta", "O serviço de contas ainda não está disponível. Tente novamente.");

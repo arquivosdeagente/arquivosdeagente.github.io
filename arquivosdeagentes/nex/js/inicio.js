@@ -138,7 +138,10 @@
   }
 
   globalThis.nexPortal = {
-    ...iniciarPortal(montarCabecalhoFicha()),
+    ...iniciarPortal(montarCabecalhoFicha(), {
+      guia: () => baixar("guia"),
+      documentos: () => baixar("documentos"),
+    }),
     carregarFonteAbas,
     acesso: {
       carregarSDK, configuracao, precisaSessao,
