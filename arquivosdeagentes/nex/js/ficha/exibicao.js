@@ -28,7 +28,7 @@ function montarExibicaoFicha({
   }
 
   // O indicador e o foco precisam ser medidos antes da substituição da coluna.
-  function trocarAba(coluna, abas, painel, anterior, proxima, alterar) {
+  function trocarAba(coluna, abas, anterior, proxima, alterar) {
     const tinhaFoco = document.activeElement?.closest(abas);
     const indicador = abas + " .mt-ind";
     const posicao = util.buscar(indicador)?.getBoundingClientRect();
@@ -36,13 +36,12 @@ function montarExibicaoFicha({
     renderizar([coluna], { parcial: true });
     if (tinhaFoco) util.buscar(abas + " .on")?.focus({ preventScroll: true });
     movimento.animarIndicador(util.buscar(indicador), posicao, anterior - proxima);
-    movimento.animarAba(util.buscar(painel), Math.sign(proxima - anterior) * 18);
   }
 
   function filtrarPericias(somenteTreinadas) {
     const anterior = estado.filtros().only;
     if (somenteTreinadas === anterior) return;
-    trocarAba("mid", ".sub-tabs-sk", "#sc", Number(anterior), Number(somenteTreinadas), () => {
+    trocarAba("mid", ".sub-tabs-sk", Number(anterior), Number(somenteTreinadas), () => {
       estado.alterarNavegacao({ pSec: "mid" });
       estado.alterarFiltros({ only: somenteTreinadas });
     });
@@ -52,7 +51,7 @@ function montarExibicaoFicha({
     const anterior = estado.navegacao().tab;
     const proxima = indiceAba(tab);
     if (tab === anterior || proxima < 0) return;
-    trocarAba("right", ".main-tabs", ".col-right > .panel-scroll", indiceAba(anterior), proxima, () => {
+    trocarAba("right", ".main-tabs", indiceAba(anterior), proxima, () => {
       estado.alterarNavegacao({ pSec: "right", tab });
     });
   }
@@ -71,18 +70,25 @@ function montarExibicaoFicha({
         : '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>'));
   }
   const montadores = { left: painel.colunaEsquerda, mid: painel.colunaCentral, right: colunaDireita };
-  function mudarSecao(e) {
-    let a = Object.keys(montadores);
-    if (!a.includes(e)) return;
-    let o = util.buscar("#pnav").dataset.sec;
-    (estado.alterarNavegacao({ pSec: e }),
-      e !== o &&
-        (seletores.fechar(),
-        layout.guardarRolagem(),
-        layout.sincronizarSecao(),
-        layout.restaurarRolagem(),
-        layout.ajustarNotas(),
-        movimento.nexTabContrast(util.buscar("#pnav"), movimento.animarAba(util.buscar("#app > .col-" + e), 20 * Math.sign(a.indexOf(e) - a.indexOf(o))))));
+  function mudarSecao(secao) {
+    if (!Object.hasOwn(montadores, secao)) return;
+    const menu = util.buscar("#pnav");
+    estado.alterarNavegacao({ pSec: secao });
+    if (secao === menu.dataset.sec) return;
+
+    seletores.fechar();
+    layout.guardarRolagem();
+    layout.sincronizarSecao();
+    layout.restaurarRolagem();
+    layout.ajustarNotas();
+
+    // O contraste acompanha o indicador, inclusive ao inverter a direção no meio da troca.
+    if (movimento.nexMotionEnabled()) {
+      const indicador = menu.getAnimations({ subtree: true }).find(animacao =>
+        animacao.effect?.target === menu && animacao.transitionProperty === "transform"
+      );
+      movimento.nexTabContrast(menu, indicador);
+    }
   }
   simbolos.observar(util.buscar(".stage"), (e) => {
     let a = util.buscar(".stage");

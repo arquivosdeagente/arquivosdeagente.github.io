@@ -446,7 +446,7 @@
     :is(button, summary, a, select, [data-a], .agent-identity) {
       -webkit-tap-highlight-color: transparent;
     }
-    :is(.res-step, .sk-dots, .star-btn, .ico-btn, .main-tabs button, #pnav button):active {
+    :is(.res-step, .sk-dots, .star-btn, .ico-btn):active {
       opacity: 0.7;
     }
   }
