@@ -260,9 +260,9 @@ function montarExibicaoFicha({
       left: "profile", mid: contexto.filtros.only ? "trained" : "skills", right: contexto.navegacao.tab,
     };
     const modelo = document.createElement("template");
+    painel.observador?.disconnect();
     for (const nome of colunas) {
       const anterior = app.querySelector(".col-" + nome);
-      if (nome === "mid") painel.observador?.disconnect();
       if (anterior) seletores.limpar(anterior);
       modelo.innerHTML = montadores[nome](contexto).trim();
       const nova = modelo.content.firstElementChild;
@@ -270,7 +270,9 @@ function montarExibicaoFicha({
       if (nome === "right") cartoes.sincronizar(nova);
       if (anterior) anterior.replaceWith(nova);
       else app.append(nova);
-      if (nome === "mid") painel.observador?.observe(util.buscar("#sc"));
+    }
+    for (const lista of app.querySelectorAll(":scope > .col-left, #sc, .col-right > .panel-scroll")) {
+      painel.observador?.observe(lista);
     }
     layout.sincronizarSecao();
     simbolos.prepararFonte();

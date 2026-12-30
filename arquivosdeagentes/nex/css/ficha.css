@@ -1091,12 +1091,19 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
 /* Manter a largura útil ao filtrar perícias, ampliar texto ou abrir cartões. */
 #app > .col-left,
 #app .col-mid .sk-scroll,
-#app .col-right > .panel-scroll,
-#dlg.cat-dlg .dlg-body {
+#app .col-right > .panel-scroll {
   scrollbar-gutter: stable;
 }
+/* A barra usa a margem externa em retrato, sem estreitar a navegação. */
+.stage[data-view="single"] #app {
+  margin-inline-end: max(calc(-1 * var(--inset)), calc(-1 * var(--recuo-rolagem, 0px)));
+}
 #app .col-right > .main-tabs,
-#app .col-mid > .sub-tabs-sk { flex-shrink: 0; }
+#app .col-mid > .sub-tabs-sk {
+  flex-shrink: 0;
+  width: auto;
+  margin-inline-end: var(--recuo-rolagem, 0px);
+}
 
 /* Carga e defesas ficam juntas, com mais espaço antes dos catálogos. */
 #app .panel-scroll.com-inv.cb {
@@ -1152,6 +1159,7 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
 
 /* Configurações da ficha */
 #dlg .dlg-body:has(> .cfg-nav) {
+  padding-inline: var(--dialog-pad);
   padding-top: 0;
   scroll-padding-top: 84px;
   & .cfg-nav {
@@ -1424,8 +1432,12 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
       padding-block: 2px;
       min-height: 40px;
     }
-    & .res-row { min-height: 36px; }
-    & .res-mid { grid-template-rows: 15px 19px; }
+    /* A ampliação reserva espaço para as duas linhas, inclusive com os marcadores. */
+    & .res-row { min-height: max(36px, 4px + 32px * var(--txt, 1)); }
+    & .res-mid {
+      grid-template-rows: min(18px, 15px * var(--txt, 1)) min(22px, 19px * var(--txt, 1));
+    }
+    & .res-mid .res-vals, & .res-vals input { line-height: 1.1; }
     & .res-bar { padding-inline: 3px; }
     & .res-step {
       min-width: clamp(32px, 30cqw - 52px, 44px);
@@ -1516,7 +1528,8 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
         line-height: 1.2;
       }
       & .sk-tabela { display: contents; }
-      & :is(.sk-scroll, .sk-head) { width: 100%; min-width: 0; max-width: 100%; }
+      & :is(.sk-scroll, .sk-head) { min-width: 0; max-width: 100%; }
+      & .sk-head { width: auto; }
       & .sk-tabela :is(.sk-head, .sk-row) {
         grid-template-columns: minmax(0, 23fr) minmax(0, 32fr) minmax(0, 22fr) minmax(0, 23fr);
         column-gap: 2px;

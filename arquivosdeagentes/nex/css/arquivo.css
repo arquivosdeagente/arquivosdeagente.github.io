@@ -134,9 +134,12 @@
     & .archive-actions :is(button, summary) { gap: 5px; padding-inline: 5px; }
     & .archive-dropdown button { gap: 12px; padding-inline: 12px; }
   }
+  & .archive-actions .archive-primary { container: criar-agente / inline-size; }
+  @container criar-agente (width < 185px) {
+    & .archive-actions .archive-primary svg { display: none; }
+  }
   @container arquivo (width < 335px) {
     & .archive-actions { grid-template-columns: minmax(0, 1fr) auto; }
-    & .archive-actions .archive-primary svg { display: none; }
   }
   & #archiveStart {
     width: min(100%, 440px);

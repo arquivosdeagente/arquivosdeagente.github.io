@@ -2136,11 +2136,12 @@
   #app .sk-attr-wrap .csel-btn {
     position: relative;
     justify-content: center;
+    gap: 3px;
     padding-inline: 0;
   }
   #app .sk-attr-wrap .csel-arrow {
-    position: absolute;
-    inset-inline-end: max(2px, calc(50% - 21px));
+    position: static;
+    flex: none;
   }
   #app .col-right .panel-scroll > .cb-blk {
     row-gap: var(--card-gap);
@@ -2165,7 +2166,7 @@
     text-align: center;
   }
   .sk-head {
-    margin-inline-end: var(--skill-gutter, 0px);
+    margin-inline-end: var(--recuo-rolagem, 0px);
     padding-bottom: var(--sp-1);
     border-inline: 1px solid transparent;
     text-transform: uppercase;

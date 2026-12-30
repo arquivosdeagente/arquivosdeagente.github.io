@@ -475,11 +475,12 @@ function montarPainelFicha({
     </div>
   </section>`;
   }
-  const observador = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(([entrada]) => {
-    const lista = entrada.target;
-    if (!lista.isConnected) return;
+  const observador = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(entradas => {
+    // As três colunas reservam o mesmo espaço. Em retrato só uma delas está visível.
+    const lista = entradas.find(({ target }) => target.isConnected && target.offsetWidth)?.target;
+    if (!lista) return;
     const larguraBarra = Math.max(0, lista.offsetWidth - lista.clientWidth);
-    lista.parentElement.style.setProperty("--skill-gutter", larguraBarra + "px");
+    lista.closest(".stage").style.setProperty("--recuo-rolagem", larguraBarra + "px");
   });
   function cabecalhoPericias(apenas, filtro = "data-a") {
     return `<div class="sub-tabs sub-tabs-sk" style="--i:${apenas ? 1 : 0}"><i class="mt-ind" aria-hidden="true"></i>
