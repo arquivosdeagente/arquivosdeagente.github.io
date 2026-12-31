@@ -1145,24 +1145,6 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     &:not(body.nex-still *) {
-      /* Limitar a entrada às quatro primeiras linhas da grade. */
-      & :where(#archiveGrid).archive-enter .agent-entry {
-        @container arquivo (width < 655px) {
-          &:nth-child(-n+4) { --entrada-cartao: nex-entrada; }
-        }
-        @container arquivo (655px <= width < 990px) {
-          &:nth-child(-n+8) { --entrada-cartao: nex-entrada; }
-        }
-        @container arquivo (width >= 990px) {
-          &:nth-child(-n+12) { --entrada-cartao: nex-entrada; }
-        }
-      }
-      & :where(#archiveGrid).archive-enter .agent-entry:not(.moving) {
-        animation: var(--entrada-cartao, none) var(--motion-panel) var(--ease-enter) backwards;
-        animation-delay: var(--atraso, 0ms);
-      }
-      & :where(#archiveGrid).archive-enter .agent-entry:nth-child(2) { --atraso: var(--motion-step); }
-      & :where(#archiveGrid).archive-enter .agent-entry:nth-child(n+3) { --atraso: calc(2 * var(--motion-step)); }
       & #archiveFilters:not([hidden]) {
         animation: nex-lista var(--motion-panel) var(--ease-enter);
         transform-origin: center top;

@@ -315,7 +315,6 @@ function iniciarPortal(cabecalho, carregar) {
   };
   function previaArquivo() {
     const titulo = '<i class="prev-nome-arquivo"></i>';
-    if (!apiFicha) return titulo;
     const total = apiFicha.agents().length;
     if (!total) return titulo + `
       <div class="prev-primeira">
@@ -353,11 +352,6 @@ function iniciarPortal(cabecalho, carregar) {
     previa.className = "wrap previa-ficha";
     previa.dataset.destino = rota;
     previa.innerHTML = esqueleto(rota);
-    if (rota === "files" && !apiFicha) {
-      pronto.then(() => {
-        if (previa.isConnected) previa.querySelector(".prev-arquivo > div").innerHTML = previaArquivo();
-      });
-    }
     portal.querySelector("header").after(previa);
     portal.scrollTop = 0;
     const status = previa.querySelector("[role=status]");
@@ -384,8 +378,11 @@ function iniciarPortal(cabecalho, carregar) {
     const vigente = () => pedido === navegacao && conta === contaAtiva && !portal.hidden &&
       !sessao.blocked && ancora.isConnected && painel.open === painel.contains(ancora);
     origem.setAttribute("aria-busy", "true");
-    const aviso = setTimeout(() => {
-      if (!vigente()) return;
+    let concluido = false;
+    const aviso = setTimeout(async () => {
+      // Montar a prévia uma única vez, já com a quantidade restaurada.
+      if (rota === "files" && !apiFicha) await pronto;
+      if (!vigente() || concluido) return;
       if (rota === "files" || rota === "new") {
         painel.close();
         previa = ancora = preverFicha(rota);
@@ -406,6 +403,7 @@ function iniciarPortal(cabecalho, carregar) {
       }
       return false;
     } finally {
+      concluido = true;
       clearTimeout(aviso);
       previa?.remove();
       origem.removeAttribute("aria-busy");
@@ -470,6 +468,17 @@ function iniciarPortal(cabecalho, carregar) {
     // A escolha repete apenas os downloads que falharam.
     apiFicha.prepararEdicao()?.catch(() => {});
   }
+
+  // Antecipar os mesmos downloads do clique sem abrir a ficha nem trocar de tela.
+  function anteciparArquivo(evento) {
+    if (!evento.target.closest('[data-route="files"]') || navigator.connection?.saveData) return;
+    if (evento.type === "pointerover" && (evento.pointerType !== "mouse" ||
+        evento.relatedTarget?.closest?.('[data-route="files"]'))) return;
+    globalThis.nexCarregarCatalogo().catch(() => {});
+    if (evento.type === "pointerdown") globalThis.nexCarregarEdicao().catch(() => {});
+  }
+  portal.addEventListener("pointerover", anteciparArquivo);
+  portal.addEventListener("pointerdown", anteciparArquivo);
 
   let navegacao = 0;
   portal.onclick = async evento => {

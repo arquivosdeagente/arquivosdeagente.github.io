@@ -146,7 +146,7 @@
   }
   body:not(.nex-still) .stage:not([inert]) > #app { animation-delay: var(--motion-step); }
   #portal:not(.still):not([hidden]) header > .wrap,
-  #archive:not([hidden]) .archive-masthead,
+  body:not(.nex-still) #archive:not([hidden]) > .archive-shell,
   #portal:not(.still) #panel[open] > :is(.guia, .texto-legal, .filters, .leitura, .panelHeading),
   body:not(.nex-still) #op-account-dialog[open] > .window-heading,
   body:not(.nex-still) .op-bulletin[open] > :first-child,
@@ -472,11 +472,10 @@ body.nex-still dialog::backdrop {
         transition: transform var(--motion-section) var(--ease-settle), background-color var(--motion-ui);
       }
     }
-    & :is(#archiveStart > .first-actions, #archive .archive-cover, #archive .archive-heading-bar,
-      #panel[open] > #results, #op-account-dialog[open] > section) {
+    & :is(#panel[open] > #results, #op-account-dialog[open] > section) {
       animation: nex-entrada var(--motion-panel) var(--ease-enter) var(--motion-step) backwards;
     }
-    & :is(#archiveStart > .first-import, #archiveStart > button, #panel[open] .guia-nav,
+    & :is(#panel[open] .guia-nav,
       #op-account-dialog[open] .op-auth-links) {
       animation: nex-entrada var(--motion-panel) var(--ease-enter) calc(2 * var(--motion-step)) backwards;
     }

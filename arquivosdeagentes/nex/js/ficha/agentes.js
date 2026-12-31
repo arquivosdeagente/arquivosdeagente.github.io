@@ -145,15 +145,14 @@ function montarAgentesFicha({
   let exibir;
   // Alterações nos dados, na conta ou no tema invalidam os cartões.
   // Busca, filtros e ordenação trabalham sobre a mesma lista.
-  function listar(entrada = false) {
+  function listar() {
     exibir = util.listaFiltravel(grade, criarCartao);
-    filtrarLista(entrada, true);
+    filtrarLista(true);
   }
-  function filtrarLista(entrada = false, dadosAlterados = false) {
+  function filtrarLista(dadosAlterados = false) {
     // O portal restaura dados e temas. Só montar cartões e retratos ao abrir Minhas Fichas.
     const visivel = portal.hidden || portal.classList.contains("sobre-arquivo");
     const quantidade = sessao.repositorio.slots.length;
-    grade.classList.toggle("archive-enter", visivel && entrada === true);
     if (visivel) {
       prepararGrade();
       mostrarBoasVindas(!quantidade);
@@ -203,7 +202,7 @@ function montarAgentesFicha({
     util.buscar(".stage").inert = true;
     organizador?.reiniciar();
     arquivos.sincronizar();
-    listar(true);
+    listar();
     const arquivo = util.buscar("#archive");
     arquivo.hidden = false;
     arquivo.scrollTop = 0;
