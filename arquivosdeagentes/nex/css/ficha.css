@@ -1206,7 +1206,6 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
 
 #app .col-right .sec-hd > i {
   flex: none;
-  font: 700 calc(13px * var(--txt, 1)) / 1.2 var(--f-body);
   font-variant-numeric: tabular-nums;
   color: var(--text);
 }
