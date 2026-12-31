@@ -1053,6 +1053,16 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
   }
   & .id-fields .csel-val, & .id-fields input::placeholder { font: inherit; }
 }
+/* Distribui o espaço da identificação sem afastar o diagrama. */
+@media (width >= 359px) and (height > 560px) {
+  .stage #app .col-left {
+    & .id-wrap { padding-bottom: 0; }
+    & .id-fields { row-gap: var(--sp-1); }
+  }
+}
+@media (height >= 700px) {
+  .stage #app .col-left .res-list { gap: 6px; }
+}
 #app .id-fields input:not(:focus) { text-overflow: ellipsis; }
 
 #app .attr-node input:not([data-digits="3"], [data-digits="4"]) {
@@ -1142,6 +1152,9 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
 
 @container skills (min-width: 400px) {
   #app .sk-head span { font-size: calc(12px * min(var(--txt, 1), 1.08)); }
+}
+@container skills (310px <= width < 340px) {
+  #app .col-mid :is(.sk-row, .sk-head) { padding-inline: var(--sp-2); }
 }
 @container skills (min-width: 340px) {
   #app .col-mid :is(.sk-row, .sk-head) { padding-inline: 10px; }
