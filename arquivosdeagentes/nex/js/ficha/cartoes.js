@@ -215,15 +215,15 @@ function montarCartoesFicha({ estado, util, sessao, atualizacao, dialogos }) {
   }
 
   const icones = {
-    Energia: "assets/element-energia.png",
-    Morte: "assets/element-morte.png",
-    Sangue: "assets/element-sangue.png",
-    Conhecimento: "assets/element-conhecimento.png",
-    Medo: "assets/element-medo.png",
+    Energia: "var(--elemento-energia)",
+    Morte: "var(--elemento-morte)",
+    Sangue: "var(--elemento-sangue)",
+    Conhecimento: "var(--elemento-conhecimento)",
+    Medo: "var(--elemento-medo)",
   };
   function elementSymbol(element, label = false, extraClass = "") {
     const accessibility = label ? `role="img" aria-label="${util.escapar(element)}"` : 'aria-hidden="true"';
-    return `<span class="element-symbol ${extraClass}" ${accessibility} style="mask-image:url('${icones[element]}')"></span>`;
+    return `<span class="element-symbol ${extraClass}" ${accessibility} style="mask-image:${icones[element]}"></span>`;
   }
 
   function botao({ a, i = "", l = "", label = "Usar", sub, low, disabled, title, extra = "", cls }) {
