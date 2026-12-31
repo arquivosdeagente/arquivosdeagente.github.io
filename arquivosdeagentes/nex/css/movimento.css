@@ -196,7 +196,6 @@
    na camada superior apenas enquanto o último quadro desaparece. */
 @media (prefers-reduced-motion: no-preference) {
   /* Só o ícone se move. Os rótulos e as áreas de toque ficam no lugar. */
-  body:not(.nex-still) #pnav > button > svg,
   body:not(.nex-still) #portal .ctas button > svg {
     transition: translate var(--motion-panel) var(--ease-settle),
                 scale var(--motion-panel) var(--ease-settle);
@@ -209,10 +208,6 @@
   }
   body:not(.nex-still) #dlg .agent-menu-list button:enabled:is(:active, :focus-visible) .agent-action-next {
     translate: 3px 0;
-  }
-  body:not(.nex-still) #pnav > button.on > svg {
-    translate: 0 -1px;
-    scale: 1.06;
   }
   body:not(.nex-still) #portal .ctas button:focus-visible > svg {
     translate: 0 -2px;
@@ -280,22 +275,22 @@
     transition: scale var(--motion-fast) var(--ease-settle), background-color var(--motion-ui), border-color var(--motion-ui), color var(--motion-ui);
   }
   body:not(.nex-still) .stage :is(#pnav, #app .main-tabs, #app .sub-tabs-sk) > button:enabled {
-    transition: background-color var(--motion-ui);
+    transition: none;
     scale: none;
   }
-  body:not(.nex-still) :is(.stage #pnav, #app .main-tabs, #app .sub-tabs-sk, #dlg .cfg-tabs, #dlg .seg).nex-gliding {
+  body:not(.nex-still) :is(#dlg .cfg-tabs, #dlg .seg).nex-gliding {
     isolation: isolate;
   }
-  body:not(.nex-still) :is(.stage #pnav, #app .main-tabs, #app .sub-tabs-sk, #dlg .cfg-tabs, #dlg .seg).nex-gliding > button:enabled {
+  body:not(.nex-still) :is(#dlg .cfg-tabs, #dlg .seg).nex-gliding > button:enabled {
     mix-blend-mode: difference;
     color: var(--muted);
   }
-  body:not(.nex-still) :is(.stage #pnav, #app .main-tabs, #app .sub-tabs-sk, #dlg .cfg-tabs, #dlg .seg).nex-gliding > button.on {
+  body:not(.nex-still) :is(#dlg .cfg-tabs, #dlg .seg).nex-gliding > button.on {
     color: var(--text);
   }
   @media (hover: hover) and (pointer: fine) {
     body:not(.nex-still) :is(.stage, #dlg, #cpDlg)
-      button:enabled:not(.res-step, .res-dot, .attr-node, .combat-grip, .blk-drag, .on, .agent-record, :where(.agent-menu-list button)):hover {
+      button:enabled:not(.res-step, .res-dot, .attr-node, .combat-grip, .blk-drag, .on, :where(#pnav, .main-tabs, .sub-tabs-sk) > button, .agent-record, :where(.agent-menu-list button)):hover {
       scale: 1.008;
     }
     #portal:not(.still) .tile:enabled:hover .chip { scale: 1.08; }

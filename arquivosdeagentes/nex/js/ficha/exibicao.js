@@ -27,34 +27,19 @@ function montarExibicaoFicha({
   </section>`;
   }
 
-  // O indicador e o foco precisam ser medidos antes da substituição da coluna.
-  function trocarAba(coluna, abas, anterior, proxima, alterar) {
-    const tinhaFoco = document.activeElement?.closest(abas);
-    const indicador = abas + " .mt-ind";
-    const posicao = util.buscar(indicador)?.getBoundingClientRect();
-    alterar();
-    renderizar([coluna], { parcial: true });
-    if (tinhaFoco) util.buscar(abas + " .on")?.focus({ preventScroll: true });
-    movimento.animarIndicador(util.buscar(indicador), posicao, anterior - proxima);
-  }
-
   function filtrarPericias(somenteTreinadas) {
-    const anterior = estado.filtros().only;
-    if (somenteTreinadas === anterior) return;
-    trocarAba("mid", ".sub-tabs-sk", Number(anterior), Number(somenteTreinadas), () => {
-      estado.alterarNavegacao({ pSec: "mid" });
-      estado.alterarFiltros({ only: somenteTreinadas });
-    });
+    if (somenteTreinadas === estado.filtros().only) return;
+    estado.alterarNavegacao({ pSec: "mid" });
+    estado.alterarFiltros({ only: somenteTreinadas });
+    renderizar(["mid"], { parcial: true });
   }
 
   function mudarAba(tab) {
-    const anterior = estado.navegacao().tab;
-    const proxima = indiceAba(tab);
-    if (tab === anterior || proxima < 0) return;
-    trocarAba("right", ".main-tabs", indiceAba(anterior), proxima, () => {
-      estado.alterarNavegacao({ pSec: "right", tab });
-    });
+    if (tab === estado.navegacao().tab || indiceAba(tab) < 0) return;
+    estado.alterarNavegacao({ pSec: "right", tab });
+    renderizar(["right"], { parcial: true });
   }
+
   function atualizarTelaCheia() {
     let e = util.buscar("#fsIco"),
       a = util.buscar("#fsBtn");
@@ -81,14 +66,6 @@ function montarExibicaoFicha({
     layout.sincronizarSecao();
     layout.restaurarRolagem();
     layout.ajustarNotas();
-
-    // O contraste acompanha o indicador, inclusive ao inverter a direção no meio da troca.
-    if (movimento.nexMotionEnabled()) {
-      const indicador = menu.getAnimations({ subtree: true }).find(animacao =>
-        animacao.effect?.target === menu && animacao.transitionProperty === "transform"
-      );
-      movimento.nexTabContrast(menu, indicador);
-    }
   }
   simbolos.observar(util.buscar(".stage"), (e) => {
     let a = util.buscar(".stage");
@@ -261,6 +238,23 @@ function montarExibicaoFicha({
     if (defesa && estado.navegacao().tab === "com") renderizar(["right"], { parcial: true });
   }
 
+  // As abas são fixas. Preservar os botões mantém o foco e os rótulos SVG durante a troca.
+  function atualizarPainel(coluna, nova) {
+    const abas = coluna.firstElementChild;
+    const novasAbas = nova.firstElementChild;
+    coluna.dataset.position = nova.dataset.position;
+    const indice = Number(novasAbas.style.getPropertyValue("--i"));
+    abas.style.setProperty("--i", indice);
+    for (const [posicao, botao] of abas.querySelectorAll("button").entries()) {
+      const ativo = posicao === indice;
+      botao.classList.toggle("on", ativo);
+      botao.setAttribute("aria-pressed", String(ativo));
+    }
+    while (abas.nextSibling) abas.nextSibling.remove();
+    novasAbas.remove();
+    coluna.append(...nova.children);
+  }
+
   function trocarColunas(app, colunas, contexto) {
     const posicoes = {
       left: "profile", mid: contexto.filtros.only ? "trained" : "skills", right: contexto.navegacao.tab,
@@ -274,7 +268,8 @@ function montarExibicaoFicha({
       const nova = modelo.content.firstElementChild;
       nova.dataset.position = posicoes[nome];
       if (nome === "right") cartoes.sincronizar(nova);
-      if (anterior) anterior.replaceWith(nova);
+      if (anterior && nome !== "left") atualizarPainel(anterior, nova);
+      else if (anterior) anterior.replaceWith(nova);
       else app.append(nova);
     }
     for (const lista of app.querySelectorAll(":scope > .col-left, #sc, .col-right > .panel-scroll")) {

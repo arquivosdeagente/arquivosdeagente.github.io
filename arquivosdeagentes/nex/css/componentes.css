@@ -727,7 +727,6 @@
     width: calc((100% - 6px) / 3);
     background: var(--tab-active-bg);
     transform: translateX(calc(var(--i) * 100%));
-    transition: transform var(--motion-panel) var(--ease-settle);
   }
   #pnav button {
     position: relative;
@@ -755,9 +754,6 @@
   }
   #pnav button span {
     max-width: 100%;
-  }
-  #pnav button:active svg {
-    transform: scale(0.88);
   }
   #pnav button:focus-visible {
     outline: var(--focus-ring);
@@ -1319,8 +1315,7 @@
       .hab2-chip,
       .use-btn,
       .dice-btn,
-      .dlg-foot button,
-      .main-tabs > button
+      .dlg-foot button
     ):not(:disabled):active {
     transform: scale(0.98);
     box-shadow: none;

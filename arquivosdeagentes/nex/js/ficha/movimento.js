@@ -37,7 +37,7 @@ function montarMovimentoFicha({ util }) {
     if (!event.isPrimary || event.button !== 0 || !nexMotionEnabled()) return;
     const target = event.target.closest("button, .xp-head, .preview-row, .agent-record, summary, [role=button]");
     if (!target || !target.closest(".stage, #dlg, #cpDlg") || target.matches(":disabled,[aria-disabled=true],.sec-hd > .sec-add") ||
-        target.closest("[inert],.org-dragging,.res-bar,.attr-node,.combat-grip,.blk-drag")) return;
+        target.closest("#pnav,.main-tabs,.sub-tabs-sk,[inert],.org-dragging,.res-bar,.attr-node,.combat-grip,.blk-drag")) return;
     const scale = target.matches(".xp-head,.agent-record,.preview-row") ? 0.991 : 0.976;
     nexPresses.get(target)?.cancel();
     const feedback = nexAnimate(target, [
@@ -388,7 +388,7 @@ function montarMovimentoFicha({ util }) {
   const nexBars = new WeakMap();
 
   return {
-    movimentoReduzido, duracao, vibrar, nexMotionEnabled, nexAnimate, nexCast, nexNoteHeight, animarAba, animarIndicador, nexTabContrast,
+    movimentoReduzido, duracao, vibrar, nexMotionEnabled, nexAnimate, nexCast, nexNoteHeight, animarAba, animarIndicador,
     animarEtapa, animarRecurso, nexEnterList, grausTreinamento, animarTreinamento, nexBars,
   };
 }
