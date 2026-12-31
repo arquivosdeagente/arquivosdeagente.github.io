@@ -77,6 +77,7 @@ function iniciarPortal(cabecalho, carregar) {
   let preferencias = {};
   let revisaoPerfil = 0;
   let contaAtiva;
+  let trocasConta = 0;
   let perfilPronto = false;
   let audio;
 
@@ -210,6 +211,7 @@ function iniciarPortal(cabecalho, carregar) {
       revisaoPerfil = 0;
       perfilPronto = false;
     }
+    if (id !== contaAtiva) trocasConta++;
     contaAtiva = id;
     // Uma consulta em segundo plano não deve substituir um formulário aberto.
     const podeAtualizar = !painel.open || !perfilPronto;
@@ -316,7 +318,7 @@ function iniciarPortal(cabecalho, carregar) {
   function previaArquivo() {
     const titulo = '<i class="prev-nome-arquivo"></i>';
     // Enquanto o armazenamento responde, manter uma prévia estável e cancelável.
-    if (!apiFicha) return titulo;
+    if (!apiFicha || apiFicha.arquivoPendente()) return titulo;
     const total = apiFicha.agents().length;
     if (!total) return titulo + `
       <div class="prev-primeira">
@@ -377,7 +379,11 @@ function iniciarPortal(cabecalho, carregar) {
     const conta = contaAtiva;
     let previa;
     let ancora = origem;
-    const vigente = () => pedido === navegacao && conta === contaAtiva && !portal.hidden &&
+    // A primeira identificação da sessão pode ocorrer durante a abertura da lista.
+    const inicial = trocasConta;
+    const restaurando = rota === "files" && !conta && (!apiFicha || apiFicha.arquivoPendente());
+    const mesmaConta = () => trocasConta === inicial || (restaurando && trocasConta === inicial + 1);
+    const vigente = () => pedido === navegacao && mesmaConta() && !portal.hidden &&
       !sessao.blocked && ancora.isConnected && painel.open === painel.contains(ancora);
     origem.setAttribute("aria-busy", "true");
     const aviso = setTimeout(() => {
@@ -511,7 +517,12 @@ function iniciarPortal(cabecalho, carregar) {
     // continua síncrono e preserva a ativação exigida pelo navegador.
     if (["new", "files", "import", "books"].includes(rota)) {
       const livros = rota === "books";
-      const preparar = () => livros ? apiFicha.prepararCatalogo() : apiFicha.prepararEdicao();
+      const preparar = () => {
+        if (livros) return apiFicha.prepararCatalogo();
+        const edicao = apiFicha.prepararEdicao();
+        if (rota !== "files") return edicao;
+        return Promise.all([edicao, apiFicha.aguardarArquivo()]);
+      };
       // Antecipar os downloads se o usuário clicar durante a restauração local.
       const tarefa = apiFicha ? preparar() : Promise.all([
         pronto, globalThis.nexCarregarCatalogo(), livros ? null : globalThis.nexCarregarEdicao(),

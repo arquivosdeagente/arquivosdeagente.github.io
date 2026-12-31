@@ -6,6 +6,8 @@ async function iniciarConta({ apiFicha, iconeConta, obterPerfil, acesso }) {
   await apiFicha.ready;
   let cliente;
   let iniciando;
+  let confirmarSessao;
+  const sessaoInicial = new Promise(resolve => { confirmarSessao = resolve; });
 
   // O diálogo abre imediatamente. A restauração, o login e o cadastro usam a mesma instância.
   function obterCliente() {
@@ -16,9 +18,15 @@ async function iniciarConta({ apiFicha, iconeConta, obterPerfil, acesso }) {
         });
         instancia.auth.onAuthStateChange((evento, sessao) => {
           if (!["INITIAL_SESSION", "SIGNED_OUT", "SIGNED_IN", "USER_UPDATED"].includes(evento)) return;
+          // A sessão inicial pode chegar depois do primeiro clique em Minhas Fichas.
+          if (!sessao) confirmarSessao();
           // O visitante já recebeu o estado público antes de abrir o formulário.
           if (evento === "INITIAL_SESSION" && !sessao && pedidoStatus && !usuarioAtual) return;
-          setTimeout(() => enfileirarSessao(sessao).catch(erro => informar(mensagemErro(erro))), 0);
+          setTimeout(() => {
+            const tarefa = enfileirarSessao(sessao);
+            confirmarSessao();
+            tarefa.catch(erro => informar(mensagemErro(erro)));
+          }, 0);
         });
         cliente = instancia;
         return instancia;
@@ -900,6 +908,29 @@ async function iniciarConta({ apiFicha, iconeConta, obterPerfil, acesso }) {
   function restaurarConta() {
     return obterCliente().catch(() => consultarStatus());
   }
+  // Só a listagem depende da restauração remota. O portal continua utilizável.
+  async function concluirRestauracao() {
+    await obterCliente();
+    await sessaoInicial;
+    await filaSessoes;
+    if (usuarioAtual && !contaAtiva && (!emManutencao || acessoManutencao)) {
+      await revalidarSessao();
+      if (usuarioAtual && !contaAtiva) throw Error("Arquivo da conta indisponível.");
+    }
+  }
+  apiFicha.arquivoPendente = () => !contaAtiva && (!!usuarioAtual || precisaSessao());
+  apiFicha.aguardarArquivo = async () => {
+    if (!apiFicha.arquivoPendente()) return;
+    let limite;
+    const prazo = new Promise((_, rejeitar) => {
+      limite = setTimeout(() => rejeitar(Error("Tempo esgotado ao recuperar as fichas.")), 15000);
+    });
+    try {
+      await Promise.race([concluirRestauracao(), prazo]);
+    } finally {
+      clearTimeout(limite);
+    }
+  };
   if (precisaSessao()) restaurarConta().catch(() => {});
   else {
     guardarConfirmacao(null);
