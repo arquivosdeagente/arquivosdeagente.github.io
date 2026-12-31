@@ -1779,3 +1779,25 @@ body.org-dragging #app * { cursor: grabbing; }
     }
   }
 }
+
+@media (width < 359px) {
+  .stage[data-view="single"] #agentTitle {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+    font-size: calc(15px * var(--txt, 1));
+    line-height: 1.15;
+  }
+  .stage[data-view="single"] #app .col-left .id-fields > input { grid-column: 1 / -1; }
+  @media (height >= 760px) {
+    .stage[data-view="single"] #app .col-left {
+      & .id-wrap { gap: 8px; }
+      & .avatar {
+        width: clamp(48px, 92vw - 210px, 82px);
+        height: auto;
+        aspect-ratio: 1;
+      }
+      & .id-fields input { padding-inline: 2px; letter-spacing: -.02em; }
+    }
+  }
+}
