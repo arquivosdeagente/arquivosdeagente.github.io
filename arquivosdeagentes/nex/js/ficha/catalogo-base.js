@@ -310,6 +310,8 @@ function montarBibliotecaFicha({ util, grimorio, cabecalho, movimento, personage
     const contador = painel.querySelector("#resultCount");
     const exibir = util.listaFiltravel(resultados, ([nome, texto, detalhe]) => {
       const item = document.createElement("details");
+      // Deixar o navegador medir linhas com maior chance de quebrar no celular.
+      if (nome.length > 26 || detalhe?.length > 32) item.className = "resultado-longo";
       const resumo = document.createElement("summary");
       const titulo = document.createElement("span");
       titulo.textContent = nome;

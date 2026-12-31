@@ -379,12 +379,17 @@
 }
 #portal #results {
   & details { overflow: clip; }
-  /* Lembrar a altura real ao rolar, inclusive com texto ampliado. */
-  & details:not([open]) {
+  /* Reservar a altura do resumo com a mesma tipografia, margem e entrelinha. */
+  & details:not([open], .resultado-longo) {
+    font: var(--font-catalog-name);
     content-visibility: auto;
-    contain-intrinsic-block-size: auto var(--h-action);
+    --altura-resumo: calc(2 * var(--sp-3) + 1lh);
+    contain-intrinsic-block-size: auto max(var(--h-action), var(--altura-resumo));
     @media (width < 540px) {
-      &:has(small) { contain-intrinsic-block-size: auto 63px; }
+      &:has(small) {
+        --altura-detalhe: calc(11px * 1.35 * var(--txt, 1));
+        contain-intrinsic-block-size: auto calc(var(--altura-resumo) + var(--sp-1) + var(--altura-detalhe));
+      }
     }
   }
   & details[open] summary {

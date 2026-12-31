@@ -83,10 +83,15 @@ function montarAgentesFicha({
   const portal = util.buscar("#portal");
   const grade = util.buscar("#archiveGrid");
   const contador = util.buscar("#archiveCount");
-  const organizador = prepararArquivo({
-    movimento, seletores, fichas: sessao.repositorio, atualizar: filtrarLista,
-    nivel: progresso, nome: nomeAgente, normalizar: regras.textoBusca,
-  });
+  // A restauração também chama mostrar() enquanto o portal cobre o arquivo.
+  // Só instalar os filtros e os gestos quando a grade puder aparecer.
+  let organizador;
+  function prepararGrade() {
+    organizador ??= prepararArquivo({
+      movimento, seletores, fichas: sessao.repositorio, atualizar: filtrarLista,
+      nivel: progresso, nome: nomeAgente, normalizar: regras.textoBusca,
+    });
+  }
   const estrela = '<path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.6l-5.7 2.9 1.1-6.3-4.6-4.5 6.4-.9Z"/>';
   function criarCartao(ficha) {
     const nome = nomeAgente(ficha);
@@ -149,7 +154,10 @@ function montarAgentesFicha({
     const visivel = portal.hidden || portal.classList.contains("sobre-arquivo");
     const quantidade = sessao.repositorio.slots.length;
     grade.classList.toggle("archive-enter", visivel && entrada === true);
-    if (visivel) mostrarBoasVindas(!quantidade);
+    if (visivel) {
+      prepararGrade();
+      mostrarBoasVindas(!quantidade);
+    }
     if (!visivel || !quantidade) {
       grade.replaceChildren();
       contador.replaceChildren();
@@ -187,29 +195,33 @@ function montarAgentesFicha({
       temas.aplicar();
     }
     window.dispatchEvent(new Event("agent-close"));
-    (estado.alterarNavegacao({ compactMode: false }),
-      exibicao.atualizarTelaCheia(),
-      seletores.fechar(),
-      util.buscar("#dlg").open && util.buscar("#dlg").close(),
-      (util.buscar(".stage").inert = true),
-      organizador.reiniciar(),
-      arquivos.sincronizar(),
-      listar(true),
-      (util.buscar("#archive").hidden = false),
-      (util.buscar("#archive").scrollTop = 0),
-      document.documentElement.classList.remove("loading-archive"));
+    estado.alterarNavegacao({ compactMode: false });
+    exibicao.atualizarTelaCheia();
+    seletores.fechar();
+    const janela = util.buscar("#dlg");
+    if (janela.open) janela.close();
+    util.buscar(".stage").inert = true;
+    organizador?.reiniciar();
+    arquivos.sincronizar();
+    listar(true);
+    const arquivo = util.buscar("#archive");
+    arquivo.hidden = false;
+    arquivo.scrollTop = 0;
+    document.documentElement.classList.remove("loading-archive");
   }
   function abrirAgente() {
     window.dispatchEvent(new CustomEvent("agent-open", { detail: estado.fichaAtual().id }));
-    let raiz = document.documentElement;
-    (raiz.classList.add("switch-agent"),
-      util.buscar("#archive").hidden || (estado.alterarNavegacao({ pSec: "left" }), estado.alterarNavegacao({ tab: "com" })),
-      exibicao.renderizar(),
-      (util.buscar("#archive").hidden = true),
-      layout.ajustarAltura(),
-      (util.buscar(".stage").inert = false),
-      document.body.offsetWidth,
-      raiz.classList.remove("switch-agent"));
+    const raiz = document.documentElement;
+    const arquivo = util.buscar("#archive");
+    raiz.classList.add("switch-agent");
+    if (!arquivo.hidden) estado.alterarNavegacao({ pSec: "left", tab: "com" });
+    exibicao.renderizar();
+    arquivo.hidden = true;
+    layout.ajustarAltura();
+    util.buscar(".stage").inert = false;
+    // Aplicar o estado inicial antes de reativar as transições.
+    void document.body.offsetWidth;
+    raiz.classList.remove("switch-agent");
   }
   function menu(ficha) {
     let nome = nomeAgente(ficha),
@@ -272,7 +284,8 @@ function montarAgentesFicha({
   });
 
   return {
-    progresso, classe, recursos, organizador, listar, mostrar, abrirAgente, menu, focar,
+    progresso, classe, recursos, listar, mostrar, abrirAgente, menu, focar,
+    get organizador() { return organizador; },
   };
 }
 

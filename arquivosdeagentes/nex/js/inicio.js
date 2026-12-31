@@ -92,7 +92,7 @@
 
   // Fábricas usadas no portal, antes da abertura do editor.
   const iniciais = [
-    "arquivo", "conta/interface", "conta/sincronizacao", "conta", "compartilhamento",
+    "conta/interface", "conta/sincronizacao", "conta", "compartilhamento",
   ];
   const modulosFicha = [
     "movimento", "estado", "regras", "persistencia",
@@ -169,7 +169,7 @@
     if (android && !document.documentElement?.classList.contains("leitura-fonte")) {
       baixar("ficha/fonte-android").catch(() => {});
     }
-    return Promise.all([...modulosEdicao.map(nome => baixar("ficha/" + nome)), ...Array.from(estilos, carregarEstilo)]);
+    return Promise.all([baixar("arquivo"), ...modulosEdicao.map(nome => baixar("ficha/" + nome)), ...Array.from(estilos, carregarEstilo)]);
   };
 
   const cache = "nex.catalogo.v1";

@@ -59,48 +59,14 @@
   box-shadow: var(--shadow-2);
 }
 
-:is(#dlg, #cpDlg) .dlg-head h3 {
-  font: var(--font-dialog);
-  letter-spacing: var(--ls-window);
-  text-align: center;
-}
-
-:is(#dlg, #cpDlg) .dlg-x,
-#panel [data-route="close"],
-#op-account-dialog .op-close {
-  box-sizing: border-box;
-  width: var(--h-close);
-  height: var(--h-close);
-  border: var(--bd-soft);
-  border-radius: var(--r-action);
-  background: var(--bg-card);
-  min-width: var(--h-close);
-  min-height: var(--h-close);
-}
-#panel [data-route="close"],
-#op-account-dialog .op-close {
-  right: var(--dialog-pad);
-}
-
 #dlg .dlg-head {
-  --recuo: var(--dialog-pad);
   overflow: hidden;
   scrollbar-gutter: stable both-edges;
   &::-webkit-scrollbar { width: 5px; }
-  & .dlg-x {
-    right: var(--recuo);
-    top: 50%;
-    translate: 0 -50%;
-    margin: 0;
-  }
+  & .dlg-x { top: 50%; translate: 0 -50%; }
 }
 #dlg.cat-dlg .dlg-body { --catalog-pad: var(--dialog-pad); }
 #dlg .dlg-body:has(> .form-grid-2) { padding-inline: var(--dialog-pad); }
-
-#dlg .dlg-head,
-:is(#panel, #op-account-dialog) .window-heading {
-  padding-inline: calc(var(--recuo, var(--dialog-pad)) + var(--h-close) + var(--sp-1));
-}
 
 /* A coluna de ações compartilha as medidas de controles e cartões dos catálogos. */
 #app .col-right {
@@ -249,7 +215,6 @@
 
 /* Ações principais e campos de formulário. Preserva os controles compactos da ficha. */
 #portal .hero .ctas,
-:is(#dlg, #cpDlg) .dlg-foot,
 #dlg .form-grid-2 {
   gap: var(--sp-2);
 }
@@ -355,9 +320,11 @@
 :is(#dlg, #cpDlg) .dlg-head,
 :is(#portal #panel, #op-account-dialog) .window-heading {
   min-height: var(--h-window-head);
+  padding-block: var(--sp-2);
   padding-inline: calc(var(--dialog-pad) + var(--h-close) + var(--sp-1));
   & :is(h2, h3) {
     font: var(--font-dialog);
+    text-align: center;
     letter-spacing: normal;
     text-wrap: balance;
     @media (max-width: 380px) {
@@ -366,6 +333,12 @@
   }
   & :is(.dlg-x, .op-close, [data-route="close"]) {
     right: var(--dialog-pad);
+    box-sizing: border-box;
+    min-width: var(--h-close);
+    min-height: var(--h-close);
+    margin: 0;
+    border: var(--bd-soft);
+    background: var(--bg-card);
     width: var(--h-close);
     height: var(--h-close);
     border-radius: var(--r-action);
@@ -383,7 +356,7 @@
 :is(#dlg, #cpDlg) .dlg-foot {
   align-items: stretch;
   gap: var(--sp-2);
-  padding-inline: var(--dialog-pad);
+  padding: var(--sp-3) var(--dialog-pad);
   & > button {
     min-height: var(--h-action);
     height: auto;
