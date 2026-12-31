@@ -77,28 +77,19 @@ function montarCriacaoFicha({
       return ((biblioteca = E), trilhas.atualizar(biblioteca.trilhas), !0);
     }
     const camposCategoria = {
-      itens: [...editor.formularios.inv, ...editor.camposUso],
+      itens: editor.formularios.inv,
       municoes: [
         ["n", "Nome do pacote"],
-        ["mun", "Munição compatível", equipamentos.municoes.slice(1)],
+        ["mun", "Munição", equipamentos.municoes.slice(1)],
         ["cat", "Categoria", ["0", "I", "II", "III", "IV"]],
-        ["esp", "Espaços de carga"],
-        ["qm", "Quantidade por pacote", "count"],
+        ["esp", "Espaços"],
+        ["qm", "Quantidade", "count"],
       ],
-      armas: [
-        ["n", "Nome da Arma"],
-        ["sk", "Perícia de Ataque", ["Luta", "Pontaria", "Ocultismo"]],
-        ["agil", "Arma ágil (Luta)", ["Automático", "Sim", "Não"]],
-        ["dano", "Dano (ex: 1d10+3)"],
-        ["crit", "Crítico (ex: 19/x3)"],
-        ["cat", "Categoria", ["0", "I", "II", "III", "IV"]],
-        ["alc", "Alcance (ex: Curto)"],
-        ["tipo", "Tipo de dano", Object.values(equipamentos.tiposDano)],
-        ["esp", "Espaços de Carga"],
-        ["cap", "Capacidade do carregador (0 = sem munição)"],
-        ["mun", "Munição usada", equipamentos.municoes],
-        ["desc", "Modificações & Notas", 1],
-      ],
+      armas: editor.formularios.arm.map(campo => {
+        if (campo[0] === "alc") return ["alc", "Alcance", null, "Curto"];
+        if (campo[0] === "tipo") return ["tipo", "Tipo de dano", Object.values(equipamentos.tiposDano)];
+        return campo;
+      }),
       rituais: editor.formularios.rit,
       habs: editor.formularios.hab,
     };
@@ -203,19 +194,19 @@ function montarCriacaoFicha({
               )
               .join("")
           : `<div class="hb-empty">Nada encontrado para "<b>${util.escapar(estado.catalogo().hbQ)}</b>".</div>`
-        : "";
+        : `<div class="hb-empty">${categorias[categoriaAtual].dica}</div>`;
     }
     function A() {
-      let E = categorias[categoriaAtual];
+      const E = categorias[categoriaAtual];
       return `<div class="hb-subs">${Object.entries(categorias)
         .map(
           ([b, q]) =>
-            `<button type="button" class="mini-btn${b === categoriaAtual ? " on" : ""}" data-a="hbsub" data-l="${b}">${q.label}${biblioteca[b].length ? ` <b>${biblioteca[b].length}</b>` : ""}</button>`,
+            `<button type="button" class="mini-btn${b === categoriaAtual ? " on" : ""}" aria-pressed="${b === categoriaAtual}" data-a="hbsub" data-l="${b}">${q.label}${biblioteca[b].length ? ` <b>${biblioteca[b].length}</b>` : ""}</button>`,
         )
         .join("")}</div>
     <div class="hb-actions">
-      <button type="button" class="slot-action-card accent" data-a="hbnew" data-l="${categoriaAtual}">Criar</button>
-      <div class="search-box">
+      <button type="button" class="slot-action-card accent" data-a="hbnew" data-l="${categoriaAtual}">${E.novo}</button>
+      <div class="search-box"${biblioteca[categoriaAtual].length ? "" : " hidden"}>
         <input id="hbSearch" type="search" enterkeyhint="search" placeholder="Buscar em ${util.escapar(E.label)}…" value="${util.escapar(estado.catalogo().hbQ)}" aria-label="Buscar na biblioteca">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
       </div>
@@ -235,10 +226,10 @@ function montarCriacaoFicha({
       if (E === "trilhas") {
         let C = Object.keys(trilhas.porClasse).filter((V) => V !== "Mundano");
         (C.includes(rascunho.classe) || (rascunho.classe = C[0]),
-          (q = `<div class="form-grid-2">
-      <div class="form-span-2 hb-trail-row"><span class="hb-lbl">Nome da Trilha</span><input id="f_n" value="${util.escapar(rascunho.n)}"></div>
+          (q = `<div class="form-grid-2 criacao-form">
+      <div class="form-span-2 hb-trail-row"><label for="f_n" class="hb-lbl">Nome da trilha</label><input id="f_n" value="${util.escapar(rascunho.n)}"></div>
       <div class="form-span-2 hb-trail-row"><span class="hb-lbl">Classe</span>${seletores.criar({
-        key: "_hb.classe",
+        key: "_hb.classe", label: "Classe",
         val: rascunho.classe,
         options: C,
         variant: "csel-box",
@@ -247,39 +238,16 @@ function montarCriacaoFicha({
         },
       })}</div>
       ${personagens.marcosTrilha.map(
-        (V, S) => `<div class="form-span-2 hb-trail-row"><span class="hb-lbl">Habilidade — NEX ${V}%</span>
-        <input id="f_a${S}n" placeholder="Nome da habilidade" value="${util.escapar((rascunho.hab[S] || [])[0] || "")}">
-        <textarea id="f_a${S}d" rows="3" placeholder="Descrição e custos (ex.: 2 PE)">${util.escapar((rascunho.hab[S] || [])[1] || "")}</textarea></div>`,
+        (V, S) => `<div class="form-span-2 hb-trail-row"><h4 class="criacao-secao">NEX ${V}%</h4>
+        <input id="f_a${S}n" aria-label="Habilidade de NEX ${V}%" placeholder="Nome da habilidade" value="${util.escapar((rascunho.hab[S] || [])[0] || "")}">
+        <textarea id="f_a${S}d" rows="3" aria-label="Descrição de NEX ${V}%" placeholder="Descrição e custos (ex.: 2 PE)">${util.escapar((rascunho.hab[S] || [])[1] || "")}</textarea></div>`,
       ).join("")}
     </div>
     <p class="dlg-hint">Custos escritos como “2 PE” na descrição viram botão de uso na ficha.</p>`));
-      } else
-        q =
-          '<div class="form-grid-2">' +
-          camposCategoria[E].map(([C, V, S]) => {
-            if (E === "itens" && C === "esp") return editor.campoCarga(rascunho);
-            let $ = C === "n" || S === 1 || (E === "itens" && C === "cat"),
-              N;
-            return (
-              Array.isArray(S)
-                ? (N = `<div style="margin-top:4px">${seletores.criar({
-                    key: "_hb." + C,
-                    val: rascunho[C],
-                    options: S,
-                    variant: "csel-box",
-                    onPick: (L) => {
-                      rascunho[C] = L;
-                    },
-                  })}</div>`)
-                : S === "count"
-                  ? (N = editor.campoUso(C, C === "usesLeft" && !rascunho.usesMax ? "" : rascunho[C]))
-                  : S === 1
-                    ? (N = `<textarea id="f_${C}" rows="3">${util.escapar(rascunho[C])}</textarea>`)
-                    : (N = `<input id="f_${C}" value="${util.escapar(rascunho[C])}">`),
-              `<label class="${$ ? "form-span-2" : ""}">${V}${N}</label>`
-            );
-          }).join("") +
-          "</div>";
+      } else {
+        const tipo = { itens: "inv", armas: "arm", habs: "hab", rituais: "rit", municoes: "mun" }[E];
+        q = editor.formulario(tipo, rascunho, camposCategoria[E], "_hb", E === "itens");
+      }
       dialogos.abrir(
         (b ? "Editar " : "Criar ") + categorias[E].um,
         q,
@@ -301,7 +269,7 @@ function montarCriacaoFicha({
               E === "itens" && editor.lerUsos(C),
               E === "municoes" && (C.qm = Math.max(1, rolagens.inteiro(C.qm))),
               E === "rituais" && ((C.c = +C.c || 1), (C.el = grimorio.normalizarElemento(C.el))));
-          if (E === "itens" && !editor.lerCarga(C)) return false;
+          if (E === "itens" && !editor.lerCarga(C)) { util.buscar("#f_esp").focus(); return false; }
           if (((C.id = C.id || util.novoId()), !i(E, C)))
             return (regras.avisar("Confira os dados da criação e o nome da trilha."), !1);
           let V = biblioteca[E].slice(),
@@ -309,7 +277,7 @@ function montarCriacaoFicha({
           if ((S < 0 ? V.unshift(C) : (V[S] = C), !c({ ...biblioteca, [E]: V }))) return !1;
           ((categoriaAtual = E), estado.alterarCatalogo({ hbQ: "" }), setTimeout(() => abrir(), 0));
         },
-        { okLabel: b ? "Salvar" : "Criar" },
+        { okLabel: b ? "Salvar" : "Criar na biblioteca" },
       );
       if (E === "itens") editor.ativarCarga(rascunho);
     }

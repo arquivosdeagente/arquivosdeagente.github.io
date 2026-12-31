@@ -97,15 +97,15 @@ function registrarCadastroFicha({
         `
     <div class="criar-menu creation-options">
       <h3>${util.buscar("#archive").hidden ? "Nesta ficha" : "Na ficha: " + util.escapar(sessao.repositorio.getActive().personagem?.trim() || "Agente sem nome")}</h3>
-      <button type="button" data-a="new" data-l="rit"><span><b>Ritual</b><small>Elemento, círculo, custos e efeitos</small></span></button>
-      <button type="button" data-a="new" data-l="arm"><span><b>Arma / Ataque</b><small>Ataque com dano, crítico e munição</small></span></button>
-      <button type="button" data-a="new" data-l="inv"><span><b>Equipamento / Item</b><small>${regras.foraDaOrdem() ? "Espaços e usos restantes" : "Categoria, espaços e usos restantes"}</small></span></button>
-      <button type="button" data-a="new" data-l="hab"><span><b>Habilidade / Poder</b><small>Poder, habilidade de classe ou trilha</small></span></button>
+      <button type="button" data-a="new" data-l="inv"><span><b>Item</b><small>Equipamento, carga e usos</small></span></button>
+      <button type="button" data-a="new" data-l="arm"><span><b>Arma ou ataque</b><small>Dano, crítico e munição</small></span></button>
+      <button type="button" data-a="new" data-l="rit"><span><b>Ritual</b><small>Conjuração e custos</small></span></button>
+      <button type="button" data-a="new" data-l="hab"><span><b>Habilidade ou poder</b><small>Custo em PE e efeitos</small></span></button>
       <button type="button" data-a="new" data-l="anot"><span><b>Anotação</b><small>Texto e imagens da campanha</small></span></button>
       <h3>Biblioteca</h3>
-      <button type="button" data-a="hbsub" data-l="itens" style="grid-column:1/-1"><span><b>Minha biblioteca</b><small>Gerenciar criações e adicionar à ficha</small></span></button>
-      <button type="button" data-a="hbnew" data-l="municoes"><span><b>Munição</b><small>Criar pacote na biblioteca</small></span></button>
-      <button type="button" data-a="hbnew" data-l="trilhas"><span><b>Trilha</b><small>Criar habilidades por NEX na biblioteca</small></span></button>
+      <button type="button" data-a="hbnew" data-l="municoes"><span><b>Munição</b><small>Pacote para uma arma</small></span></button>
+      <button type="button" data-a="hbnew" data-l="trilhas"><span><b>Trilha</b><small>Habilidades por NEX</small></span></button>
+      <button type="button" data-a="hbsub" data-l="itens"><span><b>Minha biblioteca</b><small>Gerenciar e reutilizar criações</small></span></button>
     </div>`,
         null,
         { closeLabel: "Fechar" },

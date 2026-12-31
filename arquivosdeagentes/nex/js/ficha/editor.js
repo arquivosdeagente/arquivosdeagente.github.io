@@ -3,8 +3,8 @@ function montarEditorFicha({
   cartoes,
 }) {
   const camposUso = [
-    ["usesMax", "Usos totais (0 desativa)", "count"],
-    ["usesLeft", "Restantes (vazio = cheio)", "count"],
+    ["usesMax", "Usos totais", "count"],
+    ["usesLeft", "Restantes", "count"],
   ];
   function campoUso(e, a) {
     return `<input type="number" inputmode="numeric" min="0" max="9999" step="1" id="f_${e}" value="${a == null || a === "" ? "" : rolagens.inteiro(a)}">`;
@@ -17,51 +17,34 @@ function montarEditorFicha({
   }
   const formularios = {
     rit: [
-      ["n", "Nome do Ritual"],
-      ["el", "Elemento", personagens.elementos],
-      ["c", "Círculo (1 a 4)", [1, 2, 3, 4]],
-      ["nor", "Dados – Normal (ex: 3d8+3)"],
-      ["dis", "Dados – Discente (ex: 5d8+2)"],
-      ["ver", "Dados – Verdadeiro (ex: 7d8+7)"],
-      ["pd", "PE extra – Discente"],
-      ["pv", "PE extra – Verdadeiro"],
-      ["exec", "Execução (ex: Padrão)"],
-      ["alc", "Alcance (ex: Curto)"],
-      ["alvo", "Alvo / Área"],
-      ["dur", "Duração (ex: Instantânea)"],
-      ["res", "Resistência (ex: Vontade anula)"],
-      ["bon", "Bônus (ex: +5 DT) — aparece no cartão se não houver dados"],
-      ["desc", "Descrição & Efeitos", 1],
+      ["n", "Nome do ritual"], ["el", "Elemento", personagens.elementos], ["c", "Círculo", [1, 2, 3, 4]],
+      ["exec", "Execução", null, "Padrão"], ["alc", "Alcance", null, "Curto"],
+      ["alvo", "Alvo ou área"], ["dur", "Duração", null, "Instantânea"],
+      ["res", "Resistência", null, "Vontade"], ["bon", "Bônus", null, "+5 DT"],
+      ["nor", "Normal", null, "3d8+3"],
+      ["dis", "Discente", null, "5d8+2"], ["pd", "PE extra"],
+      ["ver", "Verdadeiro", null, "7d8+7"], ["pv", "PE extra"],
+      ["desc", "Descrição e efeitos", 1],
     ],
     arm: [
-      ["n", "Nome da Arma / Ataque"],
-      ["sk", "Perícia de Ataque", ["Luta", "Pontaria", "Ocultismo"]],
-      ["agil", "Arma ágil (Luta)", ["Automático", "Sim", "Não"]],
-      ["dano", "Fórmula de Dano (ex: 1d10+3)"],
-      ["crit", "Crítico (ex: 19/x3)"],
+      ["n", "Nome da arma ou ataque"],
+      ["sk", "Perícia", ["Luta", "Pontaria", "Ocultismo"]],
+      ["agil", "Arma ágil", ["Automático", "Sim", "Não"]],
+      ["dano", "Dano", null, "1d10+3"], ["crit", "Crítico", null, "19/x3"],
       ["alc", "Alcance", ["—", "Curto", "Médio", "Longo", "Extremo"]],
       ["tipo", "Tipo de dano", ["—", "Impacto", "Corte", "Perfuração", "Balístico", "Fogo"]],
-      ["cat", "Categoria", ["0", "I", "II", "III", "IV"]],
-      ["esp", "Espaços de Carga (0 = não ocupa)"],
-      ["cap", "Capacidade do carregador (0 = sem munição)"],
-      ["mun", "Munição usada", equipamentos.municoes],
-      ["desc", "Modificações & Notas", 1],
+      ["cat", "Categoria", ["0", "I", "II", "III", "IV"]], ["esp", "Espaços"],
+      ["mun", "Tipo de munição", equipamentos.municoes], ["cap", "Capacidade"],
+      ["desc", "Modificações e notas", 1],
     ],
     hab: [
-      ["n", "Nome da Habilidade / Poder"],
-      ["pe", "Custo em PE (0 se passiva)"],
-      ["tipo", "Tipo", tipos.tiposHabilidade],
-      ["desc", "Descrição Mecânica", 1],
+      ["n", "Nome da habilidade ou poder"], ["tipo", "Tipo", tipos.tiposHabilidade],
+      ["pe", "Custo em PE"], ["desc", "Descrição e efeitos", 1],
     ],
-    anot: [
-      ["n", "Título"],
-      ["desc", "Anotações", 1],
-    ],
+    anot: [["n", "Título"], ["desc", "Anotações", 1]],
     inv: [
-      ["n", "Nome do Item"],
-      ["cat", "Categoria", ["0", "I", "II", "III", "IV"]],
-      ["esp", "Espaços de Carga"],
-      ["desc", "Descrição / Modificações", 1],
+      ["n", "Nome do item"], ["cat", "Categoria", ["0", "I", "II", "III", "IV"]],
+      ["esp", "Espaços"], ...camposUso, ["desc", "Descrição e modificações", 1],
     ],
   };
   const marcadorImagem = /\[\[img:([a-z0-9]+)\]\]/g,
@@ -246,6 +229,50 @@ function montarEditorFicha({
     nome.addEventListener("input", atualizar);
     atualizar();
   }
+  const secoes = {
+    arm: { sk: "Ataque", cat: "Equipamento", mun: "Munição" },
+    rit: { exec: "Conjuração", nor: "Dados e custos" },
+  };
+  const dicas = {
+    usesLeft: "Total 0 desativa a contagem. Sem valor em “Restantes”, vale o total.",
+    pe: "Habilidades passivas custam 0 PE.",
+    cap: "Use 0 para armas sem carregador.",
+    bon: "O bônus aparece no cartão quando não há dados de rolagem.",
+  };
+  function formulario(tipo, dados, campos, prefixo, carga = false) {
+    const semCategoria = !campos.some(([chave]) => chave === "cat");
+    const conteudo = campos.map(([chave, rotulo, opcoes, exemplo]) => {
+      if (carga && chave === "esp") return campoCarga(dados);
+      if (tipo === "anot" && chave === "desc") return `<div class="form-span-2 an-field"><span>Anotações</span>
+        <div id="f_desc" class="an-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto da anotação" data-ph="Escreva aqui. Para inserir uma imagem, posicione o cursor e use Adicionar.">${descricao(dados, true)}</div>
+        <button type="button" class="mini-btn an-add" id="anAdd" aria-label="Adicionar imagem" title="Adicionar imagem"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1.5"/><path d="M3 18l5-5 3 3 5-6 5 6"/></svg>Adicionar</button>
+        <input type="file" id="anFile" accept="image/*" hidden></div>`;
+      const secao = secoes[tipo]?.[chave];
+      const largo = chave === "n" || opcoes === 1 || chave === "nor" ||
+        (carga && chave === "cat") || (tipo === "arm" && chave === "esp" && semCategoria);
+      const valor = dados[chave] ?? "";
+      let controle;
+      if (Array.isArray(opcoes)) {
+        controle = seletores.criar({
+          key: prefixo + "." + chave, label: rotulo, val: valor, options: opcoes,
+          onPick: escolha => { dados[chave] = escolha; },
+        });
+      } else if (opcoes === "count") {
+        controle = campoUso(chave, chave === "usesLeft" && !dados.usesMax ? "" : valor);
+      } else if (opcoes === 1) {
+        controle = `<textarea id="f_${chave}" rows="3">${util.escapar(valor)}</textarea>`;
+      } else {
+        const versao = chave === "pd" ? "discente" : chave === "pv" ? "verdadeiro" : "";
+        const teclado = chave === "esp" ? ' inputmode="decimal"' : ["cap", "pe", "pd", "pv"].includes(chave) ? ' inputmode="numeric"' : "";
+        controle = `<input id="f_${chave}" value="${util.escapar(valor)}"${teclado}${exemplo ? ` placeholder="${exemplo}"` : ""}${versao ? ` aria-label="PE extra · ${versao}"` : ""}>`;
+      }
+      return (secao ? `<h4 class="form-span-2 criacao-secao">${secao}</h4>` : "") +
+        `<label class="${largo ? "form-span-2" : ""}">${rotulo}${controle}</label>` +
+        (dicas[chave] ? `<small class="form-span-2 criacao-dica">${dicas[chave]}</small>` : "");
+    });
+    return `<div class="form-grid-2 criacao-form">${conteudo.join("")}</div>`;
+  }
+
   function editar(e, a) {
     let o =
         estado.fichaAtual()[e][a] ||
@@ -274,49 +301,19 @@ function montarEditorFicha({
       e === "hab" && !t.tipo && (t.tipo = tipos.tipoHabilidade(o) || "Poder"));
     let r = e === "inv" && rolagens.usaMunicao(o),
       s = e === "inv" && !r,
-      i = formularios[e].filter(([u]) => !(r && u === "desc") && !(u === "cat" && regras.foraDaOrdem())),
-      c =
-        '<div class="form-grid-2">' +
-        (s ? [...i, ...camposUso] : i)
-          .map(([u, f, Q]) => {
-            if (s && u === "esp") return campoCarga(t);
-            let g = "",
-              m = u === "n" || Q === 1 || (s && u === "cat");
-            return e === "anot" && u === "desc"
-              ? `<div class="form-span-2 an-field"><span>${f}</span>
-        <div id="f_desc" class="an-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto da anotação" data-ph="Escreva aqui. Para inserir uma imagem, posicione o cursor e use Adicionar.">${descricao(t, !0)}</div>
-        <button type="button" class="mini-btn an-add" id="anAdd" aria-label="Adicionar imagem" title="Adicionar imagem"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1.5"/><path d="M3 18l5-5 3 3 5-6 5 6"/></svg>Adicionar</button>
-        <input type="file" id="anFile" accept="image/*" hidden></div>`
-              : (Array.isArray(Q)
-                  ? (g = `<div style="margin-top:4px">${seletores.criar({
-                      key: "_f." + u,
-                      val: t[u],
-                      options: Q,
-                      variant: "csel-box",
-                      onPick: (h) => {
-                        t[u] = h;
-                      },
-                    })}</div>`)
-                  : Q === "count"
-                    ? (g = campoUso(u, u === "usesMax" || t.usesMax ? t[u] : ""))
-                    : Q === 1
-                      ? (g = `<textarea id="f_${u}" rows="3">${util.escapar(t[u])}</textarea>`)
-                      : (g = `<input id="f_${u}" value="${util.escapar(t[u])}">`),
-                `<label class="${m ? "form-span-2" : ""}">${f}${g}</label>`);
-          })
-          .join("") +
-        "</div>",
+      i = formularios[e].filter(([u]) => !(r && ["desc", "usesMax", "usesLeft"].includes(u)) && !(u === "cat" && regras.foraDaOrdem())),
+      c = formulario(e, t, i, "_f", s),
       l = {
         rit: "Ritual",
-        arm: "Arma / Ataque",
-        hab: "Habilidade / Poder",
-        inv: "Equipamento",
+        arm: "Arma ou ataque",
+        hab: "Habilidade ou poder",
+        inv: "Item",
         anot: "Anotação",
       };
     (dialogos.abrir((a == null ? "Criar " : "Editar ") + (l[e] || "Item").toLowerCase(), c, () => {
       let u = { ...t };
       for (const [f, , Q] of i) {
-        if (Array.isArray(Q) || (s && f === "esp")) continue;
+        if (Array.isArray(Q) || Q === "count" || (s && f === "esp")) continue;
         if (e === "anot" && f === "desc") {
           u.desc = x1(util.buscar("#f_desc"));
           u.imgs = Object.fromEntries(
@@ -326,7 +323,7 @@ function montarEditorFicha({
       }
       u.n = u.n.trim() || "Sem nome";
       if (s) {
-        if (!lerCarga(u)) return false;
+        if (!lerCarga(u)) { util.buscar("#f_esp").focus(); return false; }
         lerUsos(u);
       }
       if (e === "hab" && u.tipo === "Origem") u.manualCost = true;
@@ -347,7 +344,7 @@ function montarEditorFicha({
   }
 
   return {
-    camposUso, campoUso, lerUsos, formularios, temImagem, descricao, campoCarga, lerCarga, resumoEspacos,
+    formulario, lerUsos, formularios, temImagem, descricao, lerCarga, resumoEspacos,
     ativarCarga, editar,
   };
 }
