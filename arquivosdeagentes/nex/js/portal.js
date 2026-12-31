@@ -11,9 +11,12 @@ function acompanharPublicacoes(arquivo) {
     url.searchParams.delete("publicacao");
     history.replaceState(history.state, "", url);
   }
+  // A resposta pode chegar depois de o jogador ter saído do início.
+  const portal = document.querySelector("#portal");
+  const noInicio = () => !portal.hidden && !portal.classList.contains("sobre-arquivo");
   let verificando = false;
   async function verificar() {
-    if (verificando || document.hidden || !navigator.onLine) return;
+    if (verificando || !noInicio() || document.hidden || !navigator.onLine) return;
     verificando = true;
     try {
       const consulta = new URL("index.html", location.href);
@@ -25,7 +28,7 @@ function acompanharPublicacoes(arquivo) {
       const html = await resposta.text();
       const publicada = html.match(/src=["']nex\/js\/inicio\.js\?v=(\d+-\d+)["']/)?.[1];
       if (!publicada || publicada.localeCompare(atual, "pt-BR", { numeric: true }) <= 0) return;
-      if (document.hidden || !navigator.onLine || document.querySelector('dialog[open], [aria-busy="true"]') ||
+      if (!noInicio() || document.hidden || !navigator.onLine || document.querySelector('dialog[open], [aria-busy="true"]') ||
           document.activeElement?.matches('input, textarea, select, [contenteditable=true]') ||
           arquivo.editandoFicha() || arquivo.envioPendente?.()) return;
 

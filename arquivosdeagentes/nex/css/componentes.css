@@ -1912,27 +1912,27 @@
   }
   .el-Sangue .rit-main,
   #dlg .preview-card:has(.preview-element[aria-label="Sangue"]) .preview-row {
-    background: url("../../assets/ritual-sangue.webp")
+    background: var(--ritual-sangue, url("../../assets/ritual-sangue.webp"))
       center/cover no-repeat;
   }
   .el-Morte .rit-main,
   #dlg .preview-card:has(.preview-element[aria-label="Morte"]) .preview-row {
-    background: url("../imagens/ritual-morte.webp")
+    background: var(--ritual-morte, url("../imagens/ritual-morte.webp"))
       center/cover no-repeat;
   }
   .el-Energia .rit-main,
   #dlg .preview-card:has(.preview-element[aria-label="Energia"]) .preview-row {
-    background: url("../../assets/ritual-energia.webp")
+    background: var(--ritual-energia, url("../../assets/ritual-energia.webp"))
       center/cover no-repeat;
   }
   .el-Conhecimento .rit-main,
   #dlg .preview-card:has(.preview-element[aria-label="Conhecimento"]) .preview-row {
-    background: url("../../assets/ritual-conhecimento.webp")
+    background: var(--ritual-conhecimento, url("../../assets/ritual-conhecimento.webp"))
       center/cover no-repeat;
   }
   .el-Medo .rit-main,
   #dlg .preview-card:has(.preview-element[aria-label="Medo"]) .preview-row {
-    background: url("../../assets/ritual-medo.webp")
+    background: var(--ritual-medo, url("../../assets/ritual-medo.webp"))
       center/cover no-repeat;
   }
   .cond-opt {
