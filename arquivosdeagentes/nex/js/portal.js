@@ -315,6 +315,8 @@ function iniciarPortal(cabecalho, carregar) {
   };
   function previaArquivo() {
     const titulo = '<i class="prev-nome-arquivo"></i>';
+    // Enquanto o armazenamento responde, manter uma prévia estável e cancelável.
+    if (!apiFicha) return titulo;
     const total = apiFicha.agents().length;
     if (!total) return titulo + `
       <div class="prev-primeira">
@@ -378,11 +380,8 @@ function iniciarPortal(cabecalho, carregar) {
     const vigente = () => pedido === navegacao && conta === contaAtiva && !portal.hidden &&
       !sessao.blocked && ancora.isConnected && painel.open === painel.contains(ancora);
     origem.setAttribute("aria-busy", "true");
-    let concluido = false;
-    const aviso = setTimeout(async () => {
-      // Montar a prévia uma única vez, já com a quantidade restaurada.
-      if (rota === "files" && !apiFicha) await pronto;
-      if (!vigente() || concluido) return;
+    const aviso = setTimeout(() => {
+      if (!vigente()) return;
       if (rota === "files" || rota === "new") {
         painel.close();
         previa = ancora = preverFicha(rota);
@@ -403,7 +402,6 @@ function iniciarPortal(cabecalho, carregar) {
       }
       return false;
     } finally {
-      concluido = true;
       clearTimeout(aviso);
       previa?.remove();
       origem.removeAttribute("aria-busy");

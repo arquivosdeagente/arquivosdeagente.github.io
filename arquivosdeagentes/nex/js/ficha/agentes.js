@@ -202,6 +202,8 @@ function montarAgentesFicha({
     util.buscar(".stage").inert = true;
     organizador?.reiniciar();
     arquivos.sincronizar();
+    // Manter a mesma tipografia até sair da lista, mesmo se a fonte chegar depois.
+    grade.classList.toggle("nomes-locais", !document.fonts.check('700 18px "Special Elite"'));
     listar();
     const arquivo = util.buscar("#archive");
     arquivo.hidden = false;

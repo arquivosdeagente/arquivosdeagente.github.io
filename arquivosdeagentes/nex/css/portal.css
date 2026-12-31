@@ -202,6 +202,9 @@
   }
 }
 #archive #archiveGrid .agent-details b { font: var(--font-brand); overflow-wrap: anywhere; }
+:root:not(.leitura-fonte) #archive #archiveGrid.nomes-locais .agent-details b {
+  font-family: "Courier New", ui-monospace, monospace;
+}
 #archive #archiveGrid .agent-level span, #portal #panel #resultCount {
   font: var(--font-kicker);
   letter-spacing: var(--ls-section);
