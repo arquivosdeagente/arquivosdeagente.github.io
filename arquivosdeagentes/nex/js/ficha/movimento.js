@@ -130,18 +130,22 @@ function montarMovimentoFicha({ util }) {
     const zoom = util.escala(indicador);
     const dx = (origem.left - destino.left) / zoom;
     const dy = (origem.top - destino.top) / zoom;
-    if ((!dx && !dy) || !destino.width) return;
+    if ((!dx && !dy) || !destino.width || !destino.height) return;
 
     const estilo = getComputedStyle(menu);
+    // Uma aba usa o tempo curto. Travessias maiores ganham até dois passos
+    // extras, sempre a partir da posição visível, inclusive ao inverter.
+    const passos = Math.hypot((origem.left - destino.left) / destino.width,
+      (origem.top - destino.top) / destino.height);
+    const curto = parseFloat(estilo.getPropertyValue("--motion-section"));
+    const longo = parseFloat(estilo.getPropertyValue("--motion-panel"));
+    const percurso = Math.min(1, Math.max(0, (passos - 1) / 2));
     const tempo = {
-      duration: parseFloat(estilo.getPropertyValue("--motion-panel")),
-      easing: "cubic-bezier(.25,.68,.22,1)",
-    };
-    // Capturar o estilo antes de inserir as camadas dos rótulos.
-    const tempoEntrada = {
-      id: "nex-entrada-aba", duration: parseFloat(estilo.getPropertyValue("--motion-section")),
+      duration: Math.round((curto + (longo - curto) * percurso) * Math.min(1, .6 + .4 * passos)),
       easing: estilo.getPropertyValue("--ease-enter").trim(),
     };
+    const deslocamento = Math.min(6, 4 * passos);
+    const tempoEntrada = { ...tempo, id: "nex-entrada-aba", duration: Math.min(curto, tempo.duration) };
     const raio = getComputedStyle(indicador).borderRadius;
     const esquerda = Math.min(origem.left, destino.left);
     const direita = Math.max(origem.right, destino.right);
@@ -189,7 +193,7 @@ function montarMovimentoFicha({ util }) {
       ? anterior.compareDocumentPosition(atual) & Node.DOCUMENT_POSITION_FOLLOWING
       : dx < 0;
     const entrada = nexAnimate(painel, [
-      { translate: avancou ? "6px 0" : "-6px 0" },
+      { translate: `${avancou ? deslocamento : -deslocamento}px 0` },
       { translate: "none" },
     ], tempoEntrada);
     function concluir() {
