@@ -13,14 +13,18 @@ function montarLayoutFicha({ estado, util, seletores, fundos }) {
       e.offsetHeight && (areaRolavel(e).scrollTop = rolagemPorColuna.get(e.dataset.position) ?? 0);
   }
   function sincronizarSecao() {
-    let e = util.buscar(".stage"),
-      a = e.dataset.view === "dual" && estado.navegacao().pSec === "left" ? "right" : estado.navegacao().pSec;
-    e.dataset.section = util.buscar("#pnav").dataset.sec = a;
-    for (let o of document.querySelectorAll("#pnav button")) {
-      let t = o.dataset.i === a;
-      (o.classList.toggle("on", t),
-        t ? o.setAttribute("aria-current", "page") : o.removeAttribute("aria-current"),
-        util.buscar("#app > .col-" + o.dataset.i)?.classList.toggle("p-active", t));
+    const palco = util.buscar(".stage");
+    const menu = util.buscar("#pnav");
+    const { pSec } = estado.navegacao();
+    const secao = palco.dataset.view === "dual" && pSec === "left" ? "right" : pSec;
+    if (palco.dataset.section !== secao) palco.dataset.section = secao;
+    if (menu.dataset.sec !== secao) menu.dataset.sec = secao;
+    for (const botao of menu.querySelectorAll("button")) {
+      const ativa = botao.dataset.i === secao;
+      botao.classList.toggle("on", ativa);
+      if (ativa && botao.getAttribute("aria-current") !== "page") botao.setAttribute("aria-current", "page");
+      if (!ativa) botao.removeAttribute("aria-current");
+      util.buscar("#app > .col-" + botao.dataset.i)?.classList.toggle("p-active", ativa);
     }
   }
   function ajustarNotas() {

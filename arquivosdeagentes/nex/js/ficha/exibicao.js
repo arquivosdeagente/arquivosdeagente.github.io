@@ -250,13 +250,13 @@ function montarExibicaoFicha({
   function atualizarPainel(coluna, nova) {
     const abas = coluna.firstElementChild;
     const novasAbas = nova.firstElementChild;
-    coluna.dataset.position = nova.dataset.position;
+    if (coluna.dataset.position !== nova.dataset.position) coluna.dataset.position = nova.dataset.position;
     const indice = Number(novasAbas.style.getPropertyValue("--i"));
     abas.style.setProperty("--i", indice);
     for (const [posicao, botao] of abas.querySelectorAll("button").entries()) {
       const ativo = posicao === indice;
       botao.classList.toggle("on", ativo);
-      botao.setAttribute("aria-pressed", String(ativo));
+      if (botao.getAttribute("aria-pressed") !== String(ativo)) botao.setAttribute("aria-pressed", String(ativo));
     }
     while (abas.nextSibling) abas.nextSibling.remove();
     novasAbas.remove();

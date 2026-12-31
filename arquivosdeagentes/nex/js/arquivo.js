@@ -212,15 +212,28 @@ function prepararArquivo({ movimento, seletores, fichas, atualizar, nivel, nome,
   };
 
   function ordemManual() {
+    if (!posicoes.length && !favoritas.size) return [...fichas.slots];
     const mapa = new Map(posicoes.map((id, i) => [id, i]));
     return [...fichas.slots].sort((a, b) =>
       Number(favoritas.has(b.id)) - Number(favoritas.has(a.id)) ||
       (mapa.get(a.id) ?? -1) - (mapa.get(b.id) ?? -1));
   }
-  function filtrar() {
+  // O mesmo ciclo que recria os cartões invalida o texto da busca.
+  let textos = new WeakMap();
+  function textoBusca(ficha) {
+    if (!textos.has(ficha)) {
+      const campos = [nome(ficha), ficha.jogador, ficha.classe, ficha.trilha, ficha.origem];
+      textos.set(ficha, normalizar(campos.join(" ")));
+    }
+    return textos.get(ficha);
+  }
+  function filtrar(dadosAlterados) {
     cancelarTransicoes();
     if (conta !== chave()) reiniciar();
-    if (!filtros.hidden) preencher();
+    if (dadosAlterados) {
+      textos = new WeakMap();
+      if (!filtros.hidden) preencher();
+    }
     const classeAtiva = filtro(classe), nivelAtivo = filtro(nex);
     const ativos = [classeAtiva, nivelAtivo].filter(Boolean).length;
     const rotulo = abrir.querySelector("span");
@@ -230,7 +243,7 @@ function prepararArquivo({ movimento, seletores, fichas, atualizar, nivel, nome,
     const itens = ordemManual().filter(f =>
       (!classeAtiva || f.classe === classeAtiva) &&
       (!nivelAtivo || nivel(f) === nivelAtivo) &&
-      (!termo || normalizar([nome(f), f.jogador, f.classe, f.trilha, f.origem].join(" ")).includes(termo)));
+      (!termo || textoBusca(f).includes(termo)));
     const comparar = {
       name: (a,b) => nome(a).localeCompare(nome(b), "pt-BR"),
       changed: (a,b) => b.ts - a.ts,

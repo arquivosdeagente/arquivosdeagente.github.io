@@ -116,8 +116,8 @@ function montarMovimentoFicha({ util }) {
   function origemAba(menu) {
     if (!nexMotionEnabled()) return;
     const indicador = menu.querySelector(".mt-ind");
-    if (!indicador?.offsetWidth) return;
-    const origem = indicador.getBoundingClientRect();
+    const origem = indicador?.getBoundingClientRect();
+    if (!origem?.width) return;
     trocas.get(menu)?.();
     return origem;
   }
@@ -136,7 +136,16 @@ function montarMovimentoFicha({ util }) {
       duration: parseFloat(estilo.getPropertyValue("--motion-panel")),
       easing: "cubic-bezier(.25,.68,.22,1)",
     };
+    // Capturar o estilo antes de inserir as camadas dos rótulos.
+    const tempoEntrada = {
+      id: "nex-entrada-aba", duration: parseFloat(estilo.getPropertyValue("--motion-section")),
+      easing: estilo.getPropertyValue("--ease-enter").trim(),
+    };
     const raio = getComputedStyle(indicador).borderRadius;
+    const esquerda = Math.min(origem.left, destino.left);
+    const direita = Math.max(origem.right, destino.right);
+    const topo = Math.min(origem.top, destino.top);
+    const base = Math.max(origem.bottom, destino.bottom);
     const abas = Array.from(menu.querySelectorAll(":scope > button"), botao => ({
       botao, caixa: botao.getBoundingClientRect(),
     }));
@@ -151,7 +160,9 @@ function montarMovimentoFicha({ util }) {
     menu.classList.add("aba-deslizando");
     const tintas = [];
     for (const { botao, caixa } of abas) {
-      if (!caixa.width) continue;
+      // Só duplicar os rótulos no caminho do indicador.
+      if (!caixa.width || caixa.right <= esquerda || caixa.left >= direita ||
+          caixa.bottom <= topo || caixa.top >= base) continue;
       const tinta = document.createElement("div");
       tinta.className = "mt-tinta";
       tinta.setAttribute("aria-hidden", "true");
@@ -175,10 +186,7 @@ function montarMovimentoFicha({ util }) {
     const entrada = nexAnimate(painel, [
       { translate: vertical ? `0 ${sentido * 5}px` : `${sentido * 6}px 0` },
       { translate: "none" },
-    ], {
-      id: "nex-entrada-aba", duration: parseFloat(estilo.getPropertyValue("--motion-section")),
-      easing: estilo.getPropertyValue("--ease-enter").trim(),
-    });
+    ], tempoEntrada);
     function concluir() {
       if (trocas.get(menu) !== concluir) return;
       trocas.delete(menu);

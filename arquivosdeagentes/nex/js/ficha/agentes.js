@@ -127,7 +127,9 @@ function montarAgentesFicha({
   }
 
   function atualizarCartao(cartao, ficha) {
-    cartao.querySelector(".agent-favorite").hidden = !organizador.favorita(ficha.id);
+    const estrelaFavorita = cartao.querySelector(".agent-favorite");
+    const ocultar = !organizador.favorita(ficha.id);
+    if (estrelaFavorita.hidden !== ocultar) estrelaFavorita.hidden = ocultar;
     const botao = cartao.querySelector(".agent-options");
     const movel = organizador.podeMover(ficha.id);
     if (movel === botao.classList.contains("agent-grip")) return;
@@ -140,9 +142,9 @@ function montarAgentesFicha({
   // Busca, filtros e ordenação trabalham sobre a mesma lista.
   function listar(entrada = false) {
     exibir = util.listaFiltravel(grade, criarCartao);
-    filtrarLista(entrada);
+    filtrarLista(entrada, true);
   }
-  function filtrarLista(entrada = false) {
+  function filtrarLista(entrada = false, dadosAlterados = false) {
     // O portal restaura dados e temas. Só montar cartões e retratos ao abrir Minhas Fichas.
     const visivel = portal.hidden || portal.classList.contains("sobre-arquivo");
     const quantidade = sessao.repositorio.slots.length;
@@ -154,7 +156,7 @@ function montarAgentesFicha({
       contador.removeAttribute("aria-label");
       return;
     }
-    const itens = organizador.filtrar();
+    const itens = organizador.filtrar(dadosAlterados);
     const total = quantidade === 1 ? "1 ficha" : quantidade + " fichas";
     const texto = itens.length === quantidade ? total : itens.length + " de " + total;
     if (contador.textContent !== texto) {
