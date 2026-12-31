@@ -1044,26 +1044,26 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
 }
 
 .stage #app .col-left {
-  & .id-wrap { column-gap: var(--sp-3); }
+  & .id-wrap { column-gap: var(--sp-2); }
   & .id-fields, & .id-row-split { row-gap: 2px; }
-  & .id-row-split { column-gap: var(--sp-3); }
+  & .id-row-split { column-gap: var(--sp-2); }
   & .id-fields :is(input, .csel-btn) {
     padding-inline: var(--sp-1);
-    font: 400 calc(16px * var(--txt, 1)) / 1.2 var(--f-body);
+    font: 400 calc(14px * var(--txt, 1)) / 1.2 var(--f-body);
   }
   & .id-fields .csel-val, & .id-fields input::placeholder { font: inherit; }
 }
-/* Distribui o espaço da identificação sem afastar o diagrama. */
 @media (width >= 359px) and (height > 560px) {
-  .stage #app .col-left {
-    & .id-wrap { padding-bottom: 0; }
-    & .id-fields { row-gap: var(--sp-1); }
-  }
+  .stage #app .col-left .id-wrap { padding-bottom: 0; }
 }
 @media (height >= 700px) {
   .stage #app .col-left .res-list { gap: 6px; }
 }
 #app .id-fields input:not(:focus) { text-overflow: ellipsis; }
+/* Evita a ampliação automática ao editar no Safari móvel. */
+@supports (-webkit-touch-callout: none) {
+  .stage #app .col-left .id-fields input:focus { font-size: max(16px, 14px * var(--txt, 1)); }
+}
 
 #app .attr-node input:not([data-digits="3"], [data-digits="4"]) {
   font-size: clamp(19px, 10cqw, 31px);
@@ -1468,7 +1468,9 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
       overflow-y: auto;
     }
     & .id-wrap { padding: 0; }
+    & .id-fields { row-gap: 1px; }
     & .id-fields :is(input, .csel-btn) {
+      font-size: calc(15px * var(--txt, 1));
       height: calc(24px + (var(--txt, 1) - 1) * 12px);
     }
     & .id-fields .csel-val {
@@ -1577,22 +1579,21 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
 @media (width < 359px) and (height < 760px) and (orientation: portrait) {
   .stage[data-view="single"] #app .col-left {
     gap: 4px;
-    & .id-wrap { padding: 0; gap: 8px; }
+    & .id-wrap { padding: 0; gap: 6px; }
     & .avatar { width: 60px; height: 60px; }
     & .id-fields {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 2px 8px;
+      gap: 1px 6px;
     }
     & .id-fields > * { min-width: 0; }
     & .id-fields input, & .id-fields .csel-btn {
       min-height: 36px;
-      font-size: min(5.6vw, 16px * var(--txt, 1));
     }
     & [data-field="origem"]:has(+ .id-row-split > :nth-child(2)) { grid-column: 1 / -1; }
     & .id-row-split:has(> :nth-child(2)) {
       grid-column: 1 / -1;
-      column-gap: 8px;
+      column-gap: 6px;
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     @media (width < 310px) {
@@ -1600,7 +1601,12 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
     }
     & .id-fields .csel-btn { height: 100%; }
     & .id-fields .csel-val { white-space: normal; overflow-wrap: anywhere; }
-    & .id-wrap:has(.id-row-split > :nth-child(2)) .id-fields :is(input, .csel-btn) { min-height: 32px; }
+    & .id-wrap:has(.id-row-split > :nth-child(2)) {
+      & .id-fields :is(input, .csel-btn) { min-height: 32px; }
+      @media (max-height: 590px) {
+        & + .attribute-space { min-height: 132px; }
+      }
+    }
     & .status-strip > div { min-height: 44px; padding: 3px 1px; }
     @media (max-height: 630px) {
       & .attr-node > button { font-size: min(6.5cqw, 15px); }
@@ -1829,7 +1835,7 @@ body.org-dragging #app * { cursor: grabbing; }
   .stage[data-view="single"] #app .col-left .id-fields > input { grid-column: 1 / -1; }
   @media (height >= 760px) {
     .stage[data-view="single"] #app .col-left {
-      & .id-wrap { gap: 8px; }
+      & .id-wrap { gap: 6px; }
       & .avatar {
         width: clamp(48px, 92vw - 210px, 82px);
         height: auto;
