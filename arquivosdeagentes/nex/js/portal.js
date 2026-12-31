@@ -320,15 +320,35 @@ function iniciarPortal(cabecalho, carregar) {
     </span>`;
   }
 
+  // A ficha e o arquivo compartilham a área do portal durante a espera.
+  function preverFicha(rota) {
+    const previa = document.createElement("section");
+    previa.className = "wrap previa-ficha";
+    previa.innerHTML = esqueleto(rota) + botao("home", "Cancelar");
+    portal.querySelector("header").after(previa);
+    portal.scrollTop = 0;
+    previa.querySelector("button").focus({ preventScroll: true });
+    return previa;
+  }
+  document.addEventListener("keydown", evento => {
+    if (evento.key === "Escape") portal.querySelector(".previa-ficha button")?.click();
+  });
+
   // Um diálogo fechado, outro destino ou uma troca de conta cancela a navegação, não o cache.
   async function aguardar(tarefa, origem, rota, pedido) {
     const conta = contaAtiva;
+    let previa;
     let ancora = origem;
     const vigente = () => pedido === navegacao && conta === contaAtiva && !portal.hidden &&
       !sessao.blocked && ancora.isConnected && painel.open === painel.contains(ancora);
     origem.setAttribute("aria-busy", "true");
     const aviso = setTimeout(() => {
       if (!vigente()) return;
+      if (rota === "files" || rota === "new") {
+        painel.close();
+        previa = ancora = preverFicha(rota);
+        return;
+      }
       abrirPainel(titulos[rota], esqueleto(rota));
       ancora = painel.querySelector(".prev-painel");
     }, esperaVisual);
@@ -345,6 +365,7 @@ function iniciarPortal(cabecalho, carregar) {
       return false;
     } finally {
       clearTimeout(aviso);
+      previa?.remove();
       origem.removeAttribute("aria-busy");
     }
   }
@@ -375,15 +396,16 @@ function iniciarPortal(cabecalho, carregar) {
       if (aguardando) return;
       const opcao = janela.querySelector("#primeira-" + modo);
       const aviso = janela.querySelector(".pf p");
+      let previa;
       const vigente = () => pedido === navegacao && conta === contaAtiva && !sessao.blocked &&
-        !portal.hidden && janela.open && !janela.inert && opcao.isConnected;
+        !portal.hidden && (previa ? !janela.open : janela.open && !janela.inert && opcao.isConnected);
       if (!vigente()) return;
       aguardando = true;
       opcao.setAttribute("aria-busy", "true");
       const timer = setTimeout(() => {
         if (!vigente()) return;
-        if (opcao.matches(":focus")) janela.querySelector(".dlg-foot [data-a=close]")?.focus();
-        aviso.innerHTML = esqueleto("new");
+        janela.close();
+        previa = preverFicha("new");
       }, esperaVisual);
       try {
         await apiFicha.prepararEdicao();
@@ -391,12 +413,14 @@ function iniciarPortal(cabecalho, carregar) {
         if (vigente()) {
           aguardando = false;
           opcao.removeAttribute("aria-busy");
+          if (previa) janela.showModal();
           aviso.setAttribute("role", "alert");
           aviso.textContent = "Não foi possível carregar a ficha. Toque na opção para tentar novamente.";
         }
         return;
       } finally {
         clearTimeout(timer);
+        previa?.remove();
       }
       if (vigente() && !apiFicha.agents().length) apiFicha.newAgent(modo);
     }
@@ -411,6 +435,7 @@ function iniciarPortal(cabecalho, carregar) {
     const destino = origem?.dataset.route;
     if (!destino) return;
     const [rota, secao] = destino.split(":");
+    portal.querySelector(".previa-ficha")?.remove();
     const pedido = ++navegacao;
     if (!apiFicha && (rota === "account" || rota === "signup")) {
       if (!await aguardar(pronto, origem, rota, pedido)) return;
