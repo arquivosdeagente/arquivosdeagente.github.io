@@ -46,28 +46,7 @@ function montarExibicaoFicha({
     movimento.animarTroca(menu, origem, util.buscar(".col-right > .panel-scroll"));
   }
 
-  function animarTelaCheia(stage, ativa) {
-    if (stage.inert || !stage.getAnimations || !movimento.nexMotionEnabled()) return;
-    const estilo = getComputedStyle(stage);
-    const tempo = {
-      id: "nex-tela-cheia",
-      duration: parseFloat(estilo.getPropertyValue("--motion-panel")),
-      easing: estilo.getPropertyValue("--ease-enter").trim(),
-    };
-    for (const alvo of stage.querySelectorAll(":scope > header, #pnav, #app")) {
-      for (const efeito of alvo.getAnimations()) {
-        if (efeito.id === tempo.id) efeito.cancel();
-      }
-      const inicio = alvo.id === "app"
-        ? { scale: ativa ? .985 : 1.015, translate: ativa ? "0 8px" : "0 -8px" }
-        : { translate: ativa ? "0 5px" : "0 -5px" };
-      movimento.nexAnimate(alvo, [
-        { ...inicio, opacity: .9 },
-        { scale: "none", translate: "none", opacity: 1 },
-      ], tempo);
-    }
-  }
-
+  const efeitosTela = [];
   function atualizarTelaCheia() {
     const stage = util.buscar(".stage");
     const botao = util.buscar("#fsBtn");
@@ -76,6 +55,15 @@ function montarExibicaoFicha({
     const ativa = !!(estado.navegacao().compactMode || document.fullscreenElement || document.webkitFullscreenElement);
     // O clique e fullscreenchange podem confirmar a mesma mudança.
     const mudou = stage.classList.contains("immersive") !== ativa;
+    if (!mudou && botao.getAttribute("aria-pressed") === String(ativa)) return;
+
+    const animar = mudou && !stage.inert && movimento.nexMotionEnabled();
+    const paineis = animar && stage.dataset.view === "single"
+      ? [...stage.querySelectorAll("#pnav, #app")] : [];
+    const origem = paineis.map(alvo => alvo.getBoundingClientRect().top);
+    for (const efeito of efeitosTela) efeito.cancel();
+    efeitosTela.length = 0;
+
     stage.classList.toggle("immersive", ativa);
     botao.setAttribute("aria-pressed", String(ativa));
     botao.classList.toggle("active", ativa);
@@ -84,7 +72,26 @@ function montarExibicaoFicha({
     icone.innerHTML = ativa
       ? '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/>'
       : '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>';
-    if (mudou) animarTelaCheia(stage, ativa);
+    if (!animar) return;
+    // Compensar a mudança real do cabeçalho, sem redimensionar o texto.
+    const destinos = paineis.map(alvo => alvo.getBoundingClientRect().top);
+    const tempo = { id: "nex-tela-cheia", duration: 180, easing: "cubic-bezier(.3,.55,.28,1)" };
+    function mover(alvo, quadros) {
+      const efeito = movimento.nexAnimate(alvo, quadros, tempo);
+      if (!efeito) return;
+      efeitosTela.push(efeito);
+    }
+    paineis.forEach((alvo, i) => {
+      const dy = origem[i] - destinos[i];
+      if (Math.abs(dy) > .5) {
+        mover(alvo, [{ translate: `0 ${dy}px` }, { translate: "none" }]);
+      }
+    });
+    if (!efeitosTela.length) {
+      mover(icone, [{ scale: .78, opacity: .5 }, { scale: 1, opacity: 1 }]);
+    } else if (!ativa) {
+      mover(stage.querySelector(":scope > header"), [{ opacity: 0 }, { opacity: 0, offset: .3 }, { opacity: 1 }]);
+    }
   }
   const montadores = { left: painel.colunaEsquerda, mid: painel.colunaCentral, right: colunaDireita };
   function mudarSecao(secao) {
