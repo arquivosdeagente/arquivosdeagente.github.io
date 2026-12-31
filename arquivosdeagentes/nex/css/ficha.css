@@ -1044,7 +1044,8 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
 }
 
 .stage #app .col-left {
-  & .id-fields, & .id-row-split { row-gap: clamp(2px, .6dvh, 6px); }
+  & .id-wrap { column-gap: var(--sp-3); }
+  & .id-fields, & .id-row-split { row-gap: 2px; }
   & .id-row-split { column-gap: var(--sp-3); }
   & .id-fields :is(input, .csel-btn) {
     padding-inline: var(--sp-1);
@@ -1454,7 +1455,6 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
       overflow-y: auto;
     }
     & .id-wrap { padding: 0; }
-    & .id-fields, & .id-row-split { row-gap: 2px; }
     & .id-fields :is(input, .csel-btn) {
       height: calc(24px + (var(--txt, 1) - 1) * 12px);
     }

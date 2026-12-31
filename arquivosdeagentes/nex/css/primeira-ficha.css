@@ -20,7 +20,7 @@
   & input[type=search] {
     width: 100%; color-scheme: dark;
   }
-  & .id-wrap { gap: var(--sp-4); }
+  & .id-wrap { gap: var(--sp-3); }
   & .avatar {
     width: clamp(78px, 25vw, 102px); height: auto; aspect-ratio: 1;
     border: var(--bd-soft); padding: 0; box-shadow: none;
@@ -29,7 +29,7 @@
   }
   & .id-fields {
     min-width: 0;
-    gap: var(--sp-3);
+    gap: var(--sp-2);
     & label {
       margin: 0;
       display: grid;
