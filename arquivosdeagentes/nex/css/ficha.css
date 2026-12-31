@@ -642,11 +642,6 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
   justify-content: center;
   align-items: center;
 }
-#app .col-right .gear-icon {
-  border-color: transparent;
-  background: transparent;
-  box-shadow: none;
-}
 #app .col-right .rit-fil {
   background: var(--bg-card);
   border: var(--bd-soft);
@@ -1208,6 +1203,18 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
 }
 #app .com-inv .inv-load { padding-block: var(--sp-3); }
 #app .com-inv .combat-grip { gap: var(--sp-3); }
+
+/* Marca de arquivo nas divisórias, sem ocupar o espaço do título. */
+#app .col-right .sec-hd::after {
+  height: 9px;
+  color: color-mix(in srgb, var(--muted) 65%, transparent);
+  background:
+    linear-gradient(90deg, currentColor 2px, transparent 2px 4px, currentColor 4px 5px,
+      transparent 5px 8px, currentColor 8px 11px, transparent 11px 13px,
+      currentColor 13px 14px, transparent 14px 17px, currentColor 17px 19px,
+      transparent 19px 21px, currentColor 21px 22px) right center / 22px 100% no-repeat,
+    linear-gradient(var(--line), var(--line)) left center / max(0px, 100% - 28px) 1px no-repeat;
+}
 
 /* A barra de quatro abas define o tamanho comum da navegação. */
 .stage #pnav > button > span,
@@ -1798,7 +1805,8 @@ body.org-dragging #app * { cursor: grabbing; }
       & :is(.main-tabs, .sub-tabs-sk) {
         /* Reserva o espaço ocupado pelos alvos de 44px das ferramentas. */
         margin-top: calc(11px / var(--escala-coluna));
-        min-height: calc(var(--toque) + 10px);
+        height: calc(28px / var(--escala-coluna) + 8px);
+        min-height: 0;
       }
       & .sk-row .star-btn::after, & .sk-row .csel-btn::after { inset: calc(-5px / var(--escala-coluna)) -2px; }
       & .res-bar > .res-step { z-index: 3; }
@@ -1813,10 +1821,10 @@ body.org-dragging #app * { cursor: grabbing; }
       & :is(.main-tabs, .sub-tabs-sk) > button::after {
         content: "";
         position: absolute;
-        inset: -2px -1px;
-        /* A área extra fica centrada, sem invadir a linha anterior. */
-        height: auto;
-        transform: none;
+        /* Mantém 36px de toque mesmo com a aba compacta. */
+        inset: 50% -1px auto;
+        height: var(--toque);
+        transform: translateY(-50%);
       }
     }
   }

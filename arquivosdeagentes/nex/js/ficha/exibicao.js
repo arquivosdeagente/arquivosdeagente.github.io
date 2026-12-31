@@ -88,6 +88,10 @@ function montarExibicaoFicha({
       }
     });
     if (!efeitosTela.length) {
+      // Em colunas, a ficha já está na posição final. Suavizar sem deslocar o texto.
+      if (stage.dataset.view !== "single") {
+        mover(util.buscar("#app"), [{ opacity: .9 }, { opacity: 1 }]);
+      }
       mover(icone, [{ scale: .78, opacity: .5 }, { scale: 1, opacity: 1 }]);
     } else if (!ativa) {
       mover(stage.querySelector(":scope > header"), [{ opacity: 0 }, { opacity: 0, offset: .3 }, { opacity: 1 }]);

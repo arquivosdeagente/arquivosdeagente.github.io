@@ -607,7 +607,7 @@ function montarIlustracoesFicha({ regras }) {
     return (
       '<svg class="nex-glyph" data-print="' +
       (id ?? "custom") +
-      '" aria-hidden="true" viewBox="-1 -1 66 66" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="60" height="60" rx="8" fill="#232324" stroke="#050505" stroke-width="3"/><g transform="' +
+      '" aria-hidden="true" viewBox="-1 -1 66 66" stroke-linecap="round" stroke-linejoin="round"><g transform="' +
       fit +
       '" fill="url(#nexMetal)" stroke="#050506" stroke-width="2.8" style="filter:drop-shadow(.55px .55px .2px #000) drop-shadow(-.55px -.55px .2px #000)">' +
       art +
