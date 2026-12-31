@@ -73,7 +73,10 @@ function montarExibicaoFicha({
     layout.sincronizarSecao();
     layout.restaurarRolagem();
     layout.ajustarNotas();
-    movimento.animarTroca(menu, origem, util.buscar("#app > .p-active"));
+    // A barra interna permanece fixa, inclusive ao entrar pela navegação principal.
+    const coluna = util.buscar("#app > .p-active");
+    const conteudo = coluna?.querySelector(":scope > .panel-scroll, #sc") ?? coluna;
+    movimento.animarTroca(menu, origem, conteudo);
   }
   simbolos.observar(util.buscar(".stage"), (e) => {
     let a = util.buscar(".stage");

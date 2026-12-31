@@ -182,6 +182,16 @@
   box-shadow: var(--hair);
 }
 
+.stage :is(#pnav, #app .main-tabs, #app .sub-tabs-sk) > .mt-ind {
+  border-radius: var(--r-sm);
+  box-shadow: var(--hair);
+}
+:root:not(.leitura-contraste, [data-paleta-personalizada], .tenebres)
+  #app :is(.main-tabs, .sub-tabs-sk) {
+  --tab-active-bg: #fff;
+  --tab-active-fg: #000;
+}
+
 #panel:not(.side) button:not([data-route="close"]),
 #portal :is([data-route="new"], [data-route="files"]),
 #op-account-dialog :is(input, button[type="submit"]) {

@@ -119,11 +119,12 @@ function montarMovimentoFicha({ util }) {
     const origem = indicador?.getBoundingClientRect();
     if (!origem?.width) return;
     trocas.get(menu)?.();
-    return origem;
+    return { origem, anterior: menu.querySelector(":scope > button.on") };
   }
 
-  function animarTroca(menu, origem, painel) {
-    if (!origem || !nexMotionEnabled()) return;
+  function animarTroca(menu, partida, painel) {
+    if (!partida || !nexMotionEnabled()) return;
+    const { origem, anterior } = partida;
     const indicador = menu.querySelector(".mt-ind");
     const destino = indicador.getBoundingClientRect();
     const zoom = util.escala(indicador);
@@ -181,10 +182,14 @@ function montarMovimentoFicha({ util }) {
       const cor = nexAnimate(tinta, [recorte(origem), recorte(destino)], tempo);
       tintas.push({ tinta, cor });
     }
-    const vertical = Math.abs(dy) > Math.abs(dx);
-    const sentido = -Math.sign(vertical ? dy : dx);
+    // Em duas linhas, avançar pode deslocar o indicador para a esquerda.
+    // A entrada do conteúdo segue a ordem de leitura em qualquer largura.
+    const atual = menu.querySelector(":scope > button.on");
+    const avancou = anterior && atual
+      ? anterior.compareDocumentPosition(atual) & Node.DOCUMENT_POSITION_FOLLOWING
+      : dx < 0;
     const entrada = nexAnimate(painel, [
-      { translate: vertical ? `0 ${sentido * 5}px` : `${sentido * 6}px 0` },
+      { translate: avancou ? "6px 0" : "-6px 0" },
       { translate: "none" },
     ], tempoEntrada);
     function concluir() {
