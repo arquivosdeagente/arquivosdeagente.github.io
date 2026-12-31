@@ -379,6 +379,14 @@
 }
 #portal #results {
   & details { overflow: clip; }
+  /* Lembrar a altura real ao rolar, inclusive com texto ampliado. */
+  & details:not([open]) {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto var(--h-action);
+    @media (width < 540px) {
+      &:has(small) { contain-intrinsic-block-size: auto 63px; }
+    }
+  }
   & details[open] summary {
     border-bottom: var(--bd-soft);
     background: var(--bg-ctrl);
