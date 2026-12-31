@@ -310,7 +310,31 @@ function iniciarPortal(cabecalho, carregar) {
     books: "Biblioteca", files: "Minhas Fichas", new: "Criar personagem", import: "Importar ficha",
     account: "Entrar", signup: "Criar conta", guia: "Como jogar", terms: "Termos de uso", privacy: "Política de privacidade", credits: "Créditos",
   };
+  function previaArquivo() {
+    const titulo = '<i class="prev-nome-arquivo"></i>';
+    if (!apiFicha) return titulo;
+    const total = apiFicha.agents().length;
+    if (!total) return titulo + `
+      <div class="prev-primeira">
+        <i class="prev-foto"></i><i></i><i></i><i class="prev-acao"></i>
+        <i></i><i class="prev-acao"></i><i class="prev-acao"></i><i></i>
+      </div>`;
+    const cartao = `<div class="prev-agente">
+      <div class="prev-identidade"><i class="prev-foto"></i><i></i><i></i><i></i></div>
+      <div class="prev-recursos"><i></i><i></i><i></i></div>
+      <div class="prev-botoes"><i></i><i></i></div>
+    </div>`;
+    // Duas linhas no desktop bastam para a área visível.
+    return `<div class="prev-lista-arquivo">
+      <div class="prev-capa-arquivo">${titulo}<i></i><div class="prev-botoes"><i></i><i></i></div></div>
+      <div class="prev-busca"><i></i><i></i><i></i></div>
+      <div class="prev-grade">${cartao.repeat(Math.min(total, 6))}</div>
+    </div>`;
+  }
   function esqueleto(rota) {
+    if (rota === "files") return `<div class="prev-fichas prev-arquivo" role="status" aria-label="Carregando Minhas Fichas">
+      <div aria-hidden="true">${previaArquivo()}</div>
+    </div>`;
     const texto = ["guia", "terms", "privacy", "credits"].includes(rota);
     const tipo = texto ? "texto" : rota === "books" ? "livros" :
       ["account", "signup"].includes(rota) ? "campos" : "fichas";
@@ -325,6 +349,11 @@ function iniciarPortal(cabecalho, carregar) {
     const previa = document.createElement("section");
     previa.className = "wrap previa-ficha";
     previa.innerHTML = esqueleto(rota) + botao("cancelar-previa:" + rota, "Cancelar");
+    if (rota === "files" && !apiFicha) {
+      pronto.then(() => {
+        if (previa.isConnected) previa.querySelector(".prev-arquivo > div").innerHTML = previaArquivo();
+      });
+    }
     portal.querySelector("header").after(previa);
     portal.scrollTop = 0;
     previa.querySelector("button").focus({ preventScroll: true });
