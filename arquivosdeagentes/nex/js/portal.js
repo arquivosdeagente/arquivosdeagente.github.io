@@ -348,7 +348,8 @@ function iniciarPortal(cabecalho, carregar) {
   function preverFicha(rota) {
     const previa = document.createElement("section");
     previa.className = "wrap previa-ficha";
-    previa.innerHTML = esqueleto(rota) + botao("cancelar-previa:" + rota, "Cancelar");
+    previa.dataset.destino = rota;
+    previa.innerHTML = esqueleto(rota);
     if (rota === "files" && !apiFicha) {
       pronto.then(() => {
         if (previa.isConnected) previa.querySelector(".prev-arquivo > div").innerHTML = previaArquivo();
@@ -356,11 +357,20 @@ function iniciarPortal(cabecalho, carregar) {
     }
     portal.querySelector("header").after(previa);
     portal.scrollTop = 0;
-    previa.querySelector("button").focus({ preventScroll: true });
+    const status = previa.querySelector("[role=status]");
+    status.tabIndex = -1;
+    status.focus({ preventScroll: true });
     return previa;
   }
   document.addEventListener("keydown", evento => {
-    if (evento.key === "Escape") portal.querySelector(".previa-ficha button")?.click();
+    if (evento.key !== "Escape" || evento.defaultPrevented || painel.open) return;
+    const previa = portal.querySelector(".previa-ficha");
+    if (!previa) return;
+    navegacao++;
+    previa.remove();
+    const acao = portal.querySelector(`.ctas [data-route="${previa.dataset.destino}"]`);
+    acao?.removeAttribute("aria-busy");
+    acao?.focus();
   });
 
   // Um diálogo fechado, outro destino ou uma troca de conta cancela a navegação, não o cache.
@@ -466,12 +476,6 @@ function iniciarPortal(cabecalho, carregar) {
     const [rota, secao] = destino.split(":");
     portal.querySelector(".previa-ficha")?.remove();
     const pedido = ++navegacao;
-    if (rota === "cancelar-previa") {
-      const acao = portal.querySelector(`.ctas [data-route="${CSS.escape(secao)}"]`);
-      acao?.removeAttribute("aria-busy");
-      acao?.focus();
-      return;
-    }
     if (!apiFicha && (rota === "account" || rota === "signup")) {
       if (!await aguardar(pronto, origem, rota, pedido)) return;
     }

@@ -29,11 +29,21 @@
   }
   & .id-fields {
     min-width: 0;
-    & :is(input, .csel-btn) {
+    gap: var(--sp-3);
+    & label {
+      margin: 0;
+      display: grid;
+      gap: var(--sp-1);
+      font: var(--font-label);
+      color: var(--muted);
+    }
+    & input[type=text] {
+      margin: 0;
       width: 100%; min-width: 0; min-height: var(--h-action);
-      padding-inline: var(--sp-2); background: transparent; border: 0; border-radius: 0;
-      border-bottom: var(--bd-ctrl); color: var(--text); font: 400 16px/1.3 var(--f-title);
-      &:is(:focus, [aria-expanded=true]) { border-color: var(--text); }
+      padding: var(--sp-2); border: var(--bd-ctrl); border-radius: var(--r-ctrl);
+      background: var(--bg-ctrl); color: var(--text); font: 400 16px/1.3 var(--f-body);
+      &:not(:focus) { text-overflow: ellipsis; }
+      &:focus { border-color: var(--text); }
     }
   }
   & #pf-trilha .pf-habilidades {

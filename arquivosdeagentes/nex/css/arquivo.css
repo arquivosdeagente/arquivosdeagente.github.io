@@ -1,5 +1,7 @@
 @layer componentes {
   #archive .meter-face::before {
+    /* A entrada é do cartão inteiro. Os recursos já mostram o valor final. */
+    transition: none;
     will-change: auto;
     filter: brightness(0.8);
   }
@@ -1146,13 +1148,13 @@
       /* Limitar a entrada às quatro primeiras linhas da grade. */
       & :where(#archiveGrid).archive-enter .agent-entry {
         @container arquivo (width < 655px) {
-          &:nth-child(-n+4) { --entrada-cartao: nex-entrada; --entrada-barra: nex-progresso; }
+          &:nth-child(-n+4) { --entrada-cartao: nex-entrada; }
         }
         @container arquivo (655px <= width < 990px) {
-          &:nth-child(-n+8) { --entrada-cartao: nex-entrada; --entrada-barra: nex-progresso; }
+          &:nth-child(-n+8) { --entrada-cartao: nex-entrada; }
         }
         @container arquivo (width >= 990px) {
-          &:nth-child(-n+12) { --entrada-cartao: nex-entrada; --entrada-barra: nex-progresso; }
+          &:nth-child(-n+12) { --entrada-cartao: nex-entrada; }
         }
       }
       & :where(#archiveGrid).archive-enter .agent-entry:not(.moving) {
@@ -1161,10 +1163,6 @@
       }
       & :where(#archiveGrid).archive-enter .agent-entry:nth-child(2) { --atraso: var(--motion-step); }
       & :where(#archiveGrid).archive-enter .agent-entry:nth-child(n+3) { --atraso: calc(2 * var(--motion-step)); }
-      & :where(#archiveGrid).archive-enter .meter-face::before {
-        transform-origin: left center;
-        animation: var(--entrada-barra, none) var(--motion-sheet) var(--ease-enter) var(--atraso, 0ms) backwards;
-      }
       & #archiveFilters:not([hidden]) {
         animation: nex-lista var(--motion-panel) var(--ease-enter);
         transform-origin: center top;

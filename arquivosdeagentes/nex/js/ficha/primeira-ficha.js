@@ -75,9 +75,10 @@ function montarPrimeiraFicha({
     }
 
     function identidade() {
-      const campo = (chave, titulo) => `<input name="${chave}" type="text" maxlength="${chave === "personagem" ? modelo.limiteNomePersonagem : 80}"
-        aria-label="${titulo}" placeholder="${titulo}" value="${esc(ficha[chave])}"
-        ${chave === "jogador" && window.nexPlayerName ? "readonly" : ""}>`;
+      const campo = (chave, titulo) => `<label>${titulo}
+        <input name="${chave}" type="text" maxlength="${chave === "personagem" ? modelo.limiteNomePersonagem : 80}"
+          value="${esc(ficha[chave])}" ${chave === "jogador" && window.nexPlayerName ? "readonly" : ""}>
+      </label>`;
       return `<p>Dê um nome ao personagem.</p>
         <div class="id-wrap">
           <button type="button" id="pf-foto" class="avatar" aria-label="Adicionar ou trocar retrato">${foto()}</button>

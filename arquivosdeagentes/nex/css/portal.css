@@ -533,16 +533,7 @@
   & .prev-painel > span > i { justify-self: center; }
   & .prev-painel span span { background: var(--bg-card); }
   & ~ .wrap { display: none; }
-  & > button {
-    margin-top: var(--sp-3);
-    font: var(--font-action);
-    min-height: var(--h-action);
-    padding-inline: var(--sp-5);
-    border: var(--bd-soft);
-    background: var(--bg-ctrl);
-    border-radius: var(--r-action);
-    &:hover { background: var(--accent-soft); }
-  }
+  & [role=status]:focus { outline: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   body:not(.nex-still) .prev-painel > span { animation: pulso-inicial 1.6s ease-in-out 2; }
@@ -553,7 +544,6 @@
   width: var(--spread);
   max-width: none;
   padding-top: var(--sp-4);
-  & > button { position: sticky; bottom: var(--sp-3); }
 }
 .prev-arquivo {
   container: previa / inline-size;

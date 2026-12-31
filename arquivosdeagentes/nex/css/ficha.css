@@ -1043,6 +1043,15 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
   }
 }
 
+.stage #app .col-left {
+  & .id-fields, & .id-row-split { row-gap: clamp(2px, .6dvh, 6px); }
+  & .id-row-split { column-gap: var(--sp-3); }
+  & .id-fields :is(input, .csel-btn) {
+    padding-inline: var(--sp-1);
+    font: 400 calc(16px * var(--txt, 1)) / 1.2 var(--f-body);
+  }
+  & .id-fields .csel-val, & .id-fields input::placeholder { font: inherit; }
+}
 #app .id-fields input:not(:focus) { text-overflow: ellipsis; }
 
 #app .attr-node input:not([data-digits="3"], [data-digits="4"]) {
@@ -1445,8 +1454,8 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
       overflow-y: auto;
     }
     & .id-wrap { padding: 0; }
-    & .id-fields { gap: 0; }
-    & .id-fields .csel-btn {
+    & .id-fields, & .id-row-split { row-gap: 2px; }
+    & .id-fields :is(input, .csel-btn) {
       height: calc(24px + (var(--txt, 1) - 1) * 12px);
     }
     & .id-fields .csel-val {
@@ -1547,7 +1556,7 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
 @media (pointer: coarse) {
   .stage[data-view="single"] #app {
     & .res-step { min-width: 44px; }
-    & .id-fields .csel-btn { min-height: 36px; }
+    & .id-fields :is(input, .csel-btn) { min-height: 36px; }
   }
 }
 
@@ -1559,8 +1568,8 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
     & .avatar { width: 60px; height: 60px; }
     & .id-fields {
       display: grid;
-      grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
-      gap: 0 8px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2px 8px;
     }
     & .id-fields > * { min-width: 0; }
     & .id-fields input, & .id-fields .csel-btn {
@@ -1570,6 +1579,7 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
     & [data-field="origem"]:has(+ .id-row-split > :nth-child(2)) { grid-column: 1 / -1; }
     & .id-row-split:has(> :nth-child(2)) {
       grid-column: 1 / -1;
+      column-gap: 8px;
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     & .id-fields .csel-val { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1580,7 +1590,9 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
     }
     & .status-strip small { letter-spacing: 0; }
     .leitura-fonte & .status-strip small { font-size: min(3.55vw, 11px * var(--txt, 1)); }
-    & .id-fields .csel-val { font-size: inherit; }
+    & .id-fields :is(input, .csel-btn) { padding-inline: 2px; }
+    & .id-fields .csel-btn { gap: 2px; }
+    & .id-fields :is(input, .csel-val) { letter-spacing: -.02em; }
   }
 }
 
