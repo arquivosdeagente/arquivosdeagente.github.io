@@ -68,7 +68,7 @@ function montarCabecalhoFicha() {
      <button type="button" class="tenebres-abrir" aria-label="Tocar o símbolo de Tenebres" hidden></button>
    </span>
    <h1 id="motto" aria-label="O impossível é real.">O <span class="prefixo falha" data-palavra="im">im</span>possível <span class="verbo">é</span> <span class="fim-lema"><span class="falha" data-palavra="real">real</span><span class="pontuacao">.</span></span></h1>
-   <p>Crie sua ficha de Ordem Paranormal RPG e acompanhe seus atributos, perícias e rituais durante a sessão.</p>
+   <p>Crie sua ficha de Ordem Paranormal RPG e consulte atributos, perícias e rituais durante a sessão.</p>
    <div class="ctas">${botao("new", icone("plus") + "Criar personagem", "primary")}${botao("files", icone("files") + "Minhas Fichas")}</div>
  </section>
  <h2 id="atalhos">Acesso rápido</h2>

@@ -87,6 +87,7 @@ function montarAgentesFicha({
     movimento, seletores, fichas: sessao.repositorio, atualizar: filtrarLista,
     nivel: progresso, nome: nomeAgente, normalizar: regras.textoBusca,
   });
+  const estrela = '<path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.6l-5.7 2.9 1.1-6.3-4.6-4.5 6.4-.9Z"/>';
   function criarCartao(ficha) {
     const nome = nomeAgente(ficha);
     const retrato = util.avatar(ficha.avatar);
@@ -98,6 +99,9 @@ function montarAgentesFicha({
     cartao.innerHTML = `
       <div class="agent-identity">
         <span class="avatar portrait" aria-hidden="true" ${retrato}>${retrato ? "" : '<span class="arq-sym"></span>'}</span>
+        <span class="agent-favorite" role="img" aria-label="Ficha favorita" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true">${estrela}</svg>
+        </span>
         <div class="agent-details">
           <b>${util.escapar(nome)}</b>
           <em>${util.escapar(classe(ficha))}</em>
@@ -122,7 +126,8 @@ function montarAgentesFicha({
     return cartao;
   }
 
-  function ajustarMovimento(cartao, ficha) {
+  function atualizarCartao(cartao, ficha) {
+    cartao.querySelector(".agent-favorite").hidden = !organizador.favorita(ficha.id);
     const botao = cartao.querySelector(".agent-options");
     const movel = organizador.podeMover(ficha.id);
     if (movel === botao.classList.contains("agent-grip")) return;
@@ -156,7 +161,7 @@ function montarAgentesFicha({
       contador.textContent = texto;
       contador.setAttribute("aria-label", texto);
     }
-    exibir(itens, '<div class="archive-empty"><strong>Nenhum agente encontrado.</strong><button type="button" data-clear>Limpar busca e filtros</button></div>', ajustarMovimento);
+    exibir(itens, '<div class="archive-empty"><strong>Nenhum agente encontrado.</strong><button type="button" data-clear>Limpar busca e filtros</button></div>', atualizarCartao);
   }
   const ferramentas = util.buscar("#archiveTools");
   document.addEventListener("click", (evento) => {
@@ -209,7 +214,7 @@ function montarAgentesFicha({
       nivel = ficha.classe === "Sobrevivente" ? "Estágio " + atributos.nivel(ficha) : "NEX " + ficha.nex + "%",
       foto = util.avatar(ficha.avatar),
       icones = {
-        star: '<path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.6l-5.7 2.9 1.1-6.3-4.6-4.5 6.4-.9Z"/>',
+        star: estrela,
         link: '<path d="M10 13a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5M14 11a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5"/>',
         file: '<path d="M6 3h7l5 5v13H6zM13 3v5h5M9 13h6M9 17h6"/>',
         copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',

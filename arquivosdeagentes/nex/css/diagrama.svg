@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-540 -240 1080 480" fill="none" stroke="white" stroke-width="1">
+  <defs>
+    <radialGradient id="borda">
+      <stop offset=".38" stop-color="white" stop-opacity="0"/>
+      <stop offset=".55" stop-color="white"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="miolo" x1="0%" x2="100%">
+      <stop offset=".23" stop-color="white"/>
+      <stop offset=".32" stop-opacity="0"/>
+      <stop offset=".68" stop-opacity="0"/>
+      <stop offset=".77" stop-color="white"/>
+    </linearGradient>
+    <mask id="vinheta">
+      <ellipse rx="540" ry="240" fill="url(#borda)" stroke="none"/>
+    </mask>
+    <path id="ponto" d="M-5 0 0-5 5 0 0 5Z" fill="white"/>
+    <g id="eixo">
+      <path d="M247 0H521M323 -4H456M323 4H456M384 -42V42M394 -16V16M374 -16V16"/>
+      <circle cx="384" r="26"/>
+      <circle cx="384" r="22"/>
+      <path d="M348 0 384-36 420 0 384 36Z"/>
+      <use href="#ponto" x="384"/>
+      <use href="#ponto" x="459"/>
+    </g>
+    <g id="no">
+      <circle cx="285" r="15"/>
+      <circle cx="285" r="11"/>
+      <use href="#ponto" x="285"/>
+      <path d="M302 0H357M310 -5V5M314 -5V5"/>
+    </g>
+  </defs>
+  <g mask="url(#vinheta)">
+    <g opacity=".55">
+      <circle r="252"/>
+      <circle r="257"/>
+      <circle r="269" stroke-dasharray="1 6" stroke-width="7"/>
+      <circle r="285"/>
+      <circle r="313"/>
+      <circle r="317"/>
+      <circle r="340" stroke-dasharray="1 13" stroke-width="4"/>
+      <circle r="384"/>
+      <path stroke="url(#miolo)" d="M-480 0 0-275 480 0 0 275Z M-312-220 404 216 M312-220 -404 216"/>
+      <path stroke="url(#miolo)" d="M-288 137 442-148M-288 141 442-144M288 137 -442-148M288 141 -442-144"/>
+    </g>
+    <use href="#eixo"/>
+    <use href="#eixo" transform="rotate(180)"/>
+    <use href="#no" transform="rotate(24)"/>
+    <use href="#no" transform="rotate(204)"/>
+    <use href="#no" transform="rotate(-24)"/>
+    <use href="#no" transform="rotate(156)"/>
+    <g stroke-width="2">
+      <circle r="301" stroke-dasharray="35 4 6 4 145 28 2 5" opacity=".7"/>
+      <circle r="328" stroke-dasharray="2 17"/>
+    </g>
+  </g>
+</svg>

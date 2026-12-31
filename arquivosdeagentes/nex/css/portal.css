@@ -144,6 +144,7 @@
 #portal .shortcuts .tile {
   gap: var(--sp-3);
   padding: var(--sp-3);
+  @media (min-width: 1100px) { padding: var(--sp-4); }
   & .chip {
     display: grid;
     place-items: center;
@@ -156,6 +157,11 @@
     & svg { width: var(--icon-action); height: var(--icon-action); }
   }
   & .txt { min-width: 0; }
+  & > svg { opacity: .78; }
+  &:enabled:is(:hover, :focus-visible) {
+    & .chip { background-color: var(--accent-soft); border-color: var(--muted); }
+    & > svg { opacity: 1; color: var(--text); }
+  }
   & .txt b { font: var(--font-section); }
   & .txt small {
     display: block;
@@ -165,6 +171,11 @@
     text-wrap: pretty;
   }
   @media (max-width: 359px) { gap: var(--sp-2); padding-inline: var(--sp-2); }
+}
+#portal #panel.side > .menu-sound {
+  margin-top: var(--sp-3);
+  border: var(--bd-soft);
+  background: var(--bg-card);
 }
 #portal #panel.side button:not([data-route="close"]) {
   font: var(--font-action);
@@ -177,7 +188,17 @@
   border: var(--bd-soft);
   box-shadow: var(--hair);
 }
-#archive #archiveGrid .agent-entry:is(:hover, :focus-within) { border-color: var(--line); }
+#archive #archiveGrid .agent-entry:focus-within,
+#portal .shortcuts .tile:focus-visible {
+  border-color: var(--muted);
+}
+@media (hover: hover) {
+  #archive #archiveGrid .agent-entry:hover,
+  #portal .shortcuts .tile:enabled:hover,
+  #portal #results details:hover {
+    border-color: color-mix(in srgb, var(--text) 35%, transparent);
+  }
+}
 #archive #archiveGrid .agent-details b { font: var(--font-brand); overflow-wrap: anywhere; }
 #archive #archiveGrid .agent-level span, #portal #panel #resultCount {
   font: var(--font-kicker);
@@ -202,7 +223,7 @@
   &:focus { border-color: var(--accent-hi); }
 }
 #portal #panel.library .filters select {
-  font: var(--font-nav);
+  font: var(--font-action);
   background-color: var(--bg-ctrl);
   cursor: pointer;
 }
@@ -275,15 +296,42 @@
 #portal #panel.side > button[data-route="signup"]::before { content: none; }
 
 #portal #atalhos, #portal #bulletins > h2, #portal #panel .leitura legend { font: var(--font-section); }
+/* O desenho fica atrás do lema e acompanha a cor do tema. */
+@media (forced-colors: none) {
+  :root:not(.leitura-contraste, .tenebres) :is(#portal .hero, #archiveStart .first-actions)::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(transparent, var(--text) 24% 76%, transparent);
+    mask: url("diagrama.svg") center / clamp(930px, 100%, 1080px) auto no-repeat;
+    opacity: .21;
+  }
+  :root:not(.leitura-contraste, .tenebres) #archiveStart .first-actions::before {
+    height: 136px;
+    mask-size: 100% auto;
+    opacity: .36;
+  }
+  @media (max-width: 740px) {
+    :root:not(.leitura-contraste, .tenebres) #portal .hero::before {
+      height: 96px;
+      @media (max-width: 358px), (max-height: 480px) { height: 76px; }
+      mask-size: min(100%, 420px) auto;
+      opacity: .36;
+    }
+  }
+}
 #portal .hero p { margin-block-end: 0; }
-#portal .hero .ctas { gap: var(--sp-2); margin-block-start: var(--sp-6); }
-@media (min-height: 760px) {
-  #portal .hero .ctas { margin-block-start: var(--sp-7); }
+@media (min-height: 481px) {
+  #portal .hero h1 { letter-spacing: -.025em; }
+  #portal .hero .ctas { margin-block-start: clamp(22px, 3.5vh, 32px); }
+  #portal .hero .ctas button { min-height: 48px; }
+  #portal .hero .ctas .primary { box-shadow: 0 3px 18px color-mix(in srgb, var(--text) 7%, transparent); }
 }
 #portal .hero .ctas button {
   font: var(--font-action);
   border-radius: var(--r-action);
-  min-height: var(--h-action);
 }
 #portal .shortcuts { gap: var(--sp-3); }
 @media (width < 900px) {
@@ -314,6 +362,10 @@
   & article strong { display: block; margin-block: var(--sp-1); font: var(--font-catalog-name); color: var(--text); }
 }
 #portal #panel .filters { gap: var(--sp-2); }
+#portal #panel #resultCount {
+  font-size: calc(12px * var(--txt, 1));
+  font-variant-numeric: tabular-nums;
+}
 #portal #results [data-busca-global], #archive .archive-empty button {
   min-height: var(--h-action);
   padding: var(--sp-2) var(--sp-3);
@@ -340,7 +392,10 @@
 }
 #portal #results {
   & details { overflow: clip; }
-  & details[open] summary { border-bottom: var(--bd-soft); }
+  & details[open] summary {
+    border-bottom: var(--bd-soft);
+    background: var(--bg-ctrl);
+  }
   & details[open], & details[open]:hover { border-color: var(--line); background: var(--bg-card); }
   & summary {
     font: var(--font-catalog-name);
@@ -348,7 +403,12 @@
     min-height: var(--h-action);
     & small { font: var(--font-kicker); max-width: 48%; text-align: end; text-wrap: balance; }
   }
-  & details[open] p { font: var(--font-copy); color: var(--text); }
+  & details[open] p {
+    font: var(--font-copy);
+    padding-block: var(--sp-3);
+    color: var(--card-copy);
+    line-height: 1.6;
+  }
 }
 @media (width < 540px) {
   #portal #results summary:has(small) {
@@ -469,8 +529,20 @@
 #portal > .previa-ficha {
   max-width: 620px;
   padding-block: var(--sp-6);
+  text-align: center;
+  & .prev-painel > span > i { justify-self: center; }
+  & .prev-painel span span { background: var(--bg-card); }
   & ~ .wrap { display: none; }
-  & > button { margin-top: var(--sp-3); }
+  & > button {
+    margin-top: var(--sp-3);
+    font: var(--font-action);
+    min-height: var(--h-action);
+    padding-inline: var(--sp-5);
+    border: var(--bd-soft);
+    background: var(--bg-ctrl);
+    border-radius: var(--r-action);
+    &:hover { background: var(--accent-soft); }
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   body:not(.nex-still) .prev-painel > span { animation: pulso-inicial 1.6s ease-in-out 2; }

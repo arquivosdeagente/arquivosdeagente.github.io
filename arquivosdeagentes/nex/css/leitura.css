@@ -23,11 +23,12 @@
     color: var(--text);
     text-transform: none;
     letter-spacing: normal;
-    &:has(:checked) { border-color: var(--text); }
+    &:has(:checked) { border-color: color-mix(in srgb, var(--text) 42%, var(--line)); }
+    @media (hover: hover) { &:hover { background: var(--bg-ctrl); } }
     &:has(:focus-visible) { outline: var(--focus-ring); outline-offset: 2px; }
   }
   & label + label { margin-top: var(--sp-2); }
-  & strong { font: var(--font-section); }
+  & strong { font: var(--font-action); }
   & small { text-transform: none; letter-spacing: normal; display: block; margin-top: var(--sp-1); font: var(--font-detail); color: var(--muted); }
   & input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--text); cursor: pointer; }
 }
@@ -73,7 +74,7 @@
 
 /* A busca inclui ícone e ações. Só o campo de texto delega o foco à caixa. */
 :is(#app, #dlg, #panel, #archive, #portal) .search-box:has(input:focus-visible) {
-  outline: 2px solid white;
+  outline: 2px solid var(--accent-hi);
   outline-offset: -2px;
   box-shadow: none;
   & input:focus-visible { outline: none; box-shadow: none; }

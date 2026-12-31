@@ -6,6 +6,7 @@
   --r-sm: var(--r-action);
   --btn-font: var(--font-action);
   --dialog-pad: var(--sp-4);
+  @media (min-width: 760px) and (min-height: 600px) { --dialog-pad: var(--sp-5); }
   --page-heading: 400 calc(clamp(24px, 6vw, 28px) * var(--txt, 1)) / 1.2 var(--f-title);
   @media (width < 359px) { --dialog-pad: var(--sp-3); }
 }
@@ -36,9 +37,9 @@
   box-shadow: var(--dialog-shadow);
   clip-path: none;
   &::backdrop {
-    background: #050506b8;
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    background: #050506c4;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
   }
 }
 
@@ -387,7 +388,7 @@
   color: var(--text);
 }
 :is(#dlg, #cpDlg, #portal, #archive, #op-account-dialog)
-  :is(button.primary, button.archive-primary, button.agent-record):not(.danger) {
+  :is(button.primary, button.archive-primary):not(.danger) {
   background-color: var(--tab-active-bg);
   color: var(--tab-active-fg);
 }

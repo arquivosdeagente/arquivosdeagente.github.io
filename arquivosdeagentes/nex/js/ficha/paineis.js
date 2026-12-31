@@ -544,10 +544,13 @@ function montarPainelFicha({
   }
   function colunaCentral({ ficha, filtros, navegacao }) {
     const linhas = personagens.pericias.map(([nome]) => linhaPericia(ficha, nome, filtros.only)).join("");
+    const dica = filtros.only
+      ? '<p class="sk-vazia" role="status"><strong>Nenhuma perícia treinada</strong>Em “Todas as perícias”, selecione a estrela na coluna Treino.</p>'
+      : "";
     return `
   <section class="col-mid ${navegacao.pSec === "mid" ? "p-active" : ""}">
     ${cabecalhoPericias(filtros.only)}
-    ${tabelaPericias(`<div class="sk-scroll" id="sc">${linhas}</div>`)}
+    ${tabelaPericias(`<div class="sk-scroll" id="sc">${linhas}${dica}</div>`)}
   </section>`;
   }
 

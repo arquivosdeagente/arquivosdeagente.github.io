@@ -1262,7 +1262,6 @@
 #portal .hero p { text-wrap: balance; }
 #portal .shortcuts .tile:disabled :is(.chip, .txt b) { color: var(--muted); }
 @media (min-height: 481px) {
-  #portal .hero .ctas button { min-height: 48px; }
   #portal .hero p { margin-block: var(--sp-4) 28px; }
 }
 #portal .shortcuts .tile .txt b { font: var(--font-card-name); }

@@ -615,7 +615,8 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
     align-items: center;
     font: var(--font-compact-action);
     color: var(--muted);
-    letter-spacing: .06em;
+    letter-spacing: .04em;
+    @media (min-height: 561px) { font-size: calc(13px * var(--txt, 1)); }
     gap: var(--sp-2);
     & b { order: 1; color: var(--text); letter-spacing: normal; text-transform: none; }
   }
@@ -632,10 +633,13 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
 }
 #app .col-right .sec-hint {
   margin: 0 0 var(--sp-1);
-  font: var(--font-hint);
+  font: var(--font-detail);
   color: var(--muted);
   overflow-wrap: anywhere;
   text-wrap: pretty;
+  padding: var(--sp-2) var(--sp-3);
+  border-inline-start: 2px solid var(--line);
+  background: linear-gradient(to right, var(--row), transparent);
 }
 /* Na ficha compacta, as ações de combate ficam visíveis sem rolagem. */
 @media (max-height: 560px), (max-height: 700px) and (max-width: 359px) {
@@ -1060,6 +1064,24 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
   width: min(100%, 6.5em);
   & input { min-width: 0; width: 100%; }
 }
+/* A instrução também aparece ao remover o último treino com o filtro ativo. */
+#app .sk-vazia {
+  display: none;
+  &:only-child {
+    display: grid;
+    gap: var(--sp-2);
+    margin: 0;
+    padding: var(--sp-4);
+    border: var(--bd-soft);
+    border-radius: var(--r-card);
+    background: var(--bg-card);
+    color: var(--muted);
+    font: var(--font-detail);
+    text-align: center;
+    text-wrap: balance;
+    & strong { font: var(--font-section); color: var(--text); }
+  }
+}
 /* Aproximar os rótulos da lista sem deslocar as colunas. */
 #app .col-mid .sk-head {
   padding-bottom: var(--sp-2);
@@ -1082,6 +1104,17 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
 }
 @container skills (max-width: 315px) {
   #app .sk-head span { font-size: calc(10px * min(var(--txt, 1), 1.08)); }
+}
+
+/* O atributo tem três letras mesmo com a fonte simples. */
+@media (min-height: 561px) {
+  #app .col-mid .sk-row .sk-attr-wrap .csel-val {
+    font-size: calc(clamp(11px, 3.4cqw, 13px) * var(--txt, 1));
+  }
+  #app .col-mid .sk-row :is(.sk-extra input, .sk-tot) {
+    font-size: calc(clamp(12px, 3.5cqw, 14px) * var(--txt, 1));
+    font-variant-numeric: tabular-nums;
+  }
 }
 
 /* Só os dados e a margem de toque devem lançar um teste. */
@@ -1133,7 +1166,7 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
 /* Perícias no celular. A ficha e o guia mantêm suas grades originais. */
 @media (max-width: 699px) {
   :is(#app .col-mid, #dlg .pf-pericias) {
-    & .sk-head { color: var(--text); }
+    & .sk-head { color: var(--card-copy); }
     & .sk-head span { color: inherit; }
     & .sk-row {
       & .sk-name strong { font-weight: 700; }

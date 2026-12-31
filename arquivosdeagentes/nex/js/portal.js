@@ -324,7 +324,7 @@ function iniciarPortal(cabecalho, carregar) {
   function preverFicha(rota) {
     const previa = document.createElement("section");
     previa.className = "wrap previa-ficha";
-    previa.innerHTML = esqueleto(rota) + botao("home", "Cancelar");
+    previa.innerHTML = esqueleto(rota) + botao("cancelar-previa:" + rota, "Cancelar");
     portal.querySelector("header").after(previa);
     portal.scrollTop = 0;
     previa.querySelector("button").focus({ preventScroll: true });
@@ -437,6 +437,12 @@ function iniciarPortal(cabecalho, carregar) {
     const [rota, secao] = destino.split(":");
     portal.querySelector(".previa-ficha")?.remove();
     const pedido = ++navegacao;
+    if (rota === "cancelar-previa") {
+      const acao = portal.querySelector(`.ctas [data-route="${CSS.escape(secao)}"]`);
+      acao?.removeAttribute("aria-busy");
+      acao?.focus();
+      return;
+    }
     if (!apiFicha && (rota === "account" || rota === "signup")) {
       if (!await aguardar(pronto, origem, rota, pedido)) return;
     }
