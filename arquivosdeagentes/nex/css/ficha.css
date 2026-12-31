@@ -808,7 +808,7 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
   .stage #app .col-right > .main-tabs {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(2, 40px);
+    grid-template-rows: repeat(2, max(40px, var(--toque, 0px)));
     gap: var(--sp-1);
     height: auto;
     flex: none;
@@ -1595,7 +1595,11 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
       column-gap: 8px;
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    & .id-fields .csel-val { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    @media (width < 310px) {
+      & .id-fields { grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); }
+    }
+    & .id-fields .csel-btn { height: 100%; }
+    & .id-fields .csel-val { white-space: normal; overflow-wrap: anywhere; }
     & .id-wrap:has(.id-row-split > :nth-child(2)) .id-fields :is(input, .csel-btn) { min-height: 32px; }
     & .status-strip > div { min-height: 44px; padding: 3px 1px; }
     @media (max-height: 630px) {
@@ -1803,17 +1807,22 @@ body.org-dragging #app * { cursor: grabbing; }
       & :is(.main-tabs, .sub-tabs-sk) > button::after {
         content: "";
         position: absolute;
-        inset: -4px -1px;
+        inset: -2px -1px;
+        /* A área extra fica centrada, sem invadir a linha anterior. */
+        height: auto;
+        transform: none;
       }
     }
   }
 }
 
+.stage[data-view="single"] #agentTitle {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
 @media (width < 359px) {
   .stage[data-view="single"] #agentTitle {
-    white-space: normal;
-    overflow-wrap: anywhere;
-    text-wrap: balance;
     font-size: calc(15px * var(--txt, 1));
     line-height: 1.15;
   }

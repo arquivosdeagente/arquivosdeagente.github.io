@@ -270,12 +270,37 @@ body.nex-still :is(#dlg, #panel) .sw::after { transition: none; }
   :root:is(.leitura-fonte, .leitura-contraste) .stage #app .col-right > .main-tabs {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(2, 40px);
+    grid-template-rows: repeat(2, max(40px, var(--toque, 0px)));
     gap: var(--sp-1);
     height: auto;
     flex: none;
     & .mt-ind { inset: 0; width: auto; grid-area: 1 / 1 / 2 / 2; }
     &:has(button.on:nth-of-type(even)) .mt-ind { grid-column: 2 / 3; }
     &:has(button.on:nth-of-type(n+3)) .mt-ind { grid-row: 2 / 3; }
+  }
+}
+
+/* As maiúsculas da fonte simples ocupam mais espaço nas colunas numéricas. */
+@media (min-height: 561px), (orientation: portrait) {
+  .leitura-fonte #app .col-mid :is(.sk-head, .sk-row) {
+    grid-template-columns: minmax(0, 1fr) 40px 55px 36px 35px;
+    @container skills (width > 315px) {
+      grid-template-columns: minmax(0, 1fr) 45px 61px 40px 40px;
+      column-gap: 4px;
+      padding-inline: 6px;
+    }
+    @container skills (width >= 400px) {
+      grid-template-columns: minmax(0, 1fr) 53px 68px 46px 44px;
+      column-gap: var(--sp-2);
+      padding-inline: 10px;
+    }
+  }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .leitura-fonte .stage[data-view="triple"] #app .col-left .status-strip {
+    grid-template-columns: 24% 19% 30% 27%;
+  }
+  @media (max-width: 620px) {
+    .leitura-fonte .stage[data-view="triple"] > header .sheet-title small { display: none; }
   }
 }

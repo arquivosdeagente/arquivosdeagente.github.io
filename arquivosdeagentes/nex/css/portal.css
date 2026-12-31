@@ -1,4 +1,6 @@
 /* Navegação externa. A ficha e seus diálogos mantêm os próprios estilos. */
+/* Mantém o foco do teclado abaixo do cabeçalho fixo. */
+#portal { scroll-padding-block-start: calc(64px * var(--txt, 1) + var(--sp-2)); }
 #portal header .wrap, #archive .archive-masthead {
   & :is(.burger, .audio, #goHome, #identity [data-route="account"], #op-account-open) {
     border: var(--bd-soft);

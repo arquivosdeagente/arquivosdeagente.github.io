@@ -169,6 +169,19 @@
   }
 }
 
+/* A primeira etapa cabe entre o cabeçalho e o rodapé em celulares deitados. */
+@media (orientation: landscape) and (max-height: 400px) {
+  #dlg:has(#pf-foto) {
+    & .dlg-head { padding-block: 4px; min-height: 52px; }
+    & .dlg-foot { padding-block: 6px; }
+    & .dlg-body { padding-block: 4px; }
+    & .pf { gap: var(--sp-1); }
+    & .pf-topo { margin: 0; }
+    & .id-wrap { padding-block: 0; }
+    & .avatar { width: 84px; }
+  }
+}
+
 /* As duas formas de criação usam as mesmas descrições de classe. */
 #dlg, #app .previa-classe {
   & .pf-habilidades {
