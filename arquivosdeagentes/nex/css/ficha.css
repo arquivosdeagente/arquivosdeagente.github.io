@@ -1757,8 +1757,27 @@ body.org-dragging #app * { cursor: grabbing; }
       & .sk-row .sk-name { position: relative; align-self: stretch; justify-content: center; }
       & .sk-row .sk-name .sk-dots { position: static; }
       & .sk-row .sk-name .sk-dots::before { inset: -5px -2px -5px -6px; }
-      & .sk-row .star-btn::after { inset: -12px -2px; }
-      & .sk-row .csel-btn::after { inset: -14px -2px; }
+      /* Compensa o zoom da coluna para manter os alvos em pixels da tela. */
+      & > section {
+        --toque: calc(36px / var(--escala-coluna));
+        --toque-barra: calc(clamp(24px, 8dvh, 32px) / var(--escala-coluna));
+      }
+      & .id-fields :is(input, .csel-btn) {
+        min-height: calc(clamp(16px, 5dvh, 22px) / var(--escala-coluna));
+      }
+      & .col-left .res-row { min-height: max(var(--toque-barra), 36px, 4px + 32px * var(--txt, 1)); }
+      & .res-bar > .res-step { min-width: max(44px, min(20cqw, var(--toque-barra))); }
+      & .sk-row { min-height: var(--toque); }
+      & .sk-row :is(.star-btn, .csel-btn, .sk-extra input) {
+        min-height: calc(24px / var(--escala-coluna));
+      }
+      & .col-right [data-a="cat"] { min-height: var(--toque); }
+      & :is(.main-tabs, .sub-tabs-sk) {
+        /* Reserva o espaço ocupado pelos alvos de 44px das ferramentas. */
+        margin-top: calc(11px / var(--escala-coluna));
+        min-height: calc(var(--toque) + 10px);
+      }
+      & .sk-row .star-btn::after, & .sk-row .csel-btn::after { inset: calc(-5px / var(--escala-coluna)) -2px; }
       & .res-bar > .res-step { z-index: 3; }
       & .res-step > .alvo-recurso { position: absolute; inset: 0 -3px; }
       & .res-step[data-a="dec"] > .alvo-recurso { right: -16px; }
@@ -1766,10 +1785,7 @@ body.org-dragging #app * { cursor: grabbing; }
       & .res-dot::before { inset: -16px -4px -4px; }
       & .res-dot:first-child::before { left: -18px; }
       & .res-dot:last-child::before { right: -18px; }
-      /* Mesmo com zoom reduzido, o centro das abas fica abaixo dos alvos de 44px. */
-      & :is(.main-tabs, .sub-tabs-sk) {
-        min-height: calc(28px / var(--escala-coluna));
-      }
+
       & :is(.main-tabs, .sub-tabs-sk) > button { position: relative; }
       & :is(.main-tabs, .sub-tabs-sk) > button::after {
         content: "";
