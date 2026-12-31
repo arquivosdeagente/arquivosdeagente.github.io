@@ -29,19 +29,21 @@ function montarExibicaoFicha({
 
   function filtrarPericias(somenteTreinadas) {
     if (somenteTreinadas === estado.filtros().only) return;
-    const anterior = util.buscar(".sub-tabs-sk .on");
+    const menu = util.buscar("#app .sub-tabs-sk");
+    const origem = movimento.origemAba(menu);
     estado.alterarNavegacao({ pSec: "mid" });
     estado.alterarFiltros({ only: somenteTreinadas });
     renderizar(["mid"], { parcial: true });
-    movimento.animarTroca(util.buscar(".sub-tabs-sk"), anterior, util.buscar("#sc"));
+    movimento.animarTroca(menu, origem, util.buscar("#sc"));
   }
 
   function mudarAba(tab) {
     if (tab === estado.navegacao().tab || indiceAba(tab) < 0) return;
-    const anterior = util.buscar(".main-tabs .on");
+    const menu = util.buscar("#app .main-tabs");
+    const origem = movimento.origemAba(menu);
     estado.alterarNavegacao({ pSec: "right", tab });
     renderizar(["right"], { parcial: true });
-    movimento.animarTroca(util.buscar(".main-tabs"), anterior, util.buscar(".col-right > .panel-scroll"));
+    movimento.animarTroca(menu, origem, util.buscar(".col-right > .panel-scroll"));
   }
 
   function atualizarTelaCheia() {
@@ -64,14 +66,14 @@ function montarExibicaoFicha({
     const menu = util.buscar("#pnav");
     estado.alterarNavegacao({ pSec: secao });
     if (secao === menu.dataset.sec) return;
-    const anterior = menu.querySelector(".on");
+    const origem = movimento.origemAba(menu);
 
     seletores.fechar();
     layout.guardarRolagem();
     layout.sincronizarSecao();
     layout.restaurarRolagem();
     layout.ajustarNotas();
-    movimento.animarTroca(menu, anterior, util.buscar("#app > .p-active"));
+    movimento.animarTroca(menu, origem, util.buscar("#app > .p-active"));
   }
   simbolos.observar(util.buscar(".stage"), (e) => {
     let a = util.buscar(".stage");

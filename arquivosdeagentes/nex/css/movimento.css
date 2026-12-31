@@ -196,7 +196,6 @@
    na camada superior apenas enquanto o último quadro desaparece. */
 @media (prefers-reduced-motion: no-preference) {
   /* Só o ícone se move. Os rótulos e as áreas de toque ficam no lugar. */
-  body:not(.nex-still) #pnav > button > svg,
   body:not(.nex-still) #portal .ctas button > svg {
     transition: translate var(--motion-panel) var(--ease-settle),
                 scale var(--motion-panel) var(--ease-settle);
@@ -209,10 +208,6 @@
   }
   body:not(.nex-still) #dlg .agent-menu-list button:enabled:is(:active, :focus-visible) .agent-action-next {
     translate: 3px 0;
-  }
-  body:not(.nex-still) #pnav > button.on > svg {
-    translate: 0 -1px;
-    scale: 1.06;
   }
   body:not(.nex-still) #portal .ctas button:focus-visible > svg {
     translate: 0 -2px;
@@ -283,6 +278,29 @@
     transition: none;
     scale: none;
   }
+  .stage :is(#pnav, #app .main-tabs, #app .sub-tabs-sk).aba-deslizando > button.on {
+    color: var(--secundario, var(--muted));
+  }
+  .stage .mt-tinta {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-flow: inherit;
+    align-items: inherit;
+    justify-content: inherit;
+    gap: inherit;
+    padding: inherit;
+    background: var(--tab-active-bg);
+    color: var(--tab-active-fg);
+    pointer-events: none;
+    user-select: none;
+  }
+  .stage .mt-tinta[data-rotulo]::before { content: attr(data-rotulo); }
+  .stage #pnav .mt-tinta > span {
+    font-size: calc(clamp(10.5px, 2.85vw, 12px) * var(--txt, 1));
+    letter-spacing: 0;
+  }
+  .stage #pnav .mt-tinta > .rotulo-aba { position: relative; width: 100%; }
   body:not(.nex-still) :is(#dlg .cfg-tabs, #dlg .seg).nex-gliding {
     isolation: isolate;
   }

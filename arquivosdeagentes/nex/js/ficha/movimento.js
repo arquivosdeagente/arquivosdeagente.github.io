@@ -111,30 +111,67 @@ function montarMovimentoFicha({ util }) {
   }
 
 
-  // O fundo acompanha a seleção imediatamente. Só a borda voltada para a aba
-  // anterior se estende, sem passar sob os outros rótulos nem inverter as cores.
+  // Medir antes de mudar a seleção captura inclusive uma troca ainda em andamento.
   const trocas = new WeakMap();
-  function animarTroca(menu, anterior, painel) {
-    const atual = menu.querySelector("button.on");
+  function origemAba(menu) {
+    if (!nexMotionEnabled()) return;
     const indicador = menu.querySelector(".mt-ind");
-    if (!anterior || !atual || anterior === atual || !indicador || !nexMotionEnabled()) return;
-    for (const animacao of trocas.get(menu) || []) animacao.cancel();
+    if (!indicador?.offsetWidth) return;
+    const origem = indicador.getBoundingClientRect();
+    trocas.get(menu)?.();
+    return origem;
+  }
 
-    const vertical = anterior.offsetTop !== atual.offsetTop;
-    const sentido = Math.sign(vertical ? atual.offsetTop - anterior.offsetTop : atual.offsetLeft - anterior.offsetLeft);
-    const tamanho = vertical ? indicador.offsetHeight : indicador.offsetWidth;
-    if (!tamanho || !sentido) return;
-    const origem = sentido > 0 ? "100%" : "0%";
-    const transformOrigin = vertical ? "50% " + origem : origem + " 50%";
-    const eixo = vertical ? "Y" : "X";
-    const estilo = getComputedStyle(document.documentElement);
+  function animarTroca(menu, origem, painel) {
+    if (!origem || !nexMotionEnabled()) return;
+    const indicador = menu.querySelector(".mt-ind");
+    const destino = indicador.getBoundingClientRect();
+    const zoom = util.escala(indicador);
+    const dx = (origem.left - destino.left) / zoom;
+    const dy = (origem.top - destino.top) / zoom;
+    if ((!dx && !dy) || !destino.width) return;
+
+    const estilo = getComputedStyle(menu);
+    const tempo = {
+      duration: parseFloat(estilo.getPropertyValue("--motion-panel")),
+      easing: "cubic-bezier(.25,.68,.22,1)",
+    };
+    const raio = getComputedStyle(indicador).borderRadius;
+    const abas = Array.from(menu.querySelectorAll(":scope > button"), botao => ({
+      botao, caixa: botao.getBoundingClientRect(),
+    }));
     const destaque = nexAnimate(indicador, [
-      { transform: `scale${eixo}(${1 + Math.min(.09, 7 / tamanho)})`, transformOrigin },
-      { transform: "none", transformOrigin },
-    ], {
-      id: "nex-destaque-aba", duration: parseFloat(estilo.getPropertyValue("--motion-panel")),
-      easing: estilo.getPropertyValue("--ease-settle").trim(),
-    });
+      { transform: `translate(${dx}px, ${dy}px)` },
+      { transform: "none" },
+    ], { ...tempo, id: "nex-destaque-aba" });
+    if (!destaque) return;
+
+    // A cor ativa só aparece na parte do rótulo coberta pelo indicador.
+    // Os botões originais mantêm o foco, a área de toque e os nomes acessíveis.
+    menu.classList.add("aba-deslizando");
+    const tintas = [];
+    for (const { botao, caixa } of abas) {
+      if (!caixa.width) continue;
+      const tinta = document.createElement("div");
+      tinta.className = "mt-tinta";
+      tinta.setAttribute("aria-hidden", "true");
+      if (botao.classList.contains("rotulo-aba")) tinta.classList.add("rotulo-aba");
+      for (const parte of botao.childNodes) {
+        if (parte.nodeType === Node.TEXT_NODE) {
+          if (parte.textContent.trim()) tinta.dataset.rotulo = parte.textContent;
+        } else tinta.append(parte.cloneNode(true));
+      }
+      botao.append(tinta);
+      function recorte(posicao) {
+        const lados = [posicao.top - caixa.top, caixa.right - posicao.right,
+          caixa.bottom - posicao.bottom, posicao.left - caixa.left];
+        return { clipPath: `inset(${lados.map(lado => lado / zoom + "px").join(" ")} round ${raio})` };
+      }
+      const cor = nexAnimate(tinta, [recorte(origem), recorte(destino)], tempo);
+      tintas.push({ tinta, cor });
+    }
+    const vertical = Math.abs(dy) > Math.abs(dx);
+    const sentido = -Math.sign(vertical ? dy : dx);
     const entrada = nexAnimate(painel, [
       { translate: vertical ? `0 ${sentido * 5}px` : `${sentido * 6}px 0` },
       { translate: "none" },
@@ -142,11 +179,19 @@ function montarMovimentoFicha({ util }) {
       id: "nex-entrada-aba", duration: parseFloat(estilo.getPropertyValue("--motion-section")),
       easing: estilo.getPropertyValue("--ease-enter").trim(),
     });
-    const atuais = [destaque, entrada].filter(Boolean);
-    trocas.set(menu, atuais);
-    Promise.allSettled(atuais.map(animacao => animacao.finished)).then(() => {
-      if (trocas.get(menu) === atuais) trocas.delete(menu);
-    });
+    function concluir() {
+      if (trocas.get(menu) !== concluir) return;
+      trocas.delete(menu);
+      destaque.cancel();
+      entrada?.cancel();
+      for (const { tinta, cor } of tintas) {
+        cor?.cancel();
+        tinta.remove();
+      }
+      menu.classList.remove("aba-deslizando");
+    }
+    trocas.set(menu, concluir);
+    destaque.finished.then(concluir, concluir);
   }
 
   // Só o indicador percorre a distância inteira. O conteúdo se move poucos pixels.
@@ -426,7 +471,7 @@ function montarMovimentoFicha({ util }) {
   const nexBars = new WeakMap();
 
   return {
-    movimentoReduzido, duracao, vibrar, nexMotionEnabled, nexAnimate, nexCast, nexNoteHeight, animarAba, animarIndicador, animarTroca,
+    movimentoReduzido, duracao, vibrar, nexMotionEnabled, nexAnimate, nexCast, nexNoteHeight, animarAba, animarIndicador, origemAba, animarTroca,
     animarEtapa, animarRecurso, nexEnterList, grausTreinamento, animarTreinamento, nexBars,
   };
 }
