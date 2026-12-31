@@ -296,30 +296,17 @@
 #portal #panel.side > button[data-route="signup"]::before { content: none; }
 
 #portal #atalhos, #portal #bulletins > h2, #portal #panel .leitura legend { font: var(--font-section); }
-/* O desenho fica atrás do lema e acompanha a cor do tema. */
 @media (forced-colors: none) {
-  :root:not(.leitura-contraste, .tenebres) :is(#portal .hero, #archiveStart .first-actions)::before {
+  :root:not(.leitura-contraste, .tenebres) #archiveStart .first-actions::before {
     content: "";
     position: absolute;
     inset: 0;
+    height: 136px;
     z-index: -1;
     pointer-events: none;
     background: linear-gradient(transparent, var(--text) 24% 76%, transparent);
-    mask: url("diagrama.svg") center / clamp(930px, 100%, 1080px) auto no-repeat;
-    opacity: .21;
-  }
-  :root:not(.leitura-contraste, .tenebres) #archiveStart .first-actions::before {
-    height: 136px;
-    mask-size: 100% auto;
+    mask: url("diagrama.svg") center / 100% auto no-repeat;
     opacity: .36;
-  }
-  @media (max-width: 740px) {
-    :root:not(.leitura-contraste, .tenebres) #portal .hero::before {
-      height: 96px;
-      @media (max-width: 358px), (max-height: 480px) { height: 76px; }
-      mask-size: min(100%, 420px) auto;
-      opacity: .36;
-    }
   }
 }
 #portal .hero p { margin-block-end: 0; }
