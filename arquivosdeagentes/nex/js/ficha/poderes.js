@@ -101,8 +101,8 @@ function montarPoderesFicha({
           <span><b>Elemento:</b> ${util.escapar(s)}</span>
           ${t.exec ? `<span><b>Execução:</b> ${util.escapar(t.exec)}</span>` : ""}
           ${t.alc ? `<span><b>Alcance:</b> ${util.escapar(t.alc)}</span>` : ""}
-          ${t.alvo ? `<span><b>Alvo:</b> ${util.escapar(t.alvo)}</span>` : ""}
           ${t.dur ? `<span><b>Duração:</b> ${util.escapar(t.dur)}</span>` : ""}
+          ${t.alvo ? `<span><b>Alvo:</b> ${util.escapar(t.alvo)}</span>` : ""}
           ${t.res ? `<span><b>Resistência:</b> ${util.escapar(t.res)}</span>` : ""}
         </div>
         ${t.desc ? `<div class="rit-desc">${util.escapar(t.desc)}</div>` : ""}
