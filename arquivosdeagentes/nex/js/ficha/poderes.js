@@ -123,7 +123,7 @@ function montarPoderesFicha({
     return `<button type="button" class="sec-add" data-a="${e}"${t ? ` data-l="${t}"` : ""}
     aria-haspopup="dialog" aria-label="${util.escapar(o)}" title="${util.escapar(o)}"><b class="sec-add-label">${util.escapar(a)}</b></button>`;
   }
-  const titulo = (e, a, o = "") => `<div class="sec-hd"><span>${e}</span>${a > 0 ? `<i>${a}</i>` : ""}${o}</div>`,
+  const titulo = (nome, quantidade, acao = "") => `<div class="sec-hd"><span>${nome}</span>${Number.isInteger(quantidade) ? `<i>${quantidade}</i>` : ""}${acao}</div>`,
     ordenarBlocos = (e, a, o) => {
       let t = Object.keys(o),
         r = (Array.isArray(e[a]) ? e[a] : [])
