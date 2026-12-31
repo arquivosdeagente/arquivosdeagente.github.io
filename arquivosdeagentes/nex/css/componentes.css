@@ -650,9 +650,9 @@
       display: none;
     }
   }
-  .stage[data-view="dual"] #pnav::before {
+  .stage[data-view="dual"] #pnav > .mt-ind {
     width: calc((100% - 6px) / 2);
-    transform: translateX(calc((var(--i) - 1) * 100%));
+    left: calc(3px + (100% - 6px) / 2 * (var(--i) - 1));
   }
   .stage[data-view="dual"] #pnav [data-i="left"],
   .stage[data-view="dual"][data-section="mid"] #app .col-right,
@@ -718,15 +718,14 @@
   #pnav[data-sec="right"] {
     --i: 2;
   }
-  #pnav::before {
-    content: "";
+  #pnav > .mt-ind {
+    pointer-events: none;
     position: absolute;
     top: 3px;
     bottom: 3px;
-    left: 3px;
+    left: calc(3px + (100% - 6px) / 3 * var(--i));
     width: calc((100% - 6px) / 3);
     background: var(--tab-active-bg);
-    transform: translateX(calc(var(--i) * 100%));
   }
   #pnav button {
     position: relative;
@@ -760,7 +759,7 @@
     outline-offset: -3px;
   }
   @media (prefers-reduced-motion: reduce) {
-    #pnav::before,
+    #pnav > .mt-ind,
     #pnav button {
       transition: none;
     }
@@ -3168,7 +3167,7 @@
       color: var(--text);
     }
   }
-  #pnav::before {
+  #pnav > .mt-ind {
     border-radius: var(--r-sm);
     box-shadow: var(--shadow-1);
   }

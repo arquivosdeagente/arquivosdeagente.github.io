@@ -7,13 +7,14 @@
 
   // A inicialização e os módulos precisam usar a mesma versão em caches do Pages.
   const versao = new URL(document.currentScript.src).search;
-  function criarScript(nome) {
+  const caminho = nome => "nex/js/" + nome + ".js" + versao;
+  function criarScript(src) {
     const script = document.createElement("script");
-    script.src = "nex/js/" + nome + ".js" + versao;
+    script.src = src;
     return script;
   }
   function carregar(nome) {
-    const script = criarScript(nome);
+    const script = criarScript(caminho(nome));
     script.async = false;
     document.body.append(script);
   }
@@ -89,7 +90,7 @@
     sync();
   })();
 
-  // Scripts defer do HTML já estão prontos. A ordem aqui precede o ponto de entrada ficha.js.
+  // Fábricas usadas no portal, antes da abertura do editor.
   const iniciais = [
     "arquivo", "conta/interface", "conta/sincronizacao", "conta", "compartilhamento",
   ];
@@ -137,23 +138,9 @@
     return baixar("ficha/fonte-android").then(() => fonteAbasAndroid());
   }
 
-  globalThis.nexPortal = {
-    ...iniciarPortal(montarCabecalhoFicha(), {
-      guia: () => baixar("guia"),
-      documentos: () => baixar("documentos"),
-    }),
-    carregarFonteAbas,
-    acesso: {
-      carregarSDK, configuracao, precisaSessao,
-      consultarStatusPublico: () => consultarPublico("op_account_status"),
-    },
-  };
-  for (const nome of iniciais) carregar(nome);
-  for (const nome of modulosFicha) carregar("ficha/" + nome);
-
-  function baixar(nome) {
+  function baixar(nome, src = caminho(nome)) {
     return carregarUmaVez(nome, (resolve, reject) => {
-      const script = criarScript(nome);
+      const script = criarScript(src);
       script.onload = () => resolve();
       script.onerror = () => {
         script.remove();
@@ -212,8 +199,54 @@
   let alteracoes;
   globalThis.nexCarregarCatalogo = () => {
     alteracoes ??= consultarAlteracoes();
-    return Promise.all([alteracoes, ...modulosCatalogo.map(baixar)]).then(([dados]) => dados);
+    return Promise.all([alteracoes, ...modulosCatalogo.map(nome => baixar(nome))]).then(([dados]) => dados);
   };
-  // As fábricas iniciais são executadas na ordem definida acima.
-  document.addEventListener("DOMContentLoaded", () => carregar("ficha"), { once: true });
+  // Os módulos só declaram fábricas. A entrada só pode executar quando todos chegarem.
+  const dependencias = [...iniciais, ...modulosFicha.map(nome => "ficha/" + nome)];
+  async function carregarInicial(nome) {
+    try {
+      await baixar(nome);
+    } catch {
+      // Evitar reutilizar uma pré-carga que falhou, sem repetir os outros downloads.
+      const src = new URL(caminho(nome), document.baseURI);
+      src.searchParams.set("repetir", "1");
+      await baixar(nome, src.href);
+    }
+  }
+
+  async function abrir() {
+    const pendentes = document.querySelectorAll("script[data-falha-inicial]");
+    if (pendentes.length) {
+      await Promise.all(Array.from(pendentes, script => baixar(script.src, script.src)));
+    }
+    if (!globalThis.nexPortal) {
+      globalThis.nexPortal = {
+        ...iniciarPortal(montarCabecalhoFicha(), {
+          guia: () => baixar("guia"),
+          documentos: () => baixar("documentos"),
+        }),
+        carregarFonteAbas,
+        acesso: {
+          carregarSDK, configuracao, precisaSessao,
+          consultarStatusPublico: () => consultarPublico("op_account_status"),
+        },
+      };
+    }
+    await Promise.all(dependencias.map(carregarInicial));
+    await carregarInicial("ficha");
+  }
+
+  function tentarAbrir() {
+    abrir().catch(erro => {
+      console.warn(erro);
+      document.querySelector("#panel[open] .prev-painel")?.closest("dialog").close();
+      const aviso = document.getElementById("falha-inicio");
+      aviso.hidden = false;
+      aviso.querySelector("button").onclick = () => {
+        aviso.hidden = true;
+        tentarAbrir();
+      };
+    });
+  }
+  tentarAbrir();
 })();

@@ -2,7 +2,7 @@
 <html lang="pt-BR" class="loading-archive leitura-fonte">
   <head>
     <meta charset="utf-8" />
-    <script defer src="nex/js/efeitos.js?v=20261229-148"></script>
+    <script defer src="nex/js/efeitos.js?v=20261231-160"></script>
     <script defer src="nex/js/tela.js?v=20261229-151"></script>
     <meta name="color-scheme" content="dark" />
     <meta name="supported-color-schemes" content="dark" />
@@ -15,13 +15,13 @@
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <meta name="theme-color" content="#000000" />
     <meta name="referrer" content="no-referrer" />
-    <script defer src="nex/js/ficha/interface.js?v=20261230-159"></script>
-    <script defer src="nex/js/tenebres.js?v=20261230-159"></script>
-    <script defer src="nex/js/portal.js?v=20261230-159"></script>
+    <script defer src="nex/js/ficha/interface.js?v=20261231-160"></script>
+    <script defer src="nex/js/tenebres.js?v=20261231-160"></script>
+    <script defer src="nex/js/portal.js?v=20261231-160"></script>
     <script defer src="backup-config.js"></script>
     <script defer src="nex/js/validacao.js"></script>
     <script defer src="nex/js/senha.js?v=20261224-4"></script>
-    <script defer fetchpriority="high" src="nex/js/inicio.js?v=20261230-159"></script>
+    <script defer fetchpriority="high" src="nex/js/inicio.js?v=20261231-160"></script>
     <style>
       /* Reservar o desenho do portal antes de receber as folhas externas. */
       #esqueleto { display: none; }
@@ -126,6 +126,22 @@
         .prev-titulo { width: min(95%, 11em); margin-bottom: 4px; }
         #esqueleto .prev-titulo i + i { display: none; }
       }
+      #falha-inicio {
+        position: fixed;
+        z-index: 9999;
+        inset: auto 12px 10%;
+        margin: auto;
+        max-width: 24rem;
+        border: 1px solid #555;
+        border-radius: 12px;
+        background: #111;
+        color: #eee;
+        text-align: center;
+        padding: 16px;
+        visibility: visible;
+        pointer-events: auto;
+      }
+      #falha-inicio button { display: block; margin: 12px auto 0; padding: 12px; }
       #esqueleto a {
         position: absolute;
         bottom: 10%;
@@ -151,6 +167,10 @@
     </style>
   </head>
   <body>
+    <div id="falha-inicio" hidden role="alert">
+      Não foi possível carregar o site. Verifique a conexão.
+      <button type="button">Tentar novamente</button>
+    </div>
     <div id="esqueleto" role="status" aria-label="Carregando Arquivos de Agentes">
       <div aria-hidden="true">
         <div class="prev-topo"><i></i><i></i><i></i></div>
@@ -169,13 +189,13 @@
     </div>
     <link rel="stylesheet" href="nex/css/base.css?v=20261229-141" />
     <link rel="stylesheet" disabled data-ficha data-edicao href="nex/css/icones-ficha.css?v=20261229-123" />
-    <link rel="stylesheet" data-ficha href="nex/css/componentes.css?v=20261230-159" />
+    <link rel="stylesheet" data-ficha href="nex/css/componentes.css?v=20261231-160" />
     <link rel="stylesheet" data-ficha href="nex/css/inicio-conta.css?v=20261230-159" />
     <link rel="stylesheet" data-ficha href="nex/css/janelas.css?v=20261229-152" />
     <link rel="stylesheet" disabled data-ficha data-edicao href="nex/css/edicao.css?v=20261230-155" />
     <link rel="stylesheet" disabled data-ficha data-edicao href="nex/css/jogo.css?v=20261229-138" />
     <link rel="stylesheet" data-ficha href="nex/css/interface.css?v=20261229-151" />
-    <link rel="stylesheet" data-ficha href="nex/css/movimento.css?v=20261230-159" />
+    <link rel="stylesheet" data-ficha href="nex/css/movimento.css?v=20261231-160" />
     <link rel="stylesheet" disabled data-ficha data-edicao href="nex/css/ficha.css?v=20261230-155" />
     <link rel="stylesheet" disabled data-ficha data-edicao href="nex/css/catalogos.css?v=20261229-138" />
     <link rel="stylesheet" data-ficha href="nex/css/controles.css?v=20261229-151" />
@@ -186,7 +206,7 @@
     <link rel="stylesheet" data-ficha id="estiloCelular" href="nex/css/celular.css?v=20261229-148"
       media="(width < 359px), (pointer: coarse) and (max-width: 960px) and (height < 359px)" />
     <link rel="stylesheet" data-ficha href="nex/css/tenebres.css?v=20261228-103" />
-    <link rel="preload" as="script" href="nex/js/ficha.js?v=20261230-159" />
+    <link rel="preload" as="script" href="nex/js/ficha.js?v=20261231-160" />
     <svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none"><defs>
 <linearGradient id="nexMetal" x1="0" y1="0" x2="0.35" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#f8f7f4"/><stop offset="1" stop-color="#babbbf"/></linearGradient></defs></svg>
     <main id="portal"></main>
@@ -398,6 +418,7 @@
             <path d="M12 3l5.3 16.3L3.4 9.2h17.2L6.7 19.3z" /></svg
           ><span class="ra"><i>Rituais</i><b>&amp;</b><i>Ações</i></span>
         </button>
+        <i class="mt-ind" aria-hidden="true"></i>
       </nav>
 
       <main id="app"></main>

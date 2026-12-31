@@ -196,6 +196,7 @@
    na camada superior apenas enquanto o último quadro desaparece. */
 @media (prefers-reduced-motion: no-preference) {
   /* Só o ícone se move. Os rótulos e as áreas de toque ficam no lugar. */
+  body:not(.nex-still) #pnav > button > svg,
   body:not(.nex-still) #portal .ctas button > svg {
     transition: translate var(--motion-panel) var(--ease-settle),
                 scale var(--motion-panel) var(--ease-settle);
@@ -208,6 +209,10 @@
   }
   body:not(.nex-still) #dlg .agent-menu-list button:enabled:is(:active, :focus-visible) .agent-action-next {
     translate: 3px 0;
+  }
+  body:not(.nex-still) #pnav > button.on > svg {
+    translate: 0 -1px;
+    scale: 1.06;
   }
   body:not(.nex-still) #portal .ctas button:focus-visible > svg {
     translate: 0 -2px;

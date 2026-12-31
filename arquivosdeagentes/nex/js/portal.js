@@ -534,10 +534,18 @@ function iniciarPortal(cabecalho, carregar) {
       renderizarPortal();
     }
   }, 12_000);
-  // Se existe uma ficha local, aguardar a paleta salva evita uma troca de fundo.
+  // Dar tempo à paleta local sem prender o portal a uma leitura lenta do IndexedDB.
+  // As ações com dados continuam aguardando a restauração em "pronto".
+  function revelarPortal() {
+    document.documentElement.classList.remove("loading-archive");
+  }
   try {
-    if (!("ficha_op_slots_v3" in localStorage) && !("ficha_op_v2" in localStorage))
-      document.documentElement.classList.remove("loading-archive");
-  } catch {}
+    if ("ficha_op_slots_v3" in localStorage || "ficha_op_v2" in localStorage) {
+      const limite = setTimeout(revelarPortal, 450);
+      pronto.then(() => clearTimeout(limite));
+    } else revelarPortal();
+  } catch {
+    revelarPortal();
+  }
   return { cabecalho, conectar, obterPerfil };
 }

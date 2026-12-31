@@ -111,6 +111,44 @@ function montarMovimentoFicha({ util }) {
   }
 
 
+  // O fundo acompanha a seleção imediatamente. Só a borda voltada para a aba
+  // anterior se estende, sem passar sob os outros rótulos nem inverter as cores.
+  const trocas = new WeakMap();
+  function animarTroca(menu, anterior, painel) {
+    const atual = menu.querySelector("button.on");
+    const indicador = menu.querySelector(".mt-ind");
+    if (!anterior || !atual || anterior === atual || !indicador || !nexMotionEnabled()) return;
+    for (const animacao of trocas.get(menu) || []) animacao.cancel();
+
+    const vertical = anterior.offsetTop !== atual.offsetTop;
+    const sentido = Math.sign(vertical ? atual.offsetTop - anterior.offsetTop : atual.offsetLeft - anterior.offsetLeft);
+    const tamanho = vertical ? indicador.offsetHeight : indicador.offsetWidth;
+    if (!tamanho || !sentido) return;
+    const origem = sentido > 0 ? "100%" : "0%";
+    const transformOrigin = vertical ? "50% " + origem : origem + " 50%";
+    const eixo = vertical ? "Y" : "X";
+    const estilo = getComputedStyle(document.documentElement);
+    const destaque = nexAnimate(indicador, [
+      { transform: `scale${eixo}(${1 + Math.min(.09, 7 / tamanho)})`, transformOrigin },
+      { transform: "none", transformOrigin },
+    ], {
+      id: "nex-destaque-aba", duration: parseFloat(estilo.getPropertyValue("--motion-panel")),
+      easing: estilo.getPropertyValue("--ease-settle").trim(),
+    });
+    const entrada = nexAnimate(painel, [
+      { translate: vertical ? `0 ${sentido * 5}px` : `${sentido * 6}px 0` },
+      { translate: "none" },
+    ], {
+      id: "nex-entrada-aba", duration: parseFloat(estilo.getPropertyValue("--motion-section")),
+      easing: estilo.getPropertyValue("--ease-enter").trim(),
+    });
+    const atuais = [destaque, entrada].filter(Boolean);
+    trocas.set(menu, atuais);
+    Promise.allSettled(atuais.map(animacao => animacao.finished)).then(() => {
+      if (trocas.get(menu) === atuais) trocas.delete(menu);
+    });
+  }
+
   // Só o indicador percorre a distância inteira. O conteúdo se move poucos pixels.
   const transicoesAba = new WeakMap();
   function animarAba(element, offset, indicator = false, vertical = false, deltaY = 0) {
@@ -388,7 +426,7 @@ function montarMovimentoFicha({ util }) {
   const nexBars = new WeakMap();
 
   return {
-    movimentoReduzido, duracao, vibrar, nexMotionEnabled, nexAnimate, nexCast, nexNoteHeight, animarAba, animarIndicador,
+    movimentoReduzido, duracao, vibrar, nexMotionEnabled, nexAnimate, nexCast, nexNoteHeight, animarAba, animarIndicador, animarTroca,
     animarEtapa, animarRecurso, nexEnterList, grausTreinamento, animarTreinamento, nexBars,
   };
 }
