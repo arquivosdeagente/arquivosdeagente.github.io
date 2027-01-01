@@ -46,6 +46,7 @@
 
 /* Título e contagem compartilham uma linha quando há espaço. */
 #archive {
+  & .archive-library, & .archive-cover { --largura-acoes: max(380px, 50%); }
   & .archive-cover:has(.archive-actions:not([hidden])) {
     display: flex;
     flex-flow: row wrap;
@@ -57,7 +58,6 @@
     & .archive-actions { margin: 0; width: 100%; max-width: none; }
     @container arquivo (min-width: 655px) {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(370px, 50%);
       row-gap: 2px;
       & .archive-actions { grid-area: 1 / 2 / 3; }
     }

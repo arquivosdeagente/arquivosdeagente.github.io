@@ -699,6 +699,14 @@
 
 /* Minhas Fichas — cabeçalho e ações do arquivo */
 #archive {
+  /* As duas fileiras de ações compartilham as mesmas colunas. */
+  --largura-acoes: clamp(380px, 44%, 430px);
+  @container arquivo (655px <= width < 850px) {
+    & .archive-library { --largura-acoes: max(50% - var(--sp-1), 300px * var(--txt, 1)); }
+  }
+  @media (pointer: coarse) and (orientation: landscape) and (max-height: 560px) {
+    & .archive-library, & .archive-cover { --largura-acoes: clamp(380px, 54%, 430px); }
+  }
   --linha-suave: color-mix(in srgb, var(--text) 13%, transparent);
   & [hidden] { display: none !important; }
   & .archive-shell {
@@ -948,19 +956,19 @@
     max-width: none;
     min-width: 0;
     width: 100%;
-    padding-inline: 10px;
+    padding-inline: var(--sp-2);
     font-size: calc(14px * var(--txt, 1));
   }
+  & #archiveFilter, & #archiveSort .csel-btn { gap: var(--sp-2); }
   & #archiveSort .csel-arrow {
     font-size: 0;
-    width: 8px;
-    height: 8px;
-    border: solid currentColor;
-    border-width: 0 1px 1px 0;
-    rotate: 45deg;
-    margin: 0 var(--sp-1) var(--sp-1);
+    width: 18px;
+    height: 18px;
+    color: inherit;
+    opacity: 1;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
   }
-  & #archiveSort .open .csel-arrow { margin-block: var(--sp-1) 0; }
   & #archiveFilter[aria-expanded="true"] { border-color: var(--accent-hi); }
   & #archiveFilters {
     display: grid;
@@ -1071,7 +1079,7 @@
   & #archiveCount:empty { display: none; }
   & .archive-cover:has(.archive-actions:not([hidden])) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(370px, 44%);
+    grid-template-columns: minmax(0, 1fr) var(--largura-acoes);
     gap: var(--sp-2) var(--sp-4);
     padding-block: 24px var(--sp-2);
     text-align: left;
@@ -1085,7 +1093,6 @@
       grid-area: 1 / 2 / 3;
       justify-self: end;
       margin: 0;
-      max-width: 430px;
     }
     @container arquivo (width < 850px) {
       display: flex;
@@ -1105,7 +1112,6 @@
     @container arquivo (min-width: 655px) {
       & .archive-cover:has(.archive-actions:not([hidden])) {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) minmax(360px, 54%);
         padding-block: var(--sp-2) 0;
         row-gap: 0;
         & #archiveTitle { font-size: calc(22px * var(--txt, 1)); }
@@ -1334,7 +1340,7 @@
 /* A barra se adapta à largura disponível, mesmo com um único registro. */
 #archive .archive-heading-bar {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 176px;
+  grid-template-columns: minmax(0, 1fr) repeat(2, calc((var(--largura-acoes) - var(--sp-2)) / 2));
   gap: var(--sp-2);
   & :is(button, input) {
     height: var(--h-action);
@@ -1360,7 +1366,13 @@
     }
     & #archiveSort .csel-btn { justify-content: center; }
     & #archiveSort .csel-arrow { display: none; }
-    & #archiveSort .csel-btn::before { content: "⇅"; font: 20px system-ui; }
+    & #archiveSort .csel-btn::before {
+      content: "";
+      width: 18px;
+      height: 18px;
+      background: currentColor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 20V4m-4 4 4-4 4 4m6-4v16m-4-4 4 4 4-4'/%3E%3C/svg%3E") center / contain no-repeat;
+    }
     & #archiveFilter[aria-expanded=true] { background: var(--row); }
     & button { padding-inline: 5px; font-size: calc(13px * var(--txt,1)); }
   }
@@ -1384,6 +1396,12 @@
 
 /* A lista compartilhada fica acima da camada fixa de Minhas Fichas. */
 #archive:not([hidden]) ~ #cselMenu { z-index: 501; }
+/* Reserva o espaço da marca de seleção para a lista não mudar de largura. */
+#archive:has(#archiveSort .open) ~ #cselMenu .csel-opt {
+  letter-spacing: normal;
+  & > span[aria-hidden], &::after { flex: 0 0 16px; text-align: center; }
+  &:not(.sel)::after { content: ""; }
+}
 
 @media (orientation: landscape) and (max-height: 480px) {
   #archive .archive-cover:has(.archive-actions:not([hidden])) { margin-bottom: 8px; padding-top: 8px; }

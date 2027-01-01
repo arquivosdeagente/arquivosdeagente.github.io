@@ -300,7 +300,9 @@ function montarSeletoresFicha({ util }) {
     });
     const largura = Math.min(limite, Math.max(lista.offsetWidth, campo.width));
     const centralizar = botao.closest(".sk-attr-wrap, .inv-pat");
-    const esquerda = centralizar ? campo.left + (campo.width - largura) / 2 : campo.left;
+    let esquerda = campo.left;
+    if (centralizar) esquerda += (campo.width - largura) / 2;
+    else if (botao.closest("#archiveSort")) esquerda = campo.right - largura;
     const acima = campo.top - tela.topo - 14;
     const abaixo = tela.fundo - campo.bottom - 14;
     const subir = acima > abaixo && (botao.closest(".pf") || abaixo < 216);
