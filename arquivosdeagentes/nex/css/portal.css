@@ -61,6 +61,7 @@
       }
     }
   }
+  & :is(.brand, .archive-brand) { gap: var(--sp-2); }
   & :is(.burger, .audio) svg { width: var(--icon-action); height: var(--icon-action); }
   @media (width < 900px) {
     & :is(.burger, #goHome) {
@@ -102,6 +103,11 @@
       }
     }
   }
+}
+
+/* A divisória ocupa toda a largura, como no início, sem alargar o conteúdo. */
+#archive .archive-masthead {
+  border-image: linear-gradient(var(--line-soft) 0 0) 0 0 1 / 0 0 var(--bw) / 0 100vw;
 }
 
 /* No desktop, a navegação acompanha as bordas da janela. A grade de fichas
@@ -157,7 +163,7 @@
     flex: none;
     border-radius: 50%;
     background: var(--row);
-    & svg { width: 20px; height: 20px; }
+    & svg { width: 20px; height: 20px; color: inherit; }
   }
   & .txt { flex: 1; min-width: 0; text-align: start; overflow-wrap: anywhere; }
   & > svg { flex: none; width: 16px; height: 16px; color: var(--muted); opacity: .78; }

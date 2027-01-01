@@ -1049,12 +1049,6 @@
     gap: var(--sp-1);
   }
 }
-@media (pointer: coarse), (max-width: 699px) {
-  /* A área de toque de 44px se estende 6px além do último botão de 32px. */
-  .stage > header .hdr-tools {
-    margin-inline-end: 6px;
-  }
-}
 @media (min-width: 550px) and (max-height: 560px) and (orientation: landscape) {
   .stage[data-view="single"] #app .attribute-space {
     container-type: size;

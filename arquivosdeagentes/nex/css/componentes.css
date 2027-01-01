@@ -154,7 +154,7 @@
     --sheet-fallback: 100vh;
     height: var(--visible-height, var(--sheet-fallback));
     position: fixed;
-    inset: 0 0 auto;
+    inset: var(--visible-top, 0px) 0 auto;
     padding: max(10px, env(safe-area-inset-top)) max(var(--inset), env(safe-area-inset-right))
       max(10px, env(safe-area-inset-bottom)) max(var(--inset), env(safe-area-inset-left));
     gap: var(--space);
@@ -3915,4 +3915,36 @@
   .stage > header .hdr-tools > [data-a="fullscreen"] {
     order: 4;
   }
+}
+
+/* O teclado pode ocupar a maior parte de uma tela deitada. */
+:root[data-teclado] :is(#portal #panel:not(.side), #op-account-dialog, #dlg, #cpDlg)[open] {
+  max-height: var(--visible-height);
+  @media (min-width: 601px) {
+    inset-block: var(--visible-top) var(--keyboard-inset);
+    margin-block: auto;
+  }
+}
+:root[data-teclado] #dlg .dlg-body {
+  scroll-padding-block: var(--sp-2);
+}
+:root[data-teclado] #dlg .an-editor {
+  min-height: min(120px, 35dvh, calc(var(--visible-height) * .4));
+  max-height: min(45dvh, calc(var(--visible-height) * .4));
+}
+:root[data-teclado="curto"] {
+  & .stage[data-view="single"]:not(.immersive) {
+    grid-template-rows: auto minmax(0, 1fr);
+    & > header { display: none; }
+  }
+  /* Em vez de comprimir o formulário entre duas barras fixas, rolar o conjunto. */
+  & #dlg[open] { overflow-y: auto; overscroll-behavior: contain; }
+  & #dlg .dlg-body { flex: none; overflow: visible; }
+  & #dlg :is(.dlg-head, .dlg-foot) { position: relative; inset-block: auto; }
+  & :is(#portal #panel, #op-account-dialog) .window-heading { position: relative; }
+  & :is(#portal #panel, #op-account-dialog, #dlg) { scroll-padding-block: var(--sp-2); }
+}
+
+:root[data-teclado] #archive {
+  inset-block: var(--visible-top) var(--keyboard-inset);
 }

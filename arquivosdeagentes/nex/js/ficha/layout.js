@@ -76,20 +76,54 @@ function montarLayoutFicha({ estado, util, seletores, fundos }) {
   let ajustePendente = null;
   let layoutPendente = false;
 
+  let larguraBase = innerWidth;
+  let alturaBase = innerHeight;
+  let alturaAnterior = 0;
+  let focoPendente = false;
+
+  function campoAtivo() {
+    const campo = document.activeElement;
+    return campo?.matches('input:not([readonly], [type="range"], [type="checkbox"], [type="radio"], [type="file"], [type="button"], [type="submit"], [type="color"]), textarea:not([readonly]), [contenteditable="true"]') ? campo : null;
+  }
+
   function ajustarAltura() {
     if (!util.buscar(".stage")) return;
     const estilo = document.documentElement.style;
     if (!viewport || Math.abs(viewport.scale - 1) > 0.01 || viewport.height < 1) {
+      document.documentElement.removeAttribute("data-teclado");
+      alturaAnterior = 0;
       estilo.removeProperty("--visible-top");
       estilo.removeProperty("--visible-height");
       estilo.removeProperty("--keyboard-inset");
       return;
     }
     const { height, offsetTop } = viewport;
+    // Alguns navegadores reduzem a janela inteira, outros só a área visível.
+    const campo = campoAtivo();
+    if (innerWidth !== larguraBase || !campo || innerHeight > alturaBase) {
+      larguraBase = innerWidth;
+      alturaBase = innerHeight;
+    }
+    const aberto = innerHeight - height > 80 ||
+      (campo && matchMedia("(pointer: coarse)").matches && alturaBase - height > 80);
+    const raiz = document.documentElement;
+    const modo = aberto ? (height < 260 ? "curto" : "aberto") : null;
+    const mudou = raiz.getAttribute("data-teclado") !== modo;
+    if (mudou) {
+      if (modo) raiz.setAttribute("data-teclado", modo);
+      else raiz.removeAttribute("data-teclado");
+    }
     const teclado = Math.max(0, innerHeight - height - offsetTop);
     ajustarPropriedade(estilo, "--visible-top", Math.round(offsetTop) + "px");
     ajustarPropriedade(estilo, "--keyboard-inset", Math.round(teclado) + "px");
     ajustarPropriedade(estilo, "--visible-height", Math.floor(height) + "px");
+    // Não disputar a rolagem manual quando só o deslocamento da tela muda.
+    if (campo && aberto && (mudou || focoPendente || alturaAnterior !== height)) {
+      const alvo = campo.closest(".res-row, .sk-row") || campo;
+      alvo.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+    }
+    alturaAnterior = height;
+    focoPendente = false;
   }
   function ajustarPropriedade(estilo, nome, valor) {
     if (estilo.getPropertyValue(nome) !== valor) estilo.setProperty(nome, valor);
@@ -115,6 +149,12 @@ function montarLayoutFicha({ estado, util, seletores, fundos }) {
     if (seletores.aberto != null) seletores.fechar();
     agendarAjuste();
   }
+  document.addEventListener("focusin", () => {
+    if (!campoAtivo()) return;
+    focoPendente = true;
+    agendarAjuste();
+  });
+  document.addEventListener("focusout", agendarAjuste);
   viewport?.addEventListener("resize", agendarAjuste);
   viewport?.addEventListener("scroll", agendarAjuste, { passive: true });
   window.addEventListener("orientationchange", agendarAjuste);

@@ -354,10 +354,10 @@
   :is(#app .col-mid, #dlg .pf .pf-pericias) {
     & .sub-tabs-sk {
       height: auto;
-      min-height: max-content;
+      min-height: var(--h-action);
       max-height: none;
       flex-shrink: 0;
-      align-self: start;
+      align-self: stretch;
       & button {
         height: auto;
         min-height: max-content;
@@ -426,6 +426,14 @@
 /* Deitado, a coluna automática precisa medir os botões do cabeçalho. */
 @media (min-width: 550px) and (orientation: landscape) and (max-height: 560px) {
   .stage[data-view="single"] > header { container-type: normal; }
+}
+/* O último rótulo é mais comprido que os demais e pode precisar de duas linhas. */
+.stage[data-view="single"]:not(.immersive) #pnav button > .ra:not(.rotulo-aba) {
+  display: flex;
+  flex-wrap: wrap;
+  height: auto;
+  max-height: none;
+  line-height: 1.15;
 }
 @container faixa (width < 17em) {
   .stage #pnav button {
