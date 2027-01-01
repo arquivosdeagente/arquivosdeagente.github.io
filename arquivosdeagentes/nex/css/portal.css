@@ -105,6 +105,44 @@
   }
 }
 
+/* A marca e os controles laterais mantêm a mesma posição nas duas páginas. */
+@media (width <= 740px) {
+  #portal footer .links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    & :is(button, a) { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+  }
+  #archive .archive-masthead { min-height: calc(62px + var(--bw)); }
+  @media (orientation: landscape) and (width >= 540px) and (height <= 480px) {
+    #archive .archive-masthead { min-height: calc(56px + var(--bw)); }
+  }
+  #portal header .wrap, #archive .archive-masthead {
+    --controle-lateral: min(60px, var(--lateral, 60px));
+    &:has(.profile) { --controle-lateral: 44px; }
+    & :is(.burger, #goHome, #identity [data-route="account"], #op-account-open):not(.profile) {
+      width: var(--controle-lateral);
+      min-width: var(--controle-lateral);
+    }
+  }
+}
+@media (740px < width < 900px) {
+  #archive .archive-masthead {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--sp-3);
+    & .archive-brand { justify-self: start; text-align: left; }
+    & .archive-brand .arq-sym { display: block; }
+  }
+}
+@media (900px <= width <= 1250px) {
+  #portal header .wrap {
+    & .brand { order: -1; margin-right: auto; }
+    & .tools { margin-left: 0; }
+  }
+  #portal header .wrap .brand strong, #archive .archive-masthead .archive-brand strong {
+    font: var(--font-brand);
+    @media (width < 1050px) { font-size: calc(16px * var(--txt, 1)); }
+  }
+}
+
 /* A divisória ocupa toda a largura, como no início, sem alargar o conteúdo. */
 #archive .archive-masthead {
   border-image: linear-gradient(var(--line-soft) 0 0) 0 0 1 / 0 0 var(--bw) / 0 100vw;
@@ -358,7 +396,8 @@
 }
 #portal .shortcuts { gap: var(--sp-3); }
 @media (width < 900px) {
-  #portal .shortcuts { gap: var(--sp-2); }
+  #portal .shortcuts { gap: var(--sp-2); padding-block: 0; grid-auto-rows: 1fr; }
+  #portal section.hero .ctas { gap: var(--sp-2); max-width: 480px; }
 }
 #portal #bulletins {
   margin-block: var(--sp-6);
@@ -487,8 +526,12 @@
   border-radius: var(--r-action);
   letter-spacing: normal;
 }
-@container arquivo (width < 365px) {
-  #archive .archive-actions :is(button, summary) { font-size: calc(13px * var(--txt, 1)); }
+#archive .archive-actions :is(.archive-primary, #archiveTools summary) {
+  font: var(--font-action);
+  @container arquivo (width < 365px) {
+    font-size: calc(13px * var(--txt, 1));
+    padding-inline: var(--sp-1);
+  }
 }
 @media (orientation: landscape) and (max-height: 480px) {
   #portal .hero .ctas { margin-block-start: var(--sp-4); }
@@ -500,8 +543,8 @@
     padding: 14px 0 22px;
     & .hero-emblem { width: 42px; height: 42px; margin-bottom: 10px; }
     & h1 { max-width: 100%; font-size: calc(clamp(28px, 5.5vw, 42px) * var(--txt, 1)); }
-    & p { margin: 10px 0 16px; font-size: calc(15px * var(--txt, 1)); line-height: 1.4; }
-    & .ctas { width: min(100%, 460px); max-width: none; }
+    & p { margin: 10px 0 0; font-size: calc(15px * var(--txt, 1)); line-height: 1.4; }
+    & .ctas { width: min(100%, 480px); max-width: none; }
     & .ctas button { flex: 1; min-width: 0; min-height: 46px; padding-inline: 8px; }
   }
 }
@@ -512,6 +555,19 @@
     padding-inline: 0;
     font-size: clamp(12px, 3.6vw, 14px);
   }
+}
+
+@media (width < 359px) {
+  #archive .archive-search #agentSearch {
+    padding-inline-end: var(--sp-2);
+    &::placeholder { font-size: calc(14px * var(--txt, 1)); }
+  }
+}
+
+@media (width < 316px) {
+  #archive .archive-search svg { display: none; }
+  #archive .archive-search { --search-inset: var(--sp-2); }
+  #archive .archive-search #agentSearch:placeholder-shown::-webkit-search-cancel-button { display: none; }
 }
 
 /* A barra de navegação usa o mesmo trilho das abas da ficha. */

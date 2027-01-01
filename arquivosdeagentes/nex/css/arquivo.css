@@ -833,7 +833,7 @@
     white-space: normal;
   }
   & .archive-dropdown {
-    width: 100%;
+    width: max(100%, min(230px, 100cqw));
     min-width: 0;
     transform-origin: top center;
   }
@@ -843,15 +843,16 @@
     & .archive-dropdown button { gap: 12px; padding-inline: 12px; }
   }
   & .archive-actions .archive-primary { container: criar-agente / inline-size; }
-  @container criar-agente (width < 155px) {
+  @container criar-agente (width < 11.8em) {
     & .archive-actions .archive-primary svg { display: none; }
   }
-  @container arquivo (width < 335px) {
-    & .archive-actions { grid-template-columns: minmax(0, 1fr) auto; }
+  @container arquivo (width < 280px) {
+    & .archive-actions { grid-template-columns: minmax(0, 1fr); }
+    & #archiveGrid .agent-entry .agent-identity { --retrato: 44px; column-gap: 5px; }
   }
   /* O arquivo vazio usa as mesmas margens e ações da lista. */
   & .archive-cover:has(.archive-actions[hidden]), & #archiveStart {
-    width: min(100%, 370px);
+    width: min(100%, 480px);
     margin-inline: auto;
     @container arquivo (min-width: 510px) { width: min(100%, 755px); }
   }
@@ -918,10 +919,9 @@
 
   /* A busca acompanha a largura da grade. A última linha mantém o tamanho das demais. */
   & .archive-library, & .archive-cover:has(.archive-actions:not([hidden])) {
-    max-width: 370px;
+    max-width: 480px;
     margin-inline: auto;
-    @container arquivo (min-width: 655px) { max-width: 755px; }
-    @container arquivo (min-width: 990px) { max-width: 1140px; }
+    @container arquivo (min-width: 655px) { max-width: 1140px; }
   }
   & .archive-library {
     --colunas: 1;
@@ -1055,7 +1055,7 @@
   & #archiveNotice:empty { display: none; }
   & :where(#archiveGrid) .archive-empty button { margin: 12px auto 0; }
   @container arquivo (width < 655px) {
-    & .archive-actions { max-width: 370px; margin-top: 4px; }
+    & .archive-actions { max-width: 480px; }
     & #archiveTools { position: static; }
     & .archive-cover { gap: var(--sp-2); padding-block: var(--sp-4) var(--sp-1); }
     & #archiveFilters {
@@ -1071,7 +1071,7 @@
   & #archiveCount:empty { display: none; }
   & .archive-cover:has(.archive-actions:not([hidden])) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(22rem, 44%);
+    grid-template-columns: minmax(0, 1fr) minmax(370px, 44%);
     gap: var(--sp-2) var(--sp-4);
     padding-block: 24px var(--sp-2);
     text-align: left;
@@ -1086,9 +1086,6 @@
       justify-self: end;
       margin: 0;
       max-width: 430px;
-      @container arquivo (min-width: 850px) {
-        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-      }
     }
     @container arquivo (width < 850px) {
       display: flex;
@@ -1097,6 +1094,10 @@
       align-items: center;
       padding-block: var(--sp-4) 0;
       & .archive-actions { max-width: none; width: 100%; }
+      @container arquivo (width < 655px) {
+        row-gap: var(--sp-3);
+        margin-bottom: var(--sp-3);
+      }
     }
   }
   /* Em paisagem, deixa a busca e a primeira linha de fichas mais próximas. */
@@ -1171,6 +1172,13 @@
   width: 100%;
   margin: 0;
   padding: 0;
+  /* Uma linha incompleta fica centralizada sem alterar a ordem de uma grade maior. */
+  @container arquivo (min-width: 655px) {
+    &:not(:has(> .agent-entry ~ .agent-entry)) { justify-content: center; }
+  }
+  @container arquivo (min-width: 990px) {
+    &:not(:has(> .agent-entry ~ .agent-entry ~ .agent-entry)) { justify-content: center; }
+  }
   & .archive-empty { width: 100%; }
   & .agent-entry {
     display: flex;
