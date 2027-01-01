@@ -511,6 +511,23 @@
   letter-spacing: 0.02em;
   white-space: normal;
 }
+/* Quando as três versões não cabem, mantenha o nome inteiro ao lado do valor. */
+@container actions (width < 21.5em) {
+  #app .col-right .rit-card.xp-card .xp-pad :is(.rit-rolls, .cast-grid):has(> :nth-child(3)) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-flow: row;
+    & > :is(.roll-col, .use-btn) {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-2);
+      padding-inline: var(--sp-3);
+      min-height: var(--h-action);
+      & > span { order: -1; }
+    }
+  }
+}
 #app .rit-card.xp-card > .rit-drawer.xp-body {
   display: grid;
 }
@@ -702,7 +719,7 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
   }
   &:focus-within { border-color: var(--accent-hi); }
 }
-@container actions (width < 340px) {
+@container actions (width < 320px) or (width < 24em) {
   #app .col-right .rit-top .rit-search {
     padding-inline: var(--sp-2);
     gap: var(--sp-1);
