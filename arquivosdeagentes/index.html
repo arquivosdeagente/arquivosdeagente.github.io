@@ -17,16 +17,59 @@
     <meta name="referrer" content="no-referrer" />
     <script defer src="nex/js/ficha/interface.js?v=20261231-195"></script>
     <script defer src="nex/js/tenebres.js?v=20261231-195"></script>
-    <script defer src="nex/js/portal.js?v=20261231-195"></script>
+    <script defer src="nex/js/portal.js?v=20270101-199"></script>
     <script defer src="backup-config.js"></script>
     <script defer src="nex/js/validacao.js"></script>
     <script defer src="nex/js/senha.js?v=20261224-4"></script>
-    <script defer fetchpriority="high" src="nex/js/inicio.js?v=20270101-198"></script>
+    <script defer fetchpriority="high" src="nex/js/inicio.js?v=20270101-199"></script>
     <style>
-      /* Reservar o desenho do portal antes de receber as folhas externas. */
-      #esqueleto { display: none; }
-      .loading-archive #esqueleto {
+      /* O primeiro quadro também funciona antes de chegarem as folhas externas. */
+      .prev-base {
+        --prev-fundo: var(--bg-card, #101010);
+        --prev-barra: color-mix(in srgb, var(--text, #f5f5f5) 14%, var(--prev-fundo));
+        --prev-fraca: color-mix(in srgb, var(--text, #f5f5f5) 8%, var(--prev-fundo));
+        --prev-linha: 1px solid var(--line, #303030);
+      }
+      .prev-base * { box-sizing: border-box; }
+      :where(.prev-base) i {
         display: block;
+        height: 12px;
+        border-radius: 4px;
+        background: var(--prev-barra);
+      }
+      .prev-base .prev-foto { width: 100%; height: auto; aspect-ratio: 1; border-radius: 50%; }
+      .prev-base .prev-atalho {
+        display: grid;
+        align-content: center;
+        grid-template-columns: var(--prev-icone, 44px) 1fr;
+        gap: 7px 12px;
+        padding: 0 12px;
+        height: 70px;
+        background: var(--prev-fundo);
+        border: var(--prev-linha);
+        border-radius: var(--r-card, 12px);
+      }
+      .prev-atalho .prev-foto { grid-row: span 2; align-self: center; }
+      .prev-atalho i:nth-child(2) { width: 48%; align-self: end; }
+      .prev-atalho i:last-child { width: 76%; height: 9px; background: var(--prev-fraca); }
+      @media (min-width: 1100px) {
+        .prev-base .prev-atalho { padding-inline: 16px; height: 76px; }
+      }
+      @media (max-height: 480px) { .prev-base .prev-atalho { height: 67px; } }
+      #esqueleto { display: none; opacity: 0; }
+      @media (prefers-reduced-motion: no-preference) {
+        html:not(.loading-archive, [data-sem-efeitos]) body:not(.nex-still) #esqueleto {
+          transition: opacity 180ms ease-out, display 180ms allow-discrete;
+        }
+        ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) {
+          animation-duration: 180ms;
+          animation-timing-function: ease-out;
+          pointer-events: none;
+        }
+      }
+      html:not(.loading-archive) #esqueleto a { display: none; }
+      .loading-archive #esqueleto { display: block; opacity: 1; }
+      #esqueleto {
         visibility: visible;
         position: fixed;
         inset: 0;
@@ -35,96 +78,88 @@
         overflow: hidden;
         background: #000;
         pointer-events: none;
-        --barra: #242424;
-        --largura: min(100% - 36px, 1140px);
-        --selo: 56px;
-        --titulo: clamp(32px, 5vw, 54px);
-        --espaco: 24px;
+        --largura: min(100% - 48px, 1140px);
+        --selo: 72px;
+        --titulo: clamp(44px, 4.5vw, 62px);
+        --entrelinha: clamp(22.5px, 2.25vw, 25.5px);
       }
-      #esqueleto * { box-sizing: border-box; }
-      :where(#esqueleto) i { display: block; background: var(--barra); border-radius: 6px; }
       .prev-topo {
         display: flex;
         justify-content: space-between;
         align-items: center;
         height: 63px;
         padding: 0 2.5%;
-        border-bottom: 1px solid #222;
+        border-bottom: var(--prev-linha);
         background: #080808;
       }
-      .prev-topo i { width: 17%; height: 28px; }
-      .prev-topo i:nth-child(2) { width: 29%; height: 40px; }
+      .prev-topo i { width: min(17%, 200px); height: 28px; }
+      .prev-topo i:nth-child(2) { width: min(38%, 390px); height: 44px; border-radius: 12px; }
       .prev-capa {
         display: grid;
         justify-items: center;
-        width: min(100% - 36px, 480px);
+        width: var(--largura);
         margin: auto;
         padding: clamp(36px, 8dvh, 92px) 0 clamp(28px, 5dvh, 56px);
-        background: radial-gradient(ellipse closest-side at 50% 25%, #111, transparent);
+        background: radial-gradient(ellipse 60% 55% at 50% 30%, #111, transparent 70%);
       }
       #esqueleto .prev-selo { width: var(--selo); height: var(--selo); border-radius: 50%; }
-      .prev-titulo { width: min(95%, 6.4em); font-size: var(--titulo); margin: 16px 0; }
-      .prev-titulo i { height: .76em; margin: .16em auto; }
-      .prev-titulo i + i { width: 54%; margin-top: .32em; }
-      .prev-texto { width: min(94%, 356px); display: grid; gap: 14px; padding: 7px 0; }
-      .prev-texto i { height: 11px; }
-      .prev-texto i:nth-child(2) { margin: 0 6%; }
-      .prev-acoes, .prev-cards { display: grid; gap: 8px; }
-      .prev-acoes { width: 100%; grid-template-columns: 1fr 1fr; margin-top: var(--espaco); }
-      .prev-acoes i { height: 44px; }
-      #esqueleto .prev-acoes i:first-child { background: #363636; }
+      .prev-titulo { width: min(94%, 10em); font-size: var(--titulo); margin: 20px 0 16px; }
+      .prev-titulo i { height: .72em; margin: .18em auto; }
+      .prev-titulo i + i { display: none; width: 58%; margin-top: .36em; }
+      .prev-descricao { width: min(94%, 540px); display: grid; grid-auto-rows: var(--entrelinha); align-items: center; }
+      .prev-descricao i { height: 11px; background: var(--prev-fraca); }
+      .prev-descricao i:nth-child(2) { margin-inline: 6%; }
+      .prev-descricao i:nth-child(n+3) { display: none; }
+      .prev-acoes, .prev-cards { display: grid; gap: 12px; }
+      .prev-acoes { width: min(100%, 480px); grid-template-columns: 1fr 1fr; margin-top: clamp(20px, 2.8vh, 32px); }
+      .prev-acoes i { height: 48px; border-radius: 8px; }
+      .prev-acoes i:first-child { background: #444; }
       .prev-lista { width: var(--largura); margin: auto; }
-      .prev-lista > i { width: 154px; height: 16px; margin: 4px 0 15px; }
+      .prev-lista > i { width: 154px; height: 16px; margin: 3px 0 15px; }
       .prev-cards { grid-template-columns: repeat(3, 1fr); }
-      #esqueleto .prev-cards i {
-        display: grid;
-        align-content: center;
-        gap: 9px;
-        height: 68px;
-        padding-left: 57px;
-        border: 1px solid #242424;
-        border-radius: 12px;
-        background: linear-gradient(var(--barra),var(--barra)) 12px center / 34px 34px no-repeat #101010;
-      }
-      .prev-cards i::before, .prev-cards i::after {
-        content: "";
-        width: 44%;
-        height: 12px;
-        background: var(--barra);
-        border-radius: 4px;
-      }
-      .prev-cards i::after { width: 73%; height: 9px; background: #1d1d1d; }
-      #esqueleto .prev-cards i:last-child { display: none; }
-      @media (min-height: 760px) {
-        .loading-archive #esqueleto { --espaco: 32px; }
-      }
+      .prev-cards .prev-atalho:nth-child(n+4) { display: none; }
       @media (max-width: 899px) {
-        .loading-archive #esqueleto { --largura: min(100% - 36px, 480px); }
-        .prev-topo { padding: 0 5%; }
-        .prev-topo i { width: 13%; max-width: 54px; height: 42px; }
-        .prev-topo i:nth-child(2) { width: 44%; max-width: 144px; height: 26px; }
-        .prev-cards { grid-template-columns: 1fr; }
-        #esqueleto .prev-cards i:last-child { display: grid; }
+        .prev-topo { padding-inline: 5%; }
+        .prev-topo i { width: 44px; height: 44px; border-radius: 8px; }
+        .prev-topo i:nth-child(2) { width: min(46%, 170px); height: 30px; }
+        .prev-lista { max-width: 480px; }
+        .prev-cards { grid-template-columns: 1fr; gap: 8px; }
+        .prev-cards .prev-atalho:nth-child(n+4) { display: grid; }
       }
       @media (max-width: 740px) {
-        .loading-archive #esqueleto { --selo: 44px; }
+        #esqueleto {
+          --largura: min(100% - 36px, 492px);
+          --selo: 56px;
+          --titulo: clamp(32px, 9vw, 40px);
+          --entrelinha: 22.5px;
+        }
         .prev-capa { padding: 28px 0 24px; }
-        .prev-titulo { margin: 12px 0; }
-        .prev-texto { gap: 11px; padding: 9px 0; }
+        .prev-titulo { width: min(94%, 8.55em); margin-top: 12px; }
+        .prev-titulo i + i, .prev-descricao i:nth-child(3) { display: block; }
+        .prev-descricao { max-width: 340px; }
+        .prev-descricao i:nth-child(3) { margin-inline: 14%; }
       }
       @media (max-width: 539px) { .prev-acoes { grid-template-columns: 1fr; } }
-      @media (max-height: 480px), (max-width: 358px) {
-        .loading-archive #esqueleto { --espaco: 16px; }
-        .prev-capa { padding: 14px 0; }
-      }
       @media (max-width: 358px) {
-        .prev-texto { padding: 6px 0; }
-        .prev-texto::after { content: ""; height: 11px; background: var(--barra); border-radius: 6px; margin: 0 12%; }
+        #esqueleto { --largura: calc(100% - 28px); --selo: 44px; }
+        .prev-topo { height: 53px; }
+        .prev-capa { padding-block: clamp(12px, 2.8dvh, 20px); }
+        .prev-titulo { margin: 8px 0 12px; }
+        .prev-descricao i:last-child { display: block; margin-inline: 22%; }
+        .prev-acoes { gap: 8px; margin-top: 16px; }
+        .prev-lista > i { margin-bottom: 11px; }
       }
       @media (min-width: 540px) and (max-width: 960px) and (max-height: 480px) {
+        #esqueleto { --selo: 42px; --titulo: clamp(28px, 5.5vw, 42px); --entrelinha: 21px; }
         .prev-topo { height: 57px; }
-        .prev-titulo { width: min(95%, 11em); margin-bottom: 4px; }
-        #esqueleto .prev-titulo i + i { display: none; }
+        .prev-capa { padding: 14px 0 22px; }
+        .prev-titulo { width: min(95%, 10em); margin: 10px 0; }
+        .prev-titulo i + i { display: none; }
+        .prev-descricao { max-width: 378px; }
+        .prev-descricao i:nth-child(3) { display: block; margin-inline: 18%; }
+        .prev-acoes { max-width: 460px; margin-top: 32px; }
+        .prev-acoes i { height: 46px; }
+        .prev-cards { padding-top: 8px; }
       }
       #falha-inicio {
         position: fixed;
@@ -161,8 +196,25 @@
       }
       @keyframes oferecer-recarga { to { visibility: visible; } }
       @media (prefers-reduced-motion: no-preference) {
-        html:not([data-sem-efeitos]) #esqueleto > div { animation: pulso-inicial 1.6s .18s ease-in-out 2; }
-        @keyframes pulso-inicial { 50% { opacity: .62; } }
+        html:not([data-sem-efeitos]) #esqueleto > [aria-hidden="true"],
+        #portal:not(.still) .prev-base > [aria-hidden="true"] {
+          animation: pulso-inicial 1.6s .18s ease-in-out 2;
+        }
+        /* O reflexo cruza as barras no mesmo ritmo, sem iluminar o fundo. */
+        html:not([data-sem-efeitos]) #esqueleto i,
+        #portal:not(.still) .prev-base i {
+          background-image: linear-gradient(108deg, transparent 34%, #ffffff09 42%,
+            #ffffff24 50%, #ffffff09 58%, transparent 66%);
+          background-size: 175vw 100vh;
+          background-attachment: fixed;
+          background-repeat: no-repeat;
+          animation: brilho-previa 2.4s linear infinite;
+        }
+        @keyframes brilho-previa {
+          from { background-position: -156vw 0; }
+          86%, to { background-position: 81vw 0; }
+        }
+        @keyframes pulso-inicial { 50% { opacity: .68; } }
       }
     </style>
   </head>
@@ -171,42 +223,48 @@
       Não foi possível carregar o site. Verifique a conexão.
       <button type="button">Tentar novamente</button>
     </div>
-    <div id="esqueleto" role="status" aria-label="Carregando Arquivos de Agentes">
+    <div id="esqueleto" class="prev-base" role="status" aria-label="Carregando Arquivos de Agentes">
       <div aria-hidden="true">
         <div class="prev-topo"><i></i><i></i><i></i></div>
         <div class="prev-capa">
           <i class="prev-selo"></i>
           <div class="prev-titulo"><i></i><i></i></div>
-          <div class="prev-texto"><i></i><i></i><i></i></div>
+          <div class="prev-descricao"><i></i><i></i><i></i><i></i></div>
           <div class="prev-acoes"><i></i><i></i></div>
         </div>
         <div class="prev-lista">
           <i></i>
-          <div class="prev-cards"><i></i><i></i><i></i><i></i></div>
+          <div class="prev-cards">
+            <div class="prev-atalho"><i class="prev-foto"></i><i></i><i></i></div>
+            <div class="prev-atalho"><i class="prev-foto"></i><i></i><i></i></div>
+            <div class="prev-atalho"><i class="prev-foto"></i><i></i><i></i></div>
+            <div class="prev-atalho"><i class="prev-foto"></i><i></i><i></i></div>
+            <div class="prev-atalho"><i class="prev-foto"></i><i></i><i></i></div>
+          </div>
         </div>
       </div>
       <a href="">Recarregar página</a>
     </div>
     <link rel="stylesheet" href="nex/css/base.css?v=20261231-195" />
     <link rel="stylesheet" disabled data-ficha data-edicao href="nex/css/icones-ficha.css?v=20261231-186" />
-    <link rel="stylesheet" data-ficha href="nex/css/componentes.css?v=20261231-186" />
+    <link rel="stylesheet" data-ficha href="nex/css/componentes.css?v=20270101-199" />
     <link rel="stylesheet" data-ficha href="nex/css/inicio-conta.css?v=20261230-159" />
-    <link rel="stylesheet" data-ficha href="nex/css/janelas.css?v=20261229-152" />
-    <link rel="stylesheet" disabled data-ficha data-edicao href="nex/css/edicao.css?v=20261230-155" />
+    <link rel="stylesheet" data-ficha href="nex/css/janelas.css?v=20270101-199" />
+    <link rel="stylesheet" disabled data-ficha data-edicao href="nex/css/edicao.css?v=20270101-199" />
     <link rel="stylesheet" disabled data-ficha data-edicao href="nex/css/jogo.css?v=20261229-138" />
-    <link rel="stylesheet" data-ficha href="nex/css/interface.css?v=20261231-195" />
+    <link rel="stylesheet" data-ficha href="nex/css/interface.css?v=20270101-199" />
     <link rel="stylesheet" data-ficha href="nex/css/movimento.css?v=20261231-188" />
-    <link rel="stylesheet" disabled data-ficha data-edicao href="nex/css/ficha.css?v=20270101-197" />
+    <link rel="stylesheet" disabled data-ficha data-edicao href="nex/css/ficha.css?v=20270101-199" />
     <link rel="stylesheet" disabled data-ficha data-edicao href="nex/css/catalogos.css?v=20261229-138" />
     <link rel="stylesheet" data-ficha href="nex/css/controles.css?v=20270101-196" />
-    <link rel="stylesheet" disabled data-ficha data-edicao href="nex/css/arquivo.css?v=20270101-197" />
-    <link rel="stylesheet" disabled data-ficha data-edicao href="nex/css/primeira-ficha.css?v=20261231-181" />
-    <link rel="stylesheet" data-ficha href="nex/css/leitura.css?v=20261231-181" />
-    <link rel="stylesheet" data-ficha href="nex/css/portal.css?v=20270101-198" />
+    <link rel="stylesheet" disabled data-ficha data-edicao href="nex/css/arquivo.css?v=20270101-199" />
+    <link rel="stylesheet" disabled data-ficha data-edicao href="nex/css/primeira-ficha.css?v=20270101-199" />
+    <link rel="stylesheet" data-ficha href="nex/css/leitura.css?v=20270101-199" />
+    <link rel="stylesheet" data-ficha href="nex/css/portal.css?v=20270101-199" />
     <link rel="stylesheet" data-ficha id="estiloCelular" href="nex/css/celular.css?v=20270101-197"
       media="(width < 359px), (pointer: coarse) and (max-width: 960px) and (height < 359px)" />
     <link rel="stylesheet" data-ficha href="nex/css/tenebres.css?v=20261228-103" />
-    <link rel="preload" as="script" href="nex/js/ficha.js?v=20270101-198" />
+    <link rel="preload" as="script" href="nex/js/ficha.js?v=20270101-199" />
     <svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none"><defs>
 <linearGradient id="nexMetal" x1="0" y1="0" x2="0.35" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#f8f7f4"/><stop offset="1" stop-color="#babbbf"/></linearGradient></defs></svg>
     <main id="portal"></main>

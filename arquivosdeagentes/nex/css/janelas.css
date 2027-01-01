@@ -947,13 +947,8 @@
     box-shadow: var(--hair);
   }
   #dlg .agent-menu-avatar {
-    display: grid;
-    place-items: center;
     width: 44px;
-    height: var(--h-action);
-    border-radius: 50%;
-    border: var(--bd-ctrl);
-    background: var(--avatar-bg) center/cover;
+    height: 44px;
   }
   #dlg .agent-menu-name {
     display: block;

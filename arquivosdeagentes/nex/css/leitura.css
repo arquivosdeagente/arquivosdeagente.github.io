@@ -4,7 +4,9 @@
   margin: 0 0 var(--sp-4);
   border: 0;
   text-align: left;
+  &:last-child { margin-block-end: 0; }
   & legend {
+    padding: 0;
     font: var(--font-section);
     color: var(--text);
     margin-bottom: var(--sp-2);
@@ -23,11 +25,17 @@
     color: var(--text);
     text-transform: none;
     letter-spacing: normal;
-    &:has(:checked) { border-color: color-mix(in srgb, var(--text) 42%, var(--line)); }
     @media (hover: hover) { &:hover { background: var(--bg-ctrl); } }
     &:has(:focus-visible) { outline: var(--focus-ring); outline-offset: 2px; }
   }
   & label + label { margin-top: var(--sp-2); }
+  & button[data-route="audio"] {
+    width: 100%;
+    margin: var(--sp-2) 0 0;
+    min-height: var(--h-action);
+    border-radius: var(--r-action);
+    font: var(--font-action);
+  }
   & strong { font: var(--font-action); }
   & small { text-transform: none; letter-spacing: normal; display: block; margin-top: var(--sp-1); font: var(--font-detail); color: var(--muted); }
   & input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--text); cursor: pointer; }

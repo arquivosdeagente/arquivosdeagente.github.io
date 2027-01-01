@@ -85,6 +85,15 @@ function iniciarPortal(cabecalho, carregar) {
     }
   }
 
+  // A ação é a mesma no portal e no arquivo, inclusive quando o botão muda de seção.
+  function opcaoImportacao(acao, descricao) {
+    const origem = arquivo.querySelector('button[data-a="' + acao + '"]');
+    const titulo = escapar(origem.getAttribute("aria-label"));
+    const simbolo = origem.querySelector("svg").outerHTML;
+    return botao(acao, `<span class="chip">${simbolo}</span>
+      <span class="txt"><b>${titulo}</b><small>${escapar(descricao)}</small></span>${icone("arrow")}`);
+  }
+
   const rotuloSom = () => audio ? "Desativar som ambiente" : "Ativar som ambiente";
   const conteudoSom = comIcone => (comIcone ? icone(audio ? "on" : "sound") : "") + rotuloSom();
   function atualizarSom() {
@@ -311,47 +320,85 @@ function iniciarPortal(cabecalho, carregar) {
     books: "Biblioteca", files: "Minhas Fichas", new: "Criar personagem", import: "Importar ficha",
     account: "Entrar", signup: "Criar conta", guia: "Como jogar", terms: "Termos de uso", privacy: "Política de privacidade", credits: "Créditos",
   };
+  const atalhoPrevio = '<div class="prev-atalho"><i class="prev-foto"></i><i></i><i></i></div>';
+  const recursosPrevios = '<div class="prev-recursos"><i></i><i></i><i></i></div>';
+
   function previaArquivo() {
-    const titulo = '<i class="prev-nome-arquivo"></i>';
-    // Enquanto o armazenamento responde, manter uma prévia estável e cancelável.
-    if (!apiFicha || apiFicha.arquivoPendente()) return titulo;
-    const total = apiFicha.agents().length;
-    if (!total) return titulo + `
+    const titulo = '<div class="prev-titulo-arquivo"><i></i><i></i></div>';
+    // A restauração pode trocar o arquivo local pelo da conta. Não antecipar o estado vazio.
+    const total = !apiFicha || apiFicha.arquivoPendente() ? null : apiFicha.agents().length;
+    if (total === 0) return `<div class="prev-vazio">${titulo}
       <div class="prev-primeira">
-        <i class="prev-foto"></i><i></i><i></i><i class="prev-acao"></i>
-        <i></i><i class="prev-acao"></i><i class="prev-acao"></i><i></i>
-      </div>`;
+        <div class="prev-criar"><i class="prev-foto"></i><i></i><i></i><i></i><i></i></div>
+        <div class="prev-importar"><i></i>${atalhoPrevio.repeat(3)}</div>
+      </div>
+    </div>`;
     const cartao = `<div class="prev-agente">
-      <div class="prev-identidade"><i class="prev-foto"></i><i></i><i></i><i></i></div>
-      <div class="prev-recursos"><i></i><i></i><i></i></div>
+      <div class="prev-identidade"><i class="prev-foto"></i><i></i><i></i><i></i><i></i></div>
+      ${recursosPrevios}
       <div class="prev-botoes"><i></i><i></i></div>
     </div>`;
-    // Duas linhas no desktop bastam para a área visível.
     return `<div class="prev-lista-arquivo">
-      <div class="prev-capa-arquivo">${titulo}<i></i><div class="prev-botoes"><i></i><i></i></div></div>
+      <div class="prev-capa-arquivo">${titulo}<div class="prev-botoes"><i></i><i></i></div></div>
       <div class="prev-busca"><i></i><i></i><i></i></div>
-      <div class="prev-grade">${cartao.repeat(Math.min(total, 6))}</div>
+      <div class="prev-grade">${cartao.repeat(Math.min(total ?? 3, 6))}</div>
     </div>`;
   }
-  function esqueleto(rota) {
-    if (rota === "files") return `<div class="prev-fichas prev-arquivo" role="status" aria-label="Carregando Minhas Fichas">
-      <div aria-hidden="true">${previaArquivo()}</div>
+
+  function previaEditor() {
+    const abas = '<i class="prev-abas"></i>';
+    return `<div class="prev-colunas">
+      <div class="prev-perfil">
+        ${abas}
+        <div class="prev-dados"><i class="prev-foto"></i><i></i><i></i><i></i><i></i></div>
+        <div class="prev-atributos"><div><i class="prev-foto"></i>${"<i></i>".repeat(5)}</div></div>
+        <i class="prev-defesa"></i>${recursosPrevios}
+      </div>
+      <div class="prev-pericias">${abas}<i></i>${'<div><i></i><i></i></div>'.repeat(16)}</div>
+      <div class="prev-combate">${abas}<i></i><div><i></i><i></i><i></i></div>
+        ${'<div class="prev-grupo"><i></i><i></i></div><i></i>'.repeat(2)}
+      </div>
     </div>`;
-    const texto = ["guia", "terms", "privacy", "credits"].includes(rota);
-    const tipo = texto ? "texto" : rota === "books" ? "livros" :
-      ["account", "signup"].includes(rota) ? "campos" : "fichas";
-    const linha = '<span><i></i><i></i></span>';
-    return `<span role="status" aria-label="Carregando ${titulos[rota]}" class="prev-painel prev-${tipo}">
-      <span aria-hidden="true"><i></i>${linha.repeat(rota === "new" || rota === "import" ? 2 : 3)}</span>
-    </span>`;
+  }
+
+  function esqueleto(rota, modo) {
+    const trecho = '<div class="prev-paragrafo"><i></i><i></i><i></i><i></i></div>';
+    let tipo, conteudo;
+    if (rota === "new" && modo === "guia") {
+      tipo = "prev-fichas prev-assistente";
+      conteudo = '<i></i><i></i><div class="prev-dados"><i class="prev-foto"></i><i></i><i></i></div>' +
+        '<div class="prev-botoes"><i></i><i></i></div>';
+    } else if (rota === "files" || rota === "new") {
+      tipo = rota === "files" ? "prev-fichas prev-arquivo" : "prev-fichas prev-editor";
+      conteudo = rota === "files" ? previaArquivo() : previaEditor();
+    } else if (rota === "books") {
+      tipo = "prev-painel prev-livros";
+      conteudo = `<div class="filters"><i></i><i></i></div><i></i>
+        <div class="prev-resultados">${'<div><i></i></div>'.repeat(12)}</div>`;
+    } else if (rota === "import") {
+      tipo = "prev-painel prev-opcoes";
+      conteudo = atalhoPrevio.repeat(2);
+    } else if (rota === "account" || rota === "signup") {
+      tipo = "prev-painel prev-campos";
+      conteudo = '<div><i></i><i></i></div>'.repeat(rota === "signup" ? 3 : 2) + '<i></i>';
+    } else {
+      const guia = rota === "guia";
+      tipo = "prev-painel prev-documento";
+      conteudo = (guia ? '<div class="prev-grupo"><i></i><i></i></div><div class="prev-progresso"></div>' : "") +
+        '<i></i>' + trecho.repeat(guia ? 2 : 3) +
+        (guia ? `<div class="prev-nota">${trecho}</div><i></i>` : "");
+    }
+    return `<div role="status" aria-label="Carregando ${titulos[rota]}" class="prev-base ${tipo}">
+      <div aria-hidden="true">${conteudo}</div>
+    </div>`;
   }
 
   // A ficha e o arquivo compartilham a área do portal durante a espera.
-  function preverFicha(rota) {
+  function preverFicha(rota, modo) {
     const previa = document.createElement("section");
     previa.className = "wrap previa-ficha";
     previa.dataset.destino = rota;
-    previa.innerHTML = esqueleto(rota);
+    previa.innerHTML = esqueleto(rota, modo);
     portal.querySelector("header").after(previa);
     portal.scrollTop = 0;
     const status = previa.querySelector("[role=status]");
@@ -369,6 +416,18 @@ function iniciarPortal(cabecalho, carregar) {
     acao?.removeAttribute("aria-busy");
     acao?.focus();
   });
+
+  // Só capturar uma transição quando a espera chegou a exibir uma prévia.
+  function revelarConteudo(previa, vigente, abrir) {
+    const trocar = () => {
+      const ativo = vigente();
+      previa?.remove();
+      if (ativo) abrir();
+    };
+    if (!previa || movimentoReduzido.matches || portal.classList.contains("still") ||
+        !document.startViewTransition || document.hidden) return trocar();
+    return document.startViewTransition(trocar).updateCallbackDone;
+  }
 
   // Um diálogo fechado, outro destino ou uma troca de conta cancela a navegação, não o cache.
   async function aguardar(tarefa, origem, rota, pedido) {
@@ -390,11 +449,16 @@ function iniciarPortal(cabecalho, carregar) {
         return;
       }
       abrirPainel(titulos[rota], esqueleto(rota));
+      if (rota === "books") painel.classList.add("library");
       ancora = painel.querySelector(".prev-painel");
     }, esperaVisual);
     try {
       await tarefa;
-      return vigente();
+      if (!vigente()) return false;
+      // A remoção passa para a mesma atualização visual que abre o destino.
+      const exibida = previa || (ancora !== origem ? ancora : null);
+      previa = null;
+      return { exibida, vigente };
     } catch (erro) {
       console.error(erro);
       if (vigente()) {
@@ -445,7 +509,7 @@ function iniciarPortal(cabecalho, carregar) {
       const timer = setTimeout(() => {
         if (!vigente()) return;
         janela.close();
-        previa = preverFicha("new");
+        previa = preverFicha("new", modo);
       }, esperaVisual);
       try {
         await apiFicha.prepararEdicao();
@@ -460,9 +524,11 @@ function iniciarPortal(cabecalho, carregar) {
         return;
       } finally {
         clearTimeout(timer);
-        previa?.remove();
+        if (!aguardando || !vigente()) previa?.remove();
       }
-      if (vigente() && !apiFicha.agents().length) apiFicha.newAgent(modo);
+      if (vigente()) return revelarConteudo(previa, vigente, () => {
+        if (!apiFicha.agents().length) apiFicha.newAgent(modo);
+      });
     }
     dialogos.escolherCriacao(() => escolher("guia"), () => escolher("livre"));
     // A escolha repete apenas os downloads que falharam.
@@ -488,24 +554,31 @@ function iniciarPortal(cabecalho, carregar) {
     const [rota, secao] = destino.split(":");
     portal.querySelector(".previa-ficha")?.remove();
     const pedido = ++navegacao;
+    let espera;
+    async function esperar(tarefa) {
+      const resultado = await aguardar(tarefa, origem, rota, pedido);
+      if (resultado?.exibida) espera = resultado;
+      return !!resultado;
+    }
+    const revelar = abrir => espera ? revelarConteudo(espera.exibida, espera.vigente, abrir) : abrir();
     if (!apiFicha && (rota === "account" || rota === "signup")) {
-      if (!await aguardar(pronto, origem, rota, pedido)) return;
+      if (!await esperar(pronto)) return;
     }
     if (rota === "new") {
       if (!apiFicha) {
         // Downloads e restauração local em paralelo.
         Promise.all([globalThis.nexCarregarCatalogo(), globalThis.nexCarregarEdicao()]).catch(() => {});
         const tarefa = pronto.then(() => apiFicha.primeiraCriacao() ? undefined : apiFicha.prepararEdicao());
-        if (!await aguardar(tarefa, origem, rota, pedido)) return;
+        if (!await esperar(tarefa)) return;
       }
-      if (apiFicha.primeiraCriacao()) return oferecerCriacao(pedido);
+      if (apiFicha.primeiraCriacao()) return revelar(() => oferecerCriacao(pedido));
     }
     if (rota === "guia" && !mostrarGuia) {
-      if (!await aguardar(carregar.guia(), origem, rota, pedido)) return;
+      if (!await esperar(carregar.guia())) return;
       mostrarGuia = criarGuia({ botao, icone }).mostrarGuia;
     }
     if (["privacy", "terms", "credits"].includes(rota) && !mostrarDocumento) {
-      if (!await aguardar(carregar.documentos(), origem, rota, pedido)) return;
+      if (!await esperar(carregar.documentos())) return;
       removeEventListener("hashchange", abrirLinkDireto);
       mostrarDocumento = prepararDocumentos({ painel, portal, abrir: abrirPainel });
     }
@@ -523,8 +596,12 @@ function iniciarPortal(cabecalho, carregar) {
       const tarefa = apiFicha ? preparar() : Promise.all([
         pronto, globalThis.nexCarregarCatalogo(), livros ? null : globalThis.nexCarregarEdicao(),
       ]).then(preparar);
-      if (tarefa && !await aguardar(tarefa, origem, rota, pedido)) return;
+      if (tarefa && !await esperar(tarefa)) return;
     }
+    return revelar(() => abrirDestino(rota, secao, evento));
+  };
+
+  function abrirDestino(rota, secao, evento) {
     if (rota === "new") {
       painel.close();
       return apiFicha.newAgent();
@@ -568,8 +645,8 @@ function iniciarPortal(cabecalho, carregar) {
       abrirPainel(
         "Importar ficha",
         '<div class="choice-list">' +
-          botao("slotimp", icone("import") + "Importar JSON") +
-          botao("arqimportar", icone("files") + "Importar por código") +
+          opcaoImportacao("slotimp", "Escolha um arquivo salvo.") +
+          opcaoImportacao("arqimportar", "Cole o código recebido.") +
           "</div>",
       );
     else if (rota === "settings")
@@ -602,7 +679,7 @@ function iniciarPortal(cabecalho, carregar) {
       painel.open &&
       painel.contains(evento.target) &&
       (evento.target.closest("button").innerHTML = conteudoSom(true));
-  };
+  }
   painel.onchange = ({ target }) => {
     if (target.id === "tema-tenebres" && !lema.salvar(target.checked)) {
       buscar("#tenebres-ajuda").textContent = "A alteração só vale nesta aba. O navegador bloqueou o salvamento.";

@@ -675,15 +675,16 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
   font: var(--font-detail);
   color: var(--muted);
   overflow-wrap: anywhere;
-  text-wrap: balance;
-  padding: var(--sp-1) 0 var(--sp-2);
+  text-wrap: pretty;
+  padding: 0 0 var(--sp-2);
 }
 /* Na ficha compacta, as ações de combate ficam visíveis sem rolagem. */
 @media (max-height: 560px), (max-height: 700px) and (max-width: 359px) {
   #app .com-inv .sec-hint { display: none; }
 }
 #app .col-right .rit-search {
-  background: var(--bg-ctrl);
+  gap: var(--sp-2);
+  background: var(--bg-field);
   padding-inline: var(--sp-3);
   & input { font: var(--field-font); letter-spacing: normal; }
   & > svg, & .rs-clear svg {
@@ -1210,10 +1211,19 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
 #app .com-inv .inv-load { padding-block: var(--sp-3); }
 #app .com-inv .combat-grip { gap: var(--sp-3); }
 
+/* A contagem vem depois da linha, como nos grupos do catálogo. */
 #app .col-right .sec-hd > i {
+  order: 1;
   flex: none;
+  text-align: center;
+  min-width: 1.6em;
+  padding: 2px var(--sp-1);
+  border-radius: 1em;
+  background: var(--row);
+  font: var(--font-compact-action);
   font-variant-numeric: tabular-nums;
-  color: var(--text);
+  letter-spacing: normal;
+  color: var(--muted);
 }
 
 /* A barra de quatro abas define o tamanho comum da navegação. */

@@ -16,16 +16,6 @@
     font: var(--font-brand);
     letter-spacing: normal;
   }
-  #app .avatar:has(.arq-sym):not(:focus-visible),
-  #archive .portrait:has(.arq-sym),
-  #dlg .agent-menu-avatar:has(.arq-sym) {
-    background: var(--portrait-face);
-  }
-  .avatar .arq-sym,
-  .agent-menu-avatar .arq-sym {
-    width: 56%;
-    height: 56%;
-  }
   :is(#archive, #portal) {
     --spread: min(100% - 48px, 1140px);
     --mast-height: 62px;
@@ -798,8 +788,7 @@
     touch-action: pan-y pinch-zoom;
   }
   @media (hover: hover) and (pointer: fine) {
-    .avatar:hover {
-      border-color: var(--accent-hi);
+    button.avatar:hover {
       transform: scale(1.02);
     }
   }
@@ -844,25 +833,43 @@
       height: 74px;
     }
   }
+  /* Uma única borda circular sobre o retrato, sem alterar o recorte da imagem. */
+  .avatar, .agent-menu-avatar {
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    box-shadow: none;
+    overflow: hidden;
+    background: var(--avatar-bg) center / cover no-repeat;
+    &:has(> .arq-sym) { background: var(--portrait-face); }
+    & > .arq-sym { width: 56%; height: 56%; }
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      border: 1px solid var(--accent-hi);
+      opacity: .42;
+      mask-image: linear-gradient(155deg, #000, #0005 65%, #0009);
+      pointer-events: none;
+      transition: opacity var(--motion-ui);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      &:is(button:hover, .agent-identity:hover .portrait)::after { opacity: .7; }
+    }
+  }
   .avatar {
     width: 102px;
     height: 102px;
     flex: none;
-    border-radius: 50%;
-    background: var(--avatar-bg) center/cover no-repeat;
-    border: var(--bd-ctrl);
-    box-shadow: var(--surface-line), var(--shadow-1);
-    display: grid;
-    place-items: center;
-    font-size: calc(11px * var(--txt, 1));
-    font-weight: 600;
-    letter-spacing: 0.5px;
-    color: rgba(255, 255, 255, 0.88);
-    position: relative;
-    overflow: hidden;
-    transition:
-      border-color var(--motion-ui),
-      transform var(--motion-ui);
+    transition: transform var(--motion-ui);
+  }
+  :root.leitura-contraste :is(.avatar, .agent-menu-avatar)::after {
+    mask-image: none;
+    opacity: 1;
   }
 
   .id-row-split {
@@ -2912,8 +2919,8 @@
     margin: 0 auto var(--sp-3);
     border-radius: 50%;
     background: var(--avatar-bg);
-    border: 2px solid rgba(255, 255, 255, 0.26);
-    box-shadow: var(--shadow-2);
+    border: 1px solid color-mix(in srgb, var(--accent-hi) 30%, transparent);
+    box-shadow: none;
     cursor: grab;
     touch-action: none;
   }
@@ -3865,19 +3872,6 @@
     content: "";
     position: absolute;
     inset: -8px 0;
-  }
-  .stage .avatar:has(> .arq-sym) {
-    border: var(--bd-soft);
-    box-shadow: none;
-    display: grid;
-    place-items: center;
-  }
-  .stage .avatar > .arq-sym {
-    width: 58%;
-    height: 58%;
-    margin: 0;
-    border: 0;
-    outline: 0;
   }
   #portal article small,
   #health,

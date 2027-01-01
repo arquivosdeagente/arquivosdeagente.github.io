@@ -466,13 +466,6 @@
   .stage #pnav {
     background: var(--bg-card);
   }
-  .stage .avatar:has(> .arq-sym)::before,
-  .stage .avatar:has(> .arq-sym)::after {
-    display: none;
-  }
-  .stage .avatar:has(> .arq-sym) {
-    outline: 0;
-  }
   #portal .shortcuts .tile::before,
   #portal .shortcuts .tile::after {
     display: none;
@@ -1264,8 +1257,6 @@
 @media (min-height: 481px) {
   #portal .hero p { margin-block: var(--sp-4) 28px; }
 }
-#portal .shortcuts .tile .txt b { font: var(--font-card-name); }
-#portal .shortcuts .tile .txt small { font: var(--font-detail); color: var(--muted); margin-top: 2px; text-wrap: balance; }
 #portal #panel :is(.choice-list, .guia.indice) button,
 #portal #panel.side button:not([data-route="close"]),
 #archive .archive-dropdown button,
@@ -1479,7 +1470,8 @@
 }
 
 /* Títulos de seção e linhas de consulta, como nas perícias da ficha. */
-#portal .wrap > h2, #portal #bulletins h2, #archive #archiveStart .first-import h2 {
+#portal .wrap > h2, #portal #bulletins h2, #archive #archiveStart .first-import h2,
+:is(#panel, #dlg) .leitura legend {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
@@ -1530,7 +1522,7 @@
   font: var(--font-catalog-name);
   &:is(:hover, :focus-visible) { background: var(--accent-soft); border-color: var(--line); }
 }
-#panel .choice-list button::after, #archiveStart .first-import button::after {
+#archiveStart .first-import button::after {
   content: "";
   margin-inline: auto var(--sp-1);
   width: 7px;

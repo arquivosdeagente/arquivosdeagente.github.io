@@ -638,16 +638,6 @@
     flex: 1;
     min-width: 0;
   }
-  #archive .agent-entry .portrait {
-    flex: none;
-    border: var(--bd-soft);
-    outline: 0;
-    box-shadow: none;
-  }
-  #archive .agent-entry .portrait::before,
-  #archive .agent-entry .portrait::after {
-    display: none;
-  }
   #archive .agent-entry .agent-level {
     border: 0;
     background: transparent;
@@ -853,7 +843,7 @@
     & .archive-dropdown button { gap: 12px; padding-inline: 12px; }
   }
   & .archive-actions .archive-primary { container: criar-agente / inline-size; }
-  @container criar-agente (width < 185px) {
+  @container criar-agente (width < 155px) {
     & .archive-actions .archive-primary svg { display: none; }
   }
   @container arquivo (width < 335px) {
@@ -961,6 +951,16 @@
     padding-inline: 10px;
     font-size: calc(14px * var(--txt, 1));
   }
+  & #archiveSort .csel-arrow {
+    font-size: 0;
+    width: 8px;
+    height: 8px;
+    border: solid currentColor;
+    border-width: 0 1px 1px 0;
+    rotate: 45deg;
+    margin: 0 var(--sp-1) var(--sp-1);
+  }
+  & #archiveSort .open .csel-arrow { margin-block: var(--sp-1) 0; }
   & #archiveFilter[aria-expanded="true"] { border-color: var(--accent-hi); }
   & #archiveFilters {
     display: grid;
