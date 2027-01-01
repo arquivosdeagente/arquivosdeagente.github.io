@@ -138,11 +138,11 @@ async function iniciarConta({ apiFicha, iconeConta, obterPerfil, acesso }) {
   function atualizarSincronia() {
     const indicador = document.getElementById("archiveSync");
     if (!indicador) return;
-    indicador.textContent = !contaAtiva ? "Neste navegador"
+    indicador.textContent = !contaAtiva ? ""
       : emConflito ? "Conta · Conflito de versões"
       : navigator.onLine === false ? "Conta · Sem conexão"
       : envioEmCurso ? "Conta · Sincronizando…"
-      : rascunho ? "Conta · Envio pendente" : "Conta · Sincronizada";
+      : rascunho ? "Conta · Envio pendente" : "";
   }
   window.addEventListener("offline", atualizarSincronia);
   window.addEventListener("online", atualizarSincronia);

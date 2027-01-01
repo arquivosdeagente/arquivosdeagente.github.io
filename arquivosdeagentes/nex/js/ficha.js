@@ -1,7 +1,7 @@
 // Ponto de entrada. As fábricas recebem somente os módulos que utilizam.
 // A ordem abaixo cria as dependências antes de registrar ações e abrir o arquivo.
 (() => {
-  const { cabecalho, conectar, obterPerfil, acesso, carregarFonteAbas } = globalThis.nexPortal;
+  const { cabecalho, conectar, obterPerfil, acesso, carregarFonteAbas, preverAbertura, revelarConteudo, esperaVisual } = globalThis.nexPortal;
   delete globalThis.nexPortal;
   const util = montarUtilFicha();
   const movimento = montarMovimentoFicha({ util });
@@ -89,28 +89,47 @@
     const pedido = ++pedidoArquivo;
     const conta = sessao.repositorio.accountScope;
     const aviso = util.buscar("#archiveNotice");
+    const posicao = arquivo.scrollTop;
+    const vigente = () => pedido === pedidoArquivo && !arquivo.hidden && !arquivo.inert &&
+      botao.isConnected && conta === sessao.repositorio.accountScope && !document.querySelector("dialog[open]");
+    let previa;
+    function cancelar(evento) {
+      if (evento.key !== "Escape" || !previa?.isConnected) return;
+      pedidoArquivo++;
+      previa.remove();
+      arquivo.scrollTop = posicao;
+      botao.focus({ preventScroll: true });
+      botao.removeAttribute("aria-busy");
+    }
     botao.setAttribute("aria-busy", "true");
     const timer = setTimeout(() => {
-      if (pedido === pedidoArquivo) aviso.textContent = "Preparando a ficha…";
-    }, 180);
+      if (!vigente() || botao.dataset.a !== "slotload") return;
+      previa = preverAbertura();
+      document.addEventListener("keydown", cancelar);
+    }, esperaVisual);
     try {
       await prepararEdicao();
-      if (pedido !== pedidoArquivo || arquivo.hidden || arquivo.inert || !botao.isConnected ||
-          conta !== sessao.repositorio.accountScope || document.querySelector("dialog[open]")) return;
+      clearTimeout(timer);
+      if (!vigente()) return;
       aviso.textContent = "";
-      botao.click();
+      await revelarConteudo(previa, vigente, () => botao.click());
     } catch {
-      if (pedido === pedidoArquivo) aviso.textContent = "Não foi possível abrir. Toque de novo para tentar.";
+      if (vigente()) {
+        previa?.remove();
+        arquivo.scrollTop = posicao;
+        aviso.textContent = "Não foi possível abrir. Toque de novo para tentar.";
+        botao.focus({ preventScroll: true });
+      }
     } finally {
       clearTimeout(timer);
-      if (aviso.textContent === "Preparando a ficha…" && pedido === pedidoArquivo) aviso.textContent = "";
+      document.removeEventListener("keydown", cancelar);
+      previa?.remove();
       botao.removeAttribute("aria-busy");
     }
   });
   util.buscar("#goHome").addEventListener("click", () => {
     pedidoArquivo++;
-    const aviso = util.buscar("#archiveNotice");
-    if (aviso.textContent === "Preparando a ficha…") aviso.textContent = "";
+    arquivo.querySelector(".prev-editor")?.remove();
   });
 
   function montarEdicao() {

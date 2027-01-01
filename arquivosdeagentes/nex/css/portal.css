@@ -685,7 +685,15 @@
     @container previa (min-width: 655px) { --colunas: 2; max-width: 755px; }
     @container previa (min-width: 990px) { --colunas: 3; max-width: 1140px; }
   }
-  & .prev-botoes, & .prev-busca { grid-template-columns: 1fr 1fr; }
+  & .prev-botoes { grid-template-columns: 1fr 1fr; }
+  & .prev-aviso {
+    width: 108px;
+    height: 1lh;
+    margin: 0 auto 12px;
+    font: var(--font-compact-action);
+    background: var(--prev-fraca);
+    clip-path: inset(2px 0 round 3px);
+  }
   & .prev-capa-arquivo {
     display: grid;
     align-items: center;
@@ -700,7 +708,7 @@
   }
   & .prev-busca {
     margin-bottom: var(--sp-3);
-    @container previa (width < 655px) { & i:first-child { grid-column: 1 / -1; } }
+    grid-template-columns: minmax(0, 1fr) 44px 44px;
     @container previa (min-width: 655px) { grid-template-columns: 1fr 110px 176px; margin-bottom: var(--sp-4); }
   }
   & .prev-grade { display: grid; grid-template-columns: repeat(var(--colunas), 1fr); gap: var(--sp-3); }
@@ -712,6 +720,7 @@
   }
   & .prev-identidade {
     display: grid;
+    min-height: 64px;
     grid-template-columns: clamp(58px, 16vw, 66px) 1fr 36px;
     align-items: center;
     gap: 4px var(--sp-3);
@@ -725,7 +734,7 @@
   @media (width < 359px) {
     & .prev-capa-arquivo { padding-block: var(--sp-2); }
     & .prev-busca { margin-bottom: var(--sp-2); }
-    & .prev-identidade { min-height: 62px; }
+    & .prev-identidade { min-height: 68px; }
     & .prev-agente { padding: var(--sp-2); gap: var(--sp-2); }
   }
   @media (orientation: landscape) and (max-height: 480px) {
@@ -743,14 +752,21 @@
       }
       & .prev-busca { margin-bottom: var(--sp-2); }
       & .prev-agente { padding: var(--sp-2); gap: var(--sp-2); }
-      & .prev-identidade { grid-template-columns: 48px 1fr 36px; }
+      & .prev-identidade { min-height: 60px; grid-template-columns: 48px 1fr 36px; }
       & .prev-recursos { gap: 3px; & i { height: 24px; } }
     }
   }
 }
 
 /* O editor ocupa uma, duas ou três colunas segundo a orientação da ficha. */
-#portal > .previa-ficha[data-destino="new"] {
+#archive .archive-shell > .prev-editor {
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  outline: none;
+  & ~ * { display: none !important; }
+}
+#archive .archive-shell:has(> .prev-editor) { padding-bottom: 0; }
+#portal > .previa-ficha:is([data-destino="new"], [data-destino="retomar"]) {
   width: 100%;
   padding: 0;
   --prev-cabecalho: 63px;
@@ -783,7 +799,7 @@
   display: grid;
   grid-template-columns: 1fr;
   gap: clamp(6px, 1.5vw, 22px);
-  height: calc(100dvh - var(--prev-cabecalho) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  height: calc(100dvh - var(--prev-cabecalho, 63px) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   padding: 4px clamp(10px, 3.6vw, 15px) 10px;
   overflow: hidden;
   & > div { display: grid; gap: var(--prev-gap); min-height: 0; }
@@ -806,7 +822,7 @@
     & > div { position: relative; width: min(94cqw, 98cqh, 300px); aspect-ratio: 1; }
     & i { position: absolute; width: 26%; height: auto; aspect-ratio: 1; background: var(--prev-fraca); }
     & .prev-foto { width: 32%; inset: 34%; background: var(--prev-barra); }
-    & i:not(:first-child) { clip-path: polygon(50% 0, 94% 25%, 94% 75%, 50% 100%, 6% 75%, 6% 25%); }
+    & i:not(:first-child) { clip-path: polygon(50% 0, 100% 30%, 100% 74%, 50% 100%, 0 74%, 0 30%); }
     & i:nth-child(2) { top: 0; left: 37%; }
     & i:nth-child(3) { top: 28%; left: 0; }
     & i:nth-child(4) { top: 28%; right: 0; }

@@ -216,7 +216,8 @@ function iniciarPortal(cabecalho, carregar) {
           ? "Comunicados indisponíveis."
           : "",
     ),
-      portal.classList.toggle("still", !!preferencias.still));
+      portal.classList.toggle("still", !!preferencias.still),
+      arquivo.classList.toggle("still", !!preferencias.still));
     lema.sincronizar();
   }
   function atualizarSessao({ detail }) {
@@ -342,8 +343,8 @@ function iniciarPortal(cabecalho, carregar) {
     const titulo = '<div class="prev-titulo-arquivo"><i></i><i></i></div>';
     // A restauração pode trocar o arquivo local pelo da conta. Não antecipar o estado vazio.
     const total = !apiFicha || !apiFicha.arquivoPendente || apiFicha.arquivoPendente() ? null : apiFicha.agents().length;
-    if (total === null) return titulo + '<div class="prev-busca"><i></i><i></i><i></i></div>';
-    if (total === 0) return `<div class="prev-vazio">${titulo}
+    const status = total !== null && buscar("#archiveSync").textContent ? '<i class="prev-aviso"></i>' : "";
+    if (total === 0) return `<div class="prev-vazio">${titulo}${status}
       <div class="prev-primeira">
         <div class="prev-criar"><i class="prev-foto"></i><i></i><i></i><i></i><i></i></div>
         <div class="prev-importar"><i></i>${atalhoPrevio.repeat(4)}</div>
@@ -356,8 +357,8 @@ function iniciarPortal(cabecalho, carregar) {
     </div>`;
     return `<div class="prev-lista-arquivo">
       <div class="prev-capa-arquivo">${titulo}<div class="prev-botoes"><i></i><i></i></div></div>
-      <div class="prev-busca"><i></i><i></i><i></i></div>
-      <div class="prev-grade">${cartao.repeat(Math.min(total, 6))}</div>
+      ${status}<div class="prev-busca"><i></i><i></i><i></i></div>
+      ${total === null ? "" : `<div class="prev-grade">${cartao.repeat(Math.min(total, 6))}</div>`}
     </div>`;
   }
 
@@ -732,5 +733,15 @@ function iniciarPortal(cabecalho, carregar) {
   } catch {
     revelarPortal();
   }
-  return { cabecalho, conectar, obterPerfil };
+  function preverAbertura() {
+    const cabecalho = arquivo.querySelector(".archive-masthead");
+    cabecalho.insertAdjacentHTML("afterend", esqueleto("retomar"));
+    const previa = cabecalho.nextElementSibling;
+    previa.style.setProperty("--prev-cabecalho", cabecalho.offsetHeight + "px");
+    arquivo.scrollTop = 0;
+    previa.tabIndex = -1;
+    previa.focus({ preventScroll: true });
+    return previa;
+  }
+  return { cabecalho, conectar, obterPerfil, preverAbertura, revelarConteudo, esperaVisual };
 }
