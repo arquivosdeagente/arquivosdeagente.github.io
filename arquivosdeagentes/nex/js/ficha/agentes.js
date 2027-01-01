@@ -511,7 +511,7 @@ function registrarRecuperacaoFicha({
     if (!id && conta) {
       const locais = apiFicha.fichasDoNavegador();
       if (locais.length) {
-        const navegador = grupo("Neste navegador");
+        const navegador = grupo("Fichas locais");
         for (const ficha of locais) opcao(navegador, ficha.personagem, "Copiar para esta conta", () => ficha);
       }
     }

@@ -68,6 +68,7 @@ async function iniciarConta({ apiFicha, iconeConta, obterPerfil, acesso }) {
   let rascunho = null;
   let emConflito = false;
   let envioEmCurso = null;
+  let falhaDeEnvio = false;
   let timerEnvio;
 
   // Acesso, manutenção programada e mensagens da conta.
@@ -141,8 +142,7 @@ async function iniciarConta({ apiFicha, iconeConta, obterPerfil, acesso }) {
     indicador.textContent = !contaAtiva ? ""
       : emConflito ? "Conta · Conflito de versões"
       : navigator.onLine === false ? "Conta · Sem conexão"
-      : envioEmCurso ? "Conta · Sincronizando…"
-      : rascunho ? "Conta · Envio pendente" : "";
+      : rascunho && falhaDeEnvio ? "Não foi possível enviar as alterações." : "";
   }
   window.addEventListener("offline", atualizarSincronia);
   window.addEventListener("online", atualizarSincronia);
@@ -205,6 +205,7 @@ async function iniciarConta({ apiFicha, iconeConta, obterPerfil, acesso }) {
   function voltarAoArquivoLocal() {
     if (!contaAtiva) return;
     contaAtiva = null;
+    falhaDeEnvio = false;
     rascunho = null;
     emConflito = false;
     versaoArquivo = 0;
@@ -325,6 +326,7 @@ async function iniciarConta({ apiFicha, iconeConta, obterPerfil, acesso }) {
         return;
       }
       if (!Number.isInteger(resposta?.version)) throw new Error("invalid save response");
+      falhaDeEnvio = false;
       arquivoConfirmado = documento;
       if (versaoArquivo !== resposta.version) guardarConfirmacao(idUsuario, resposta.version, documento);
       versaoArquivo = resposta.version;
@@ -335,6 +337,7 @@ async function iniciarConta({ apiFicha, iconeConta, obterPerfil, acesso }) {
       informar(rascunho ? "Salvando…" : "");
     } catch (erro) {
       if (geracaoInicial !== geracaoSessao) return;
+      falhaDeEnvio = true;
       registrarEvento("sync_error");
       informar(mensagemErro(erro) + " Suas alterações ainda não foram enviadas.");
     }
@@ -881,6 +884,7 @@ async function iniciarConta({ apiFicha, iconeConta, obterPerfil, acesso }) {
                 let arquivo = await consultarConta("read");
                 (exportarArquivo(apiFicha.snapshot(), "rascunho-da-conta.json"),
                   (rascunho = null),
+                  (falhaDeEnvio = false),
                   (emConflito = false),
                   (arquivoConfirmado = arquivo.document ? structuredClone(arquivo.document) : null),
                   (versaoArquivo = arquivo.version),

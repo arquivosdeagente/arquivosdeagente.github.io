@@ -15,19 +15,21 @@ function acompanharPublicacoes(arquivo) {
   const portal = document.querySelector("#portal");
   const noInicio = () => !portal.hidden && !portal.classList.contains("sobre-arquivo");
   let verificando = false;
-  async function verificar() {
+  async function verificar(renovarCache = false) {
     if (verificando || !noInicio() || document.hidden || !navigator.onLine) return;
     verificando = true;
     try {
-      const consulta = new URL("index.html", location.href);
-      consulta.searchParams.set("verificar", Math.floor(Date.now() / 60000));
+      // Revalidar a URL normal também atualiza a cópia usada na próxima abertura.
+      // Nunca enviar os parâmetros de autenticação na consulta de versão.
+      const consulta = new URL(renovarCache ? location.pathname : "index.html", location.href);
+      if (!renovarCache) consulta.searchParams.set("verificar", Math.floor(Date.now() / 60000));
       const resposta = await fetch(consulta, {
-        cache: "no-store", redirect: "error", signal: AbortSignal.timeout(10000),
+        cache: renovarCache ? "reload" : "no-store", redirect: "error", signal: AbortSignal.timeout(10000),
       });
       if (!resposta.ok) return;
       const html = await resposta.text();
       const publicada = html.match(/src=["']nex\/js\/inicio\.js\?v=(\d+-\d+)["']/)?.[1];
-      if (!publicada || publicada.localeCompare(atual, "pt-BR", { numeric: true }) <= 0) return;
+      if (!publicada || publicada === recebida || publicada.localeCompare(atual, "pt-BR", { numeric: true }) <= 0) return;
       if (!noInicio() || document.hidden || !navigator.onLine || document.querySelector('dialog[open], [aria-busy="true"]') ||
           document.activeElement?.matches('input, textarea, select, [contenteditable=true]') ||
           arquivo.editandoFicha() || arquivo.envioPendente?.()) return;
@@ -41,9 +43,16 @@ function acompanharPublicacoes(arquivo) {
       verificando = false;
     }
   }
+  const entrada = performance.getEntriesByType("navigation")[0];
+  if (recebida || entrada?.transferSize === 0 || entrada?.deliveryType === "cache") {
+    arquivo.ready.then(() => verificar(true));
+  }
+  window.addEventListener("pageshow", evento => {
+    if (evento.persisted) verificar(true);
+  });
   setInterval(verificar, 60000);
-  document.addEventListener("visibilitychange", verificar);
-  window.addEventListener("online", verificar);
+  document.addEventListener("visibilitychange", () => verificar());
+  window.addEventListener("online", () => verificar());
 }
 
 function iniciarPortal(cabecalho, carregar) {
@@ -610,7 +619,14 @@ function iniciarPortal(cabecalho, carregar) {
       });
     }
     if (rota === "files") {
-      const tarefa = Promise.all([globalThis.nexCarregarArquivo(), pronto.then(() => apiFicha.aguardarArquivo())]);
+      const restauracao = pronto.then(() => apiFicha.aguardarArquivo()).then(() => {
+        // A conta pode ficar pronta antes da folha de estilos e do módulo da lista.
+        const previa = portal.querySelector(".prev-arquivo > [aria-hidden]");
+        if (pedido === navegacao && previa && !previa.querySelector(".prev-grade, .prev-vazio")) {
+          previa.innerHTML = previaArquivo();
+        }
+      });
+      const tarefa = Promise.all([globalThis.nexCarregarArquivo(), restauracao]);
       if (!await esperar(tarefa)) return;
     }
     if (["new", "import", "books"].includes(rota)) {
