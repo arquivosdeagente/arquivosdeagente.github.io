@@ -72,8 +72,7 @@ function montarAgentesFicha({
       (criar.title = vazio ? "Gerenciar criações da biblioteca" : "Criar conteúdo na ficha ativa ou na biblioteca"),
       vazio
         ? (inicio.querySelector(".first-actions").append(botao("slotnew")),
-          inicio.querySelector(".first-import").append(botao("slotimp"), botao("arqimportar")),
-          inicio.append(criar))
+          inicio.querySelector(".first-import").append(botao("slotimp"), botao("arqimportar"), criar))
         : (util.buscar("#archive .archive-actions").prepend(botao("slotnew")),
           util.buscar("#archive .archive-dropdown").prepend(criar, botao("arqimportar"), botao("slotimp"))));
   }
@@ -159,7 +158,7 @@ function montarAgentesFicha({
     }
     if (!visivel || !quantidade) {
       grade.replaceChildren();
-      contador.replaceChildren();
+      contador.textContent = visivel ? "0 fichas" : "";
       contador.removeAttribute("aria-label");
       return;
     }

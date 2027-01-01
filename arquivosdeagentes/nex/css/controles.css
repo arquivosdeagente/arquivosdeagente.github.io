@@ -126,6 +126,11 @@
   min-height: var(--h-action);
   align-items: center;
   gap: var(--sp-2);
+  &::after { min-width: var(--sp-4); }
+  @container actions (max-width: 370px) {
+    gap: var(--sp-1);
+    & > span { letter-spacing: normal; }
+  }
   & > .sec-add {
     font: var(--font-compact-action);
     text-transform: none;

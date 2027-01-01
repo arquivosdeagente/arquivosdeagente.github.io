@@ -675,10 +675,8 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
   font: var(--font-detail);
   color: var(--muted);
   overflow-wrap: anywhere;
-  text-wrap: pretty;
-  padding: var(--sp-2) var(--sp-3);
-  border-inline-start: 2px solid var(--line);
-  background: linear-gradient(to right, var(--row), transparent);
+  text-wrap: balance;
+  padding: var(--sp-1) 0 var(--sp-2);
 }
 /* Na ficha compacta, as ações de combate ficam visíveis sem rolagem. */
 @media (max-height: 560px), (max-height: 700px) and (max-width: 359px) {
@@ -1055,6 +1053,14 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
   .stage #app .col-left .res-list { gap: 6px; }
 }
 #app .id-fields input:not(:focus) { text-overflow: ellipsis; }
+/* Em retrato o nome mantém a mesma escala ao entrar e sair da edição. */
+.stage[data-view="single"] #app .col-left .id-fields input {
+  font-size: max(16px, 14px * var(--txt, 1));
+}
+.stage #app .col-left .id-fields :is(input:focus, .csel-btn:focus-visible) {
+  background-color: var(--row);
+  border-bottom-color: var(--accent-hi);
+}
 /* Evita a ampliação automática ao editar no Safari móvel. */
 @supports (-webkit-touch-callout: none) {
   .stage #app .col-left .id-fields input:focus { font-size: max(16px, 14px * var(--txt, 1)); }

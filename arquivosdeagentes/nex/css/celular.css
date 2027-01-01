@@ -53,7 +53,7 @@
     gap: 10px;
     padding-block: 12px 0;
     margin-bottom: 10px;
-    & #archiveTitle { flex: none; max-width: 100%; }
+    & #archiveTitle { flex: 1 0 auto; max-width: 100%; }
     & .archive-actions { margin: 0; width: 100%; max-width: none; }
     @container arquivo (min-width: 655px) {
       display: grid;

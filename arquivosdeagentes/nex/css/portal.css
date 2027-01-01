@@ -153,15 +153,14 @@
     width: var(--h-ctrl);
     height: var(--h-ctrl);
     flex: none;
-    border-radius: var(--r-ctrl);
-    background: var(--bg-ctrl);
-    border: var(--bd-soft);
-    & svg { width: var(--icon-action); height: var(--icon-action); }
+    border-radius: 50%;
+    background: var(--row);
+    & svg { width: 20px; height: 20px; }
   }
   & .txt { min-width: 0; }
   & > svg { opacity: .78; }
   &:enabled:is(:hover, :focus-visible) {
-    & .chip { background-color: var(--accent-soft); border-color: var(--muted); }
+    & .chip { background-color: var(--tab-active-bg); color: var(--tab-active-fg); }
     & > svg { opacity: 1; color: var(--text); }
   }
   & .txt b { font: var(--font-section); }
@@ -169,7 +168,7 @@
     display: block;
     margin-top: var(--sp-1);
     font: var(--font-hint);
-    color: var(--card-copy);
+    color: color-mix(in srgb, var(--card-copy) 80%, var(--text));
     text-wrap: pretty;
   }
   @media (max-width: 359px) { gap: var(--sp-2); padding-inline: var(--sp-2); }
@@ -214,7 +213,8 @@
   border: var(--bd-soft);
   background: var(--bg-ctrl);
   border-radius: var(--r-action);
-  &:is(:hover, :focus-visible, [aria-expanded="true"]) { border-color: var(--accent-hi); }
+  &:is(:focus-visible, [aria-expanded="true"]) { border-color: var(--accent-hi); }
+  @media (hover: hover) { &:hover { border-color: var(--muted); } }
 }
 
 /* Campos do portal, da biblioteca e da conta. */
@@ -306,18 +306,44 @@
     content: "";
     position: absolute;
     inset: 0;
-    height: 136px;
+    height: clamp(96px, 17cqw, 120px);
     z-index: -1;
     pointer-events: none;
     background: linear-gradient(transparent, var(--text) 24% 76%, transparent);
     mask: url("diagrama.svg") center / 100% auto no-repeat;
     opacity: .36;
+    @media (max-height: 480px) and (orientation: landscape) { height: 66px; }
+  }
+}
+/* O diagrama acompanha o selo sem interferir no toque ou no modo Tenebres. */
+@media (forced-colors: none) and (min-height: 481px) {
+  :root:not(.leitura-contraste, .tenebres) #portal:not(.convergencia) .hero-selo::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    inset: 40% auto auto 50%;
+    translate: -50% -50%;
+    width: min(105vw, 900px);
+    height: clamp(108px, 21vw, 238px);
+    mask: url("diagrama.svg") center / 100% auto no-repeat;
+    background: linear-gradient(transparent, var(--accent-hi) 48%, transparent);
+    opacity: .58;
   }
 }
 #portal .hero p { margin-block-end: 0; }
+@media (min-width: 741px) and (min-height: 481px) {
+  #portal .hero .hero-emblem { width: 72px; height: 72px; margin-bottom: var(--sp-5); }
+  #portal .hero h1 { max-width: 100%; font-size: calc(clamp(44px, 4.5vw, 62px) * var(--txt, 1)); }
+  #portal .hero p { max-width: 54ch; }
+}
+@media (max-width: 740px) and (min-height: 600px) {
+  #portal .hero .hero-emblem { width: 56px; height: 56px; }
+  #portal .hero h1 { font-size: calc(clamp(32px, 9vw, 40px) * var(--txt, 1)); }
+}
 @media (min-height: 481px) {
   #portal .hero h1 { letter-spacing: -.025em; }
-  #portal .hero .ctas { margin-block-start: clamp(22px, 3.5vh, 32px); }
+  #portal .hero .ctas { margin-block-start: clamp(20px, 2.8vh, 32px); }
   #portal .hero .ctas button { min-height: 48px; }
   #portal .hero .ctas .primary { box-shadow: 0 3px 18px color-mix(in srgb, var(--text) 7%, transparent); }
 }

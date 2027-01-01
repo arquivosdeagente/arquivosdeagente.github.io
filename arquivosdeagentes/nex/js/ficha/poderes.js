@@ -506,7 +506,7 @@ function montarPoderesFicha({
                 .map((P) => `<div class="mg-grp" data-mg="${P}">${f[P]}</div>`)
                 .join(""),
               h = c.includes("hpow"),
-              A = h ? titulo("Habilidades e poderes", t || null, i) : titulo("Classe e trilha");
+              A = h ? titulo("Habilidades e poderes", t, i) : titulo("Classe e trilha");
             Q[g] = `<div class="cb-blk" data-blk="${g}">${A}${h ? u(m) : `${m}${f[g]}`}</div>`;
           } else
             c.includes(g) ||
@@ -514,7 +514,7 @@ function montarPoderesFicha({
                 ? (Q.hcls = `<div class="cb-blk" data-blk="hcls">${titulo("Habilidades de classe")}${r}</div>`)
                 : g === "htr"
                   ? (Q.htr = `<div class="cb-blk" data-blk="htr">${titulo("Progressão da trilha")}${s}</div>`)
-                  : (Q.hpow = `<div class="cb-blk" data-blk="hpow">${titulo("Habilidades e poderes", t || null, i)}${u("")}</div>`));
+                  : (Q.hpow = `<div class="cb-blk" data-blk="hpow">${titulo("Habilidades e poderes", t, i)}${u("")}</div>`));
       }),
       `<div class="panel-scroll cb-col" data-ord="habOrder" data-cnt="${Object.keys(Q).length}">${ordenarBlocos(e, "habOrder", Q)}</div>`
     );

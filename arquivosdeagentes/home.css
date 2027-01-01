@@ -237,7 +237,7 @@
 #portal .hero::before {
   content: '';
   width: calc(var(--seal) * .54);
-  background: url('./dev/ordem.png') center / contain no-repeat;
+  background: url('./nex/css/ordo.svg') center / contain no-repeat;
   opacity: 0.95;
 }
 #portal .hero .wrap {

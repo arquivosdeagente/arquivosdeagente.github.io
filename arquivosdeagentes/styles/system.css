@@ -46,7 +46,7 @@
   --icone-vida: url('../assets/vida.png');
   --icone-sanidade: url('../assets/sanidade.png');
   --icone-esforco: url('../assets/esforco.png');
-  --icone-ordem: url('../dev/ordem.png');
+  --icone-ordem: url('../nex/css/ordo.svg');
   text-size-adjust: 100%;
   -webkit-text-size-adjust: 100%;
   --bg: #000000;

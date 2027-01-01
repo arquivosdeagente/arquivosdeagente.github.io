@@ -47,10 +47,6 @@ function acompanharPublicacoes(arquivo) {
 }
 
 function iniciarPortal(cabecalho, carregar) {
-  const iconURL = getComputedStyle(document.documentElement).getPropertyValue("--icone-ordem").trim();
-  const iconMatch = iconURL.match(/^url\(["']?([^"')]+)["']?\)$/);
-  if (iconMatch) document.getElementById("icone-site").href = iconMatch[1];
-
   const { paginaInicial, icone, atualizarHtml, botao, escapar, menu: menuLateral } = cabecalho;
   const movimentoReduzido = matchMedia("(prefers-reduced-motion: reduce)");
   let apiFicha, dialogos, liberar;
