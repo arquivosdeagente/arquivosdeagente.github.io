@@ -397,11 +397,8 @@
 #portal .shortcuts {
   gap: var(--sp-3);
   & a.tile { color: var(--text); text-decoration: none; }
-  @media (min-width: 900px) {
-    &:has(a[download]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  @media (min-width: 1200px) {
-    &:has(a[download]) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  @media (min-width: 900px), (hover: hover) and (pointer: fine) {
+    & a.tile[download] { display: none; }
   }
 }
 @media (width < 900px) {
