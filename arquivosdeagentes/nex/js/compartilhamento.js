@@ -371,6 +371,21 @@ function montarCompartilhamentoFicha({ sessao, catalogo, estado, util, seletores
     return [...vinculos.values()].find((a) => a.codigo === codigo && a.chave)?.chave;
   }
   return {
+    backupsAusentes() {
+      if (repositorio.accountScope || !disponivel) return [];
+      const presentes = new Set(repositorio.slots.map(ficha => ficha.id));
+      const codigos = new Set(repositorio.slots.map(ficha => vinculo(ficha.id)?.codigo));
+      const ausentes = [];
+      for (const [id, dados] of Object.entries(lerVinculos())) {
+        if (presentes.has(id) || !dados?.chave || !/^[A-Z0-9]{10}$/.test(dados.codigo) || codigos.has(dados.codigo)) continue;
+        codigos.add(dados.codigo);
+        ausentes.push({
+          codigo: dados.codigo,
+          obter: async () => (await requisicao("GET", "/" + dados.codigo, null, dados.chave)).ficha,
+        });
+      }
+      return ausentes;
+    },
     vinculo, salvarVinculo, requisicao, copiar, agendarBackup, exportar, salvar, painel, importar,
     mensagem, aviso, aguardar, registrar, chave,
   };

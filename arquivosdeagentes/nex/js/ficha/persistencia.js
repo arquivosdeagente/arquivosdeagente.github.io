@@ -25,6 +25,37 @@ function montarPersistenciaFicha() {
     return banco;
   }
 
+  const intervalo = 5 * 60 * 1000;
+  const ultimas = new Map();
+  async function revisoesLocais(id, ficha) {
+    const chave = id ? "nex:versoes:" + id : "nex:lixeira";
+    const agora = Date.now();
+    if (id && ficha && agora - ultimas.get(id) < intervalo) return;
+    const conexao = await abrirBanco();
+    return new Promise((resolver, rejeitar) => {
+      const transacao = conexao.transaction("kv", "readwrite");
+      const loja = transacao.objectStore("kv");
+      const leitura = loja.get(chave);
+      let entradas = [];
+      transacao.onabort = () => rejeitar(transacao.error);
+      transacao.oncomplete = () => {
+        if (id && entradas.length) ultimas.set(id, entradas[0].data);
+        resolver(entradas);
+      };
+      leitura.onsuccess = () => {
+        const originais = leitura.result || [];
+        entradas = id ? originais.slice(0, 10) : originais.filter(v => agora - v.data < 30 * 86400000);
+        const gravar = ficha && (!id || !entradas.length || agora - entradas[0].data >= intervalo);
+        if (gravar) {
+          entradas.unshift({ data: agora, nome: ficha.personagem, ficha });
+          if (id) entradas.splice(10);
+        }
+        if (gravar || entradas.length !== originais.length) loja.put(entradas, chave);
+        if (!id && ficha) loja.delete("nex:versoes:" + ficha.id);
+      };
+    });
+  }
+
   async function lerCopiaLocal() {
     const conexao = await abrirBanco();
     return new Promise((resolver, rejeitar) => {
@@ -264,6 +295,11 @@ function montarPersistenciaFicha() {
         if (ficha.id !== this.activeId) return;
         let indice = this.slots.findIndex((P) => P.id === ficha.id);
         if (indice < 0) return;
+        const anterior = this.slots[indice];
+        if (!this.accountScope && !(Date.now() - ultimas.get(ficha.id) < intervalo) &&
+            serializar(anterior) !== JSON.stringify(ficha)) {
+          revisoesLocais(ficha.id, anterior).catch(() => console.warn("Histórico local indisponível."));
+        }
         ficha.ts = Date.now();
         let copia = copiarFicha(ficha);
         ((this.slots[indice] = copia), this.persist({ edited: copia }), agendarBackup(copia));
@@ -352,7 +388,7 @@ function montarPersistenciaFicha() {
   }
 
   return {
-    chaveLocal, lerCopiaLocal, criarRepositorio,
+    chaveLocal, lerCopiaLocal, criarRepositorio, revisoesLocais,
   };
 }
 

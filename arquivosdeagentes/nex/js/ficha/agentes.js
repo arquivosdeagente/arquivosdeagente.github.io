@@ -72,9 +72,9 @@ function montarAgentesFicha({
       (criar.title = vazio ? "Gerenciar criações da biblioteca" : "Criar conteúdo na ficha ativa ou na biblioteca"),
       vazio
         ? (inicio.querySelector(".first-actions").append(botao("slotnew")),
-          inicio.querySelector(".first-import").append(botao("slotimp"), botao("arqimportar"), criar))
+          inicio.querySelector(".first-import").append(botao("slotimp"), botao("arqimportar"), criar, botao("recuperarFichas")))
         : (util.buscar("#archive .archive-actions").prepend(botao("slotnew")),
-          util.buscar("#archive .archive-dropdown").prepend(criar, botao("arqimportar"), botao("slotimp"))));
+          util.buscar("#archive .archive-dropdown").prepend(criar, botao("arqimportar"), botao("slotimp"), botao("recuperarFichas"))));
   }
   function nomeAgente(ficha) {
     return String(ficha.personagem || "").trim() || "Agente sem nome";
@@ -209,7 +209,15 @@ function montarAgentesFicha({
     arquivo.scrollTop = 0;
     document.documentElement.classList.remove("loading-archive");
   }
+  const chaveUltima = () => "nex-ultima:" + (sessao.repositorio.accountScope || "visitante");
+  function ultimaFicha() {
+    try {
+      const id = localStorage.getItem(chaveUltima());
+      return sessao.repositorio.slots.find(ficha => ficha.id === id);
+    } catch { return null; }
+  }
   function abrirAgente() {
+    try { localStorage.setItem(chaveUltima(), estado.fichaAtual().id); } catch {}
     window.dispatchEvent(new CustomEvent("agent-open", { detail: estado.fichaAtual().id }));
     const raiz = document.documentElement;
     const arquivo = util.buscar("#archive");
@@ -254,6 +262,7 @@ function montarAgentesFicha({
         <h4 id="agentMenuBackup" class="dlg-section-title">Backup e compartilhamento</h4>
         <div class="criar-menu agent-menu-list">
           ${botao({ action: "arqcodigo", glyph: "link", label: "Compartilhar por código", hint: "Copiar o código e gerenciar o backup na nuvem", className: "agent-menu-featured" })}
+          ${botao({ action: "historicoFicha", id: ficha.id, glyph: "file", label: "Histórico", hint: "Abrir uma versão anterior como cópia" })}
           ${botao({ action: "bak", glyph: "file", label: "Backup em JSON", hint: "Baixar ou restaurar uma cópia da ficha" })}
         </div>
       </section>
@@ -262,7 +271,7 @@ function montarAgentesFicha({
         <div class="criar-menu agent-menu-list">
           ${botao({ action: "agentfavorite", id: ficha.id, glyph: "star", label: organizador.favorita(ficha.id) ? "Remover dos favoritos" : "Favoritar ficha", hint: "As favoritas ficam no início da lista" })}
           ${botao({ action: "slotdup", id: ficha.id, glyph: "copy", label: "Duplicar ficha", hint: "Criar uma cópia separada" })}
-          ${sessao.repositorio.slots.length > 1 ? botao({ action: "slotdel", id: ficha.id, glyph: "trash", className: "agent-menu-danger", label: "Excluir do navegador", hint: "Mantém o backup da nuvem" }) : ""}
+          ${sessao.repositorio.slots.length > 1 ? botao({ action: "slotdel", id: ficha.id, glyph: "trash", className: "agent-menu-danger", label: "Mover para a lixeira", hint: "Recuperar por até 30 dias" }) : ""}
         </div>
       </section>
     </div>`,
@@ -284,7 +293,7 @@ function montarAgentesFicha({
   });
 
   return {
-    progresso, classe, recursos, listar, mostrar, abrirAgente, menu, focar,
+    progresso, classe, recursos, listar, mostrar, abrirAgente, menu, focar, ultimaFicha,
     get organizador() { return organizador; },
   };
 }
@@ -438,4 +447,98 @@ function registrarNuvemFicha({
       }
     },
   });
+}
+
+function registrarRecuperacaoFicha({
+  dialogos, sessao, util, estado, agentes, modelo, compartilhamento, persistencia, apiFicha, temas, regras,
+}) {
+  const arquivo = sessao.repositorio;
+  async function abrir(id) {
+    const conta = arquivo.accountScope;
+    const origem = conta ? "da conta" : "deste navegador";
+    dialogos.abrir(id ? "Histórico da ficha" : "Recuperar fichas", `
+      <p class="dlg-hint">${id ? "Até 10 versões anteriores, com intervalos de pelo menos 5 minutos." : "A lixeira guarda as fichas por até 30 dias."} A restauração cria uma cópia independente.</p>
+      <div class="recuperacao">
+        <h4 class="dlg-section-title">${id ? "Versões" : "Lixeira"} ${origem}</h4>
+        <p class="dlg-hint" role="status">Consultando…</p>
+        <div class="criar-menu"></div>
+      </div>`);
+    const janela = util.buscar("#dlg");
+    const painel = janela.querySelector(".recuperacao");
+    const status = painel.querySelector("[role=status]");
+    const lista = painel.querySelector(".criar-menu");
+    const ativo = () => painel.isConnected && janela.open && !janela.inert && conta === arquivo.accountScope;
+    function grupo(titulo) {
+      const cabecalho = document.createElement("h4");
+      cabecalho.className = "dlg-section-title";
+      cabecalho.textContent = titulo;
+      const itens = document.createElement("div");
+      itens.className = "criar-menu";
+      painel.append(cabecalho, itens);
+      return itens;
+    }
+    function opcao(grupo, nome, detalhe, obter) {
+      const botao = document.createElement("button");
+      botao.type = "button";
+      botao.innerHTML = "<span><b></b><small></small></span>";
+      botao.querySelector("b").textContent = nome || "Agente sem nome";
+      botao.querySelector("small").textContent = detalhe;
+      botao.onclick = async () => {
+        if (!ativo() || painel.hasAttribute("aria-busy") || !sessao.verificarLimite()) return;
+        painel.setAttribute("aria-busy", "true");
+        botao.querySelector("small").textContent = "Restaurando…";
+        try {
+          const dados = structuredClone(await obter());
+          if (!ativo() || !sessao.verificarLimite()) return;
+          // As primeiras versões omitiam as listas que ainda estavam vazias.
+          for (const campo of ["rit", "arm", "hab", "inv", "anot"]) dados[campo] ??= [];
+          modelo.limitarAtributos(dados);
+          if (!window.validarFicha?.(dados)) throw Error();
+          const nova = arquivo.importSlot(dados);
+          estado.selecionarFicha(nova);
+          temas.aplicar();
+          agentes.mostrar();
+          agentes.focar(nova.id);
+        } catch {
+          if (ativo()) regras.avisar("Não foi possível obter uma cópia válida. Tente novamente ou importe o backup em JSON.");
+        } finally {
+          painel.removeAttribute("aria-busy");
+          botao.querySelector("small").textContent = detalhe;
+        }
+      };
+      grupo.append(botao);
+    }
+    if (!id && conta) {
+      const locais = apiFicha.fichasDoNavegador();
+      if (locais.length) {
+        const navegador = grupo("Neste navegador");
+        for (const ficha of locais) opcao(navegador, ficha.personagem, "Copiar para esta conta", () => ficha);
+      }
+    }
+    if (!id && !conta) {
+      const nuvem = grupo("Backup por código");
+      for (const backup of compartilhamento.backupsAusentes()) {
+        opcao(nuvem, backup.codigo, "Recuperar cópia da nuvem", backup.obter);
+      }
+      const importar = document.createElement("button");
+      importar.type = "button";
+      importar.textContent = "Importar por código";
+      importar.onclick = () => compartilhamento.importar();
+      nuvem.append(importar);
+    }
+    try {
+      const entradas = conta ? await apiFicha.lerRecuperacao(id) : await persistencia.revisoesLocais(id);
+      if (!ativo()) return;
+      status.hidden = entradas.length > 0;
+      status.textContent = id ? "Ainda não há versões anteriores." : "Lixeira vazia.";
+      for (const item of entradas) {
+        const data = new Date(item.data).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+        opcao(lista, item.nome, data + " · Restaurar cópia", () => conta ? apiFicha.lerRecuperacao(id, item.id) : item.ficha);
+      }
+    } catch {
+      status.hidden = false;
+      status.textContent = "Não foi possível consultar as cópias. Tente novamente.";
+    }
+  }
+  dialogos.registrar({ recuperarFichas: () => abrir(null), historicoFicha: id => abrir(id) });
 }

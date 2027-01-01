@@ -858,3 +858,23 @@
     & .prev-grupo i:last-child { height: var(--prev-altura); }
   }
 }
+
+#retomarAgente {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 40px;
+  margin: 6px auto 0;
+  padding: 6px 12px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: .875rem;
+  cursor: pointer;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#retomarAgente[hidden] { display: none; }
+#retomarAgente:is(:hover, :focus-visible) { color: var(--text); text-decoration: underline; }

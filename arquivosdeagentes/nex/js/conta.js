@@ -135,7 +135,38 @@ async function iniciarConta({ apiFicha, iconeConta, obterPerfil, acesso }) {
     if (error) throw error;
     return data;
   }
+  function atualizarSincronia() {
+    const indicador = document.getElementById("archiveSync");
+    if (!indicador) return;
+    indicador.textContent = !contaAtiva ? "Neste navegador"
+      : emConflito ? "Conta · Conflito de versões"
+      : navigator.onLine === false ? "Conta · Sem conexão"
+      : envioEmCurso ? "Conta · Sincronizando…"
+      : rascunho ? "Conta · Envio pendente" : "Conta · Sincronizada";
+  }
+  window.addEventListener("offline", atualizarSincronia);
+  window.addEventListener("online", atualizarSincronia);
+  atualizarSincronia();
+
+  apiFicha.fichasDoNavegador = () => contaAtiva ? arquivoLocal?.slots || [] : [];
+  apiFicha.lerRecuperacao = async (id, versao = null) => {
+    const conta = contaAtiva;
+    const sessao = geracaoSessao;
+    if (!conta || usuarioAtual?.id !== conta) throw Error();
+    const dados = id
+      ? await consultarConta("history", { sheet_id: id, revision_id: versao })
+      : await consultarConta("trash", { recovery_id: versao });
+    if (conta !== contaAtiva || sessao !== geracaoSessao) throw Error();
+    return dados;
+  };
+  apiFicha.confirmarArquivo = async conta => {
+    if (!conta || conta !== contaAtiva || usuarioAtual?.id !== conta || navigator.onLine === false) return false;
+    await enviarRascunho();
+    return conta === contaAtiva && !apiFicha.envioPendente() && opcoesSite.backups !== false;
+  };
+
   function sincronizarAcesso() {
+    atualizarSincronia();
     const bloquear = emManutencao && !acessoManutencao;
     if (bloquear) {
       if (bloqueio.hidden) {
@@ -275,6 +306,7 @@ async function iniciarConta({ apiFicha, iconeConta, obterPerfil, acesso }) {
   window.OP_ACCOUNT_DRAFT = (conta, dataJSON) => {
     if (conta !== contaAtiva || !usuarioAtual || usuarioAtual.id !== conta) return;
     rascunho = { version: versaoArquivo, dataJSON };
+    atualizarSincronia();
     salvarRascunho(conta, rascunho);
     clearTimeout(timerEnvio);
     if (!emConflito) timerEnvio = setTimeout(enviarRascunho, 900);
@@ -318,10 +350,12 @@ async function iniciarConta({ apiFicha, iconeConta, obterPerfil, acesso }) {
     if (!usuarioAtual || !rascunho || emConflito || !contaAtiva || (emManutencao && !acessoManutencao)) return;
     if (navigator.onLine === false) return informar("Offline. Envio pendente até a reconexão.");
     envioEmCurso = confirmarRascunho(usuarioAtual.id, rascunho, geracaoSessao);
+    atualizarSincronia();
     try {
       await envioEmCurso;
     } finally {
       envioEmCurso = null;
+      atualizarSincronia();
     }
   }
 
@@ -853,6 +887,7 @@ async function iniciarConta({ apiFicha, iconeConta, obterPerfil, acesso }) {
                   guardarConfirmacao(contaAtiva, versaoArquivo, arquivoConfirmado),
                   salvarRascunho(contaAtiva, null),
                   apiFicha.switchTo(contaAtiva, arquivo.document || apiFicha.fresh()),
+                  atualizarSincronia(),
                   renderizarConta(),
                   informar("Versão da conta carregada."));
               }),

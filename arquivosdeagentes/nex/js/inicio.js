@@ -163,6 +163,12 @@
   }
 
   // As fábricas são independentes. Em caso de falha, só baixar de novo o que faltou.
+  globalThis.nexCarregarArquivo = () => {
+    const estilos = [...document.querySelectorAll("link[data-edicao]")].filter(link =>
+      /\/(arquivo|ficha|jogo)\.css/.test(link.href));
+    return Promise.all([baixar("arquivo"), ...estilos.map(carregarEstilo)]);
+  };
+
   globalThis.nexCarregarEdicao = () => {
     const estilos = document.querySelectorAll("link[data-edicao]");
     // Os rótulos continuam legíveis com o texto nativo se o desenho não estiver disponível.

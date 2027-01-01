@@ -1,5 +1,5 @@
 function registrarNavegacaoFicha({
-  primeiraFicha,
+  primeiraFicha, persistencia, apiFicha,
   dialogos, util, ciclo, agentes, sessao, estado, temas, campos, modelo, regras, exibicao,
 }) {
   dialogos.registrar({
@@ -69,18 +69,42 @@ function registrarNavegacaoFicha({
         (util.buscar("#dlg")?.open && util.buscar("#dlg").close(), agentes.abrirAgente());
       });
     },
-    slotdel: (a) => {
-      let o = sessao.repositorio.slots.find((t) => t.id === a);
-      o &&
-        (sessao.repositorio.slots.length <= 1 ||
-          dialogos.abrir(
-            `Excluir a ficha de “${util.escapar(o.personagem || "Agente sem nome")}”?`,
-            dialogos.confirmacao("A ficha será excluída permanentemente deste navegador."),
-            () => {
-              (sessao.repositorio.deleteSlot(a), estado.selecionarFicha(sessao.obterAtiva()), exibicao.renderizar(), agentes.listar(), setTimeout(() => agentes.focar(estado.fichaAtual().id), 0));
-            },
-            { size: "sm", danger: !0, okLabel: "Excluir" },
-          ));
+    slotdel: id => {
+      const arquivo = sessao.repositorio;
+      const conta = arquivo.accountScope;
+      const ficha = arquivo.slots.find(item => item.id === id);
+      if (!ficha || arquivo.slots.length <= 1) return;
+      const janela = util.buscar("#dlg");
+      async function mover(botao) {
+        if (botao.disabled) return;
+        botao.disabled = true;
+        try {
+          if (conta) {
+            if (!await apiFicha.confirmarArquivo(conta)) throw Error();
+          } else await persistencia.revisoesLocais(null, ficha);
+          if (!botao.isConnected || !janela.open || janela.inert || arquivo.accountScope !== conta) return;
+          if (!arquivo.slots.includes(ficha) || !arquivo.deleteSlot(id)) throw Error();
+          estado.selecionarFicha(sessao.obterAtiva());
+          janela.close();
+          agentes.listar();
+          agentes.focar(arquivo.activeId);
+          if (conta) void apiFicha.confirmarArquivo(conta);
+        } catch {
+          if (botao.isConnected && janela.open) {
+            botao.disabled = false;
+            regras.avisar(conta ? "Sincronize a conta e verifique se o backup está ativo." : "Não foi possível gravar a cópia local. Confira o espaço do navegador.");
+          }
+        }
+      }
+      dialogos.abrir(
+        "Mover para a lixeira?",
+        dialogos.confirmacao("Você poderá recuperar a ficha por até 30 dias " + (conta ? "nesta conta." : "neste navegador.")),
+        () => {
+          void mover(janela.querySelector('[data-a="ok"]'));
+          return false;
+        },
+        { size: "sm", danger: true, okLabel: "Mover para a lixeira" },
+      );
     },
   });
 }

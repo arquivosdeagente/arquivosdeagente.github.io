@@ -65,6 +65,7 @@ function iniciarPortal(cabecalho, carregar) {
     acompanharPublicacoes(api);
     api.ready.then(() => {
       apiFicha = api;
+      atualizarContinuacao();
       liberar();
     });
   }
@@ -153,7 +154,20 @@ function iniciarPortal(cabecalho, carregar) {
       },
     };
   }
+  const continuar = document.createElement("button");
+  continuar.type = "button";
+  continuar.id = "retomarAgente";
+  continuar.dataset.route = "retomar";
+  continuar.hidden = true;
+  portal.querySelector(".ctas").after(continuar);
+  function atualizarContinuacao() {
+    const ultima = apiFicha?.ultimaFicha();
+    continuar.hidden = !ultima;
+    continuar.textContent = ultima ? "Continuar · " + (ultima.personagem?.trim() || "Agente sem nome") : "";
+    continuar.dataset.id = ultima?.id || "";
+  }
   function renderizarPortal() {
+    atualizarContinuacao();
     const { user: usuario, status } = sessao;
     const { nome, foto } = identidade();
     const conteudo = usuario
@@ -241,6 +255,7 @@ function iniciarPortal(cabecalho, carregar) {
     portal.hidden = true;
   });
   function mostrarInicio() {
+    atualizarContinuacao();
     ((arquivo.inert = !0), (portal.hidden = !1), (portal.scrollTop = 0));
   }
   buscar("#goHome").onclick = () => {
@@ -317,7 +332,7 @@ function iniciarPortal(cabecalho, carregar) {
   }
   const esperaVisual = 180;
   const titulos = {
-    books: "Biblioteca", files: "Minhas Fichas", new: "Criar personagem", import: "Importar ficha",
+    retomar: "Abrir ficha", books: "Biblioteca", files: "Minhas Fichas", new: "Criar personagem", import: "Importar ficha",
     account: "Entrar", signup: "Criar conta", guia: "Como jogar", terms: "Termos de uso", privacy: "Política de privacidade", credits: "Créditos",
   };
   const atalhoPrevio = '<div class="prev-atalho"><i class="prev-foto"></i><i></i><i></i></div>';
@@ -326,11 +341,12 @@ function iniciarPortal(cabecalho, carregar) {
   function previaArquivo() {
     const titulo = '<div class="prev-titulo-arquivo"><i></i><i></i></div>';
     // A restauração pode trocar o arquivo local pelo da conta. Não antecipar o estado vazio.
-    const total = !apiFicha || apiFicha.arquivoPendente() ? null : apiFicha.agents().length;
+    const total = !apiFicha || !apiFicha.arquivoPendente || apiFicha.arquivoPendente() ? null : apiFicha.agents().length;
+    if (total === null) return titulo + '<div class="prev-busca"><i></i><i></i><i></i></div>';
     if (total === 0) return `<div class="prev-vazio">${titulo}
       <div class="prev-primeira">
         <div class="prev-criar"><i class="prev-foto"></i><i></i><i></i><i></i><i></i></div>
-        <div class="prev-importar"><i></i>${atalhoPrevio.repeat(3)}</div>
+        <div class="prev-importar"><i></i>${atalhoPrevio.repeat(4)}</div>
       </div>
     </div>`;
     const cartao = `<div class="prev-agente">
@@ -341,7 +357,7 @@ function iniciarPortal(cabecalho, carregar) {
     return `<div class="prev-lista-arquivo">
       <div class="prev-capa-arquivo">${titulo}<div class="prev-botoes"><i></i><i></i></div></div>
       <div class="prev-busca"><i></i><i></i><i></i></div>
-      <div class="prev-grade">${cartao.repeat(Math.min(total ?? 3, 6))}</div>
+      <div class="prev-grade">${cartao.repeat(Math.min(total, 6))}</div>
     </div>`;
   }
 
@@ -368,7 +384,7 @@ function iniciarPortal(cabecalho, carregar) {
       tipo = "prev-fichas prev-assistente";
       conteudo = '<i></i><i></i><div class="prev-dados"><i class="prev-foto"></i><i></i><i></i></div>' +
         '<div class="prev-botoes"><i></i><i></i></div>';
-    } else if (rota === "files" || rota === "new") {
+    } else if (rota === "files" || rota === "new" || rota === "retomar") {
       tipo = rota === "files" ? "prev-fichas prev-arquivo" : "prev-fichas prev-editor";
       conteudo = rota === "files" ? previaArquivo() : previaEditor();
     } else if (rota === "books") {
@@ -412,7 +428,7 @@ function iniciarPortal(cabecalho, carregar) {
     if (!previa) return;
     navegacao++;
     previa.remove();
-    const acao = portal.querySelector(`.ctas [data-route="${previa.dataset.destino}"]`);
+    const acao = portal.querySelector(`.ctas [data-route="${previa.dataset.destino}"], #retomarAgente[data-route="${previa.dataset.destino}"]`);
     acao?.removeAttribute("aria-busy");
     acao?.focus();
   });
@@ -443,7 +459,7 @@ function iniciarPortal(cabecalho, carregar) {
     origem.setAttribute("aria-busy", "true");
     const aviso = setTimeout(() => {
       if (!vigente()) return;
-      if (rota === "files" || rota === "new") {
+      if (rota === "files" || rota === "new" || rota === "retomar") {
         painel.close();
         previa = ancora = preverFicha(rota);
         return;
@@ -540,8 +556,7 @@ function iniciarPortal(cabecalho, carregar) {
     if (!evento.target.closest('[data-route="files"]') || navigator.connection?.saveData) return;
     if (evento.type === "pointerover" && (evento.pointerType !== "mouse" ||
         evento.relatedTarget?.closest?.('[data-route="files"]'))) return;
-    globalThis.nexCarregarCatalogo().catch(() => {});
-    if (evento.type === "pointerdown") globalThis.nexCarregarEdicao().catch(() => {});
+    globalThis.nexCarregarArquivo().catch(() => {});
   }
   portal.addEventListener("pointerover", anteciparArquivo);
   portal.addEventListener("pointerdown", anteciparArquivo);
@@ -584,14 +599,22 @@ function iniciarPortal(cabecalho, carregar) {
     }
     // Prepare antes de oferecer a importação. O clique no seletor de arquivo
     // continua síncrono e preserva a ativação exigida pelo navegador.
-    if (["new", "files", "import", "books"].includes(rota)) {
+    if (rota === "retomar") {
+      const id = origem.dataset.id;
+      if (!await esperar(Promise.all([apiFicha.prepararEdicao(), apiFicha.aguardarArquivo()]))) return;
+      return revelar(() => {
+        painel.close();
+        if (apiFicha.ultimaFicha()?.id === id) apiFicha.openAgent(id);
+        else atualizarContinuacao();
+      });
+    }
+    if (rota === "files") {
+      const tarefa = Promise.all([globalThis.nexCarregarArquivo(), pronto.then(() => apiFicha.aguardarArquivo())]);
+      if (!await esperar(tarefa)) return;
+    }
+    if (["new", "import", "books"].includes(rota)) {
       const livros = rota === "books";
-      const preparar = () => {
-        if (livros) return apiFicha.prepararCatalogo();
-        const edicao = apiFicha.prepararEdicao();
-        if (rota !== "files") return edicao;
-        return Promise.all([edicao, apiFicha.aguardarArquivo()]);
-      };
+      const preparar = () => livros ? apiFicha.prepararCatalogo() : apiFicha.prepararEdicao();
       // Antecipar os downloads se o usuário clicar durante a restauração local.
       const tarefa = apiFicha ? preparar() : Promise.all([
         pronto, globalThis.nexCarregarCatalogo(), livros ? null : globalThis.nexCarregarEdicao(),
@@ -622,6 +645,10 @@ function iniciarPortal(cabecalho, carregar) {
       if (rota === "arqimportar") apiFicha.importCode();
       if (rota === "files") {
         apiFicha.showArchive();
+        requestAnimationFrame(() => {
+          if (portal.hidden && !arquivo.hidden && !navigator.connection?.saveData)
+            apiFicha.prepararEdicao()?.catch(() => {});
+        });
         buscar("#archiveTitle").focus({ preventScroll: true });
       }
     }

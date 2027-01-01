@@ -79,6 +79,40 @@
     return carregamento;
   }
 
+  // Cliques antes da chegada do editor compartilham o download já iniciado.
+  let pedidoArquivo = 0;
+  arquivo.addEventListener("click", async evento => {
+    const botao = evento.target.closest("[data-a]");
+    if (!botao || edicaoPronta) return;
+    evento.preventDefault();
+    evento.stopPropagation();
+    const pedido = ++pedidoArquivo;
+    const conta = sessao.repositorio.accountScope;
+    const aviso = util.buscar("#archiveNotice");
+    botao.setAttribute("aria-busy", "true");
+    const timer = setTimeout(() => {
+      if (pedido === pedidoArquivo) aviso.textContent = "Preparando a ficha…";
+    }, 180);
+    try {
+      await prepararEdicao();
+      if (pedido !== pedidoArquivo || arquivo.hidden || arquivo.inert || !botao.isConnected ||
+          conta !== sessao.repositorio.accountScope || document.querySelector("dialog[open]")) return;
+      aviso.textContent = "";
+      botao.click();
+    } catch {
+      if (pedido === pedidoArquivo) aviso.textContent = "Não foi possível abrir. Toque de novo para tentar.";
+    } finally {
+      clearTimeout(timer);
+      if (aviso.textContent === "Preparando a ficha…" && pedido === pedidoArquivo) aviso.textContent = "";
+      botao.removeAttribute("aria-busy");
+    }
+  });
+  util.buscar("#goHome").addEventListener("click", () => {
+    pedidoArquivo++;
+    const aviso = util.buscar("#archiveNotice");
+    if (aviso.textContent === "Preparando a ficha…") aviso.textContent = "";
+  });
+
   function montarEdicao() {
     const { personagens, progressao, trilhas, equipamentos, grimorio, biblioteca } = catalogo;
     const campos = montarCamposFicha({
@@ -159,8 +193,11 @@
     const primeiraFicha = montarPrimeiraFicha({
       dialogos, util, cabecalho, modelo, personagens, progressao, atributos, regras, simbolos, imagens, equipamentos, campos, painel, movimento, trilhas,
     });
+    registrarRecuperacaoFicha({
+      dialogos, sessao, util, estado, agentes, modelo, compartilhamento, persistencia, apiFicha, temas, regras,
+    });
     registrarNavegacaoFicha({
-      primeiraFicha,
+      primeiraFicha, persistencia, apiFicha,
       dialogos, util, ciclo, agentes, sessao, estado, temas, campos, modelo, regras, exibicao,
     });
     registrarCadastroFicha({
@@ -212,6 +249,10 @@
     prepararCatalogo,
     consultarBiblioteca: (abrir, painel) => catalogo.biblioteca.consultar(abrir, painel),
     showArchive: agentes.mostrar,
+    ultimaFicha() {
+      if (apiFicha.arquivoPendente?.() || acesso.precisaSessao() && !repositorio.accountScope) return;
+      return agentes.ultimaFicha();
+    },
     agents: () => repositorio.slots,
     atualizarJogador(nome) {
       sessao.concluirEdicao();

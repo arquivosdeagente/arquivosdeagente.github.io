@@ -1341,8 +1341,19 @@
   }
   & button[aria-expanded=true] { border-color: var(--accent-hi); }
   @container (width < 655px) {
-    grid-template-columns: repeat(2,minmax(0,1fr));
-    & .archive-search { grid-column: 1 / -1; }
+    grid-template-columns: minmax(0,1fr) 44px 44px;
+    & .archive-search { grid-column: auto; }
+    & #archiveFilter span, & #archiveSort .csel-val {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    & #archiveSort .csel-btn { justify-content: center; }
+    & #archiveSort .csel-arrow { display: none; }
+    & #archiveSort .csel-btn::before { content: "⇅"; font: 20px system-ui; }
+    & #archiveFilter[aria-expanded=true] { background: var(--row); }
     & button { padding-inline: 5px; font-size: calc(13px * var(--txt,1)); }
   }
 
@@ -1370,3 +1381,14 @@
   #archive .archive-cover:has(.archive-actions:not([hidden])) { margin-bottom: 8px; padding-top: 8px; }
   #archive .archive-dropdown { max-height: 46dvh; overflow-y: auto; overscroll-behavior: contain; }
 }
+
+#archiveSync {
+  color: var(--muted);
+  font: var(--font-compact-action);
+  text-align: center;
+  margin: 0 auto 12px;
+}
+#archiveSync:empty { display: none; }
+#dlg .recuperacao .dlg-section-title { margin-top: var(--sp-4); }
+#dlg .recuperacao button span { min-width: 0; overflow-wrap: anywhere; }
+#dlg .recuperacao[aria-busy] button { cursor: progress; }

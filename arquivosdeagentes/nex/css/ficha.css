@@ -1077,7 +1077,7 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
 }
 #app .attr-node > span {
   font-family: var(--f-body);
-  font-size: calc(clamp(8px, 3.3cqw, 11px) * min(var(--txt, 1), 1.2));
+  font-size: calc(clamp(8px, 3.55cqw, 12px) * min(var(--txt, 1), 1.2));
   letter-spacing: 0;
 }
 #app .attr-node > button {
@@ -1211,9 +1211,8 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
 #app .com-inv .inv-load { padding-block: var(--sp-3); }
 #app .com-inv .combat-grip { gap: var(--sp-3); }
 
-/* A contagem vem depois da linha, como nos grupos do catálogo. */
 #app .col-right .sec-hd > i {
-  order: 1;
+  order: 0;
   flex: none;
   text-align: center;
   min-width: 1.6em;
@@ -1234,7 +1233,7 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
 
 :is(#app .col-mid, #dlg .pf-pericias) .sk-row .sk-tot {
   padding-block-start: .125em;
-  background: color-mix(in srgb, var(--text) 7%, transparent);
+  background: color-mix(in srgb, var(--text) 10%, transparent);
 }
 
 /* Perícias no celular. A ficha e o guia mantêm suas grades originais. */
