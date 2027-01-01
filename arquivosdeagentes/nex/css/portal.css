@@ -205,7 +205,7 @@
   }
   & .txt { flex: 1; min-width: 0; text-align: start; overflow-wrap: anywhere; }
   & > svg { flex: none; width: 16px; height: 16px; color: var(--muted); opacity: .78; }
-  &:enabled:is(:hover, :focus-visible) {
+  &:not(:disabled):is(:hover, :focus-visible) {
     & .chip { background-color: var(--tab-active-bg); color: var(--tab-active-fg); }
     & > svg { opacity: 1; color: var(--text); }
   }
@@ -243,7 +243,7 @@
 }
 @media (hover: hover) {
   #archive #archiveGrid .agent-entry:hover,
-  #portal .shortcuts .tile:enabled:hover,
+  #portal .shortcuts .tile:not(:disabled):hover,
   #portal #results details:hover {
     border-color: color-mix(in srgb, var(--text) 35%, transparent);
   }
@@ -394,7 +394,16 @@
   font: var(--font-action);
   border-radius: var(--r-action);
 }
-#portal .shortcuts { gap: var(--sp-3); }
+#portal .shortcuts {
+  gap: var(--sp-3);
+  & a.tile { color: var(--text); text-decoration: none; }
+  @media (min-width: 900px) {
+    &:has(a[download]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 1200px) {
+    &:has(a[download]) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+}
 @media (width < 900px) {
   #portal .shortcuts { gap: var(--sp-2); padding-block: 0; grid-auto-rows: 1fr; }
   #portal section.hero .ctas { gap: var(--sp-2); max-width: 480px; }

@@ -416,10 +416,10 @@ function montarPoderesFicha({
       let o = e.filter(([t]) => a >= t).pop();
       return o ? `<b>NEX ${o[0]}%: ${o[1]}</b>` : "";
     };
-  function J1(e) {
+  function cartoesDeClasse(e) {
     let a = personagens.habilidadesClasse[e.classe],
       o = Number(e.nex);
-    if (!a || o < 5) return "";
+    if (!a || o < 5) return [];
     let t = painel.peDisponivel(e),
       r = (i, n, c) =>
         cartoes.botao({
@@ -456,12 +456,12 @@ function montarPoderesFicha({
           mid: n,
           btns: c,
         });
-      })
-      .join("");
+      });
   }
   function habilidades({ ficha: e, filtros: a, tecnologia: o }) {
     let t = painel.habilidades(e).length,
-      r = J1(e),
+      classe = cartoesDeClasse(e),
+      r = classe.join(""),
       s = e.classe === "Mundano" || Number(e.nex) < 10 ? "" : U1(e, o),
       i = botaoAdicionar("pwrlib", "Catálogo", "Catálogo de poderes"),
       n = { hcls: !!r, htr: !!s, hpow: !0 },
@@ -511,7 +511,7 @@ function montarPoderesFicha({
           } else
             c.includes(g) ||
               (g === "hcls"
-                ? (Q.hcls = `<div class="cb-blk" data-blk="hcls">${titulo("Habilidades de classe")}${r}</div>`)
+                ? (Q.hcls = `<div class="cb-blk" data-blk="hcls">${titulo("Habilidades de classe", classe.length)}${r}</div>`)
                 : g === "htr"
                   ? (Q.htr = `<div class="cb-blk" data-blk="htr">${titulo("Progressão da trilha")}${s}</div>`)
                   : (Q.hpow = `<div class="cb-blk" data-blk="hpow">${titulo("Habilidades e poderes", t, i)}${u("")}</div>`));
