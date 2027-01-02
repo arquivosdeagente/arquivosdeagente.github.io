@@ -295,6 +295,17 @@
     importFile: () => dialogos.executar("slotimp"),
     importCode: compartilhamento.importar,
     flush: ciclo.salvar,
+    lerReserva: persistencia.lerCopiaLocal,
+    guardarReserva: persistencia.guardarReserva,
+    atualizarLista(conta, dados) {
+      if (conta !== repositorio.accountScope || arquivo.hidden || apiFicha.editandoFicha()) return false;
+      repositorio.switchAccount(conta, dados);
+      estado.selecionarFicha(sessao.obterAtiva());
+      temas.aplicar();
+      agentes.listar();
+      window.dispatchEvent(new Event("arquivo-atualizado"));
+      return true;
+    },
     editandoFicha: () => !repositorio.checked || !!sessao.edicaoPendente || !!sessao.previa || repositorio.falhaAoSalvar,
     fresh() {
       return { activeId: "", slots: [] };

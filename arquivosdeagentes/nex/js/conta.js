@@ -1,6 +1,6 @@
 async function iniciarConta({ apiFicha, iconeConta, obterPerfil, acesso }) {
   const { editorPerfil, painelManutencao, montarAvisos } = montarInterfaceConta(iconeConta);
-  const { enviarArquivoConta, guardarConfirmacao, lerArquivoConta } = montarSincronizacaoConta(apiFicha);
+  const { enviarArquivoConta, guardarConfirmacao, lerArquivoConta, consultarVersao, copiasDivergentes, iguais } = montarSincronizacaoConta(apiFicha);
 
   const { configuracao, carregarSDK, precisaSessao, consultarStatusPublico } = acesso;
   await apiFicha.ready;
@@ -70,6 +70,9 @@ async function iniciarConta({ apiFicha, iconeConta, obterPerfil, acesso }) {
   let envioEmCurso = null;
   let falhaDeEnvio = false;
   let timerEnvio;
+  let ultimaLeitura = 0;
+  let consultaEmCurso;
+  let falhaLocal = false;
 
   // Acesso, manutenção programada e mensagens da conta.
   let administrador = false;
@@ -140,9 +143,11 @@ async function iniciarConta({ apiFicha, iconeConta, obterPerfil, acesso }) {
     const indicador = document.getElementById("archiveSync");
     if (!indicador) return;
     indicador.textContent = !contaAtiva ? ""
-      : emConflito ? "Conta · Conflito de versões"
+      : falhaLocal ? "Sem espaço para o rascunho. Exporte uma cópia antes de sair."
+      : emConflito ? "Há duas versões. Abra Minha conta para recuperar o rascunho."
       : navigator.onLine === false ? "Conta · Sem conexão"
-      : rascunho && falhaDeEnvio ? "Não foi possível enviar as alterações." : "";
+      : rascunho && falhaDeEnvio ? "Envio pendente. Tentaremos novamente."
+      : rascunho ? "Salvando na conta…" : "";
   }
   window.addEventListener("offline", atualizarSincronia);
   window.addEventListener("online", atualizarSincronia);
@@ -205,7 +210,9 @@ async function iniciarConta({ apiFicha, iconeConta, obterPerfil, acesso }) {
   function voltarAoArquivoLocal() {
     if (!contaAtiva) return;
     contaAtiva = null;
-    falhaDeEnvio = false;
+    falhaDeEnvio = falhaLocal = false;
+    ultimaLeitura = 0;
+    consultaEmCurso = null;
     rascunho = null;
     emConflito = false;
     versaoArquivo = 0;
@@ -286,29 +293,50 @@ async function iniciarConta({ apiFicha, iconeConta, obterPerfil, acesso }) {
   }
 
   const chaveRascunho = conta => "op-account-draft-v1:" + conta;
-  function lerRascunho(conta) {
+  function interpretarRascunho(json) {
+    if (!json) return null;
     try {
-      const salvo = JSON.parse(localStorage.getItem(chaveRascunho(conta)));
-      return Number.isInteger(salvo?.version) && Array.isArray(salvo.data?.slots) ? salvo : null;
-    } catch {
-      return null;
-    }
+      const salvo = JSON.parse(json);
+      return Number.isInteger(salvo?.version) && Array.isArray(salvo.data?.slots) && salvo.data.slots.length &&
+        salvo.data.slots.every(f => typeof f?.id === "string") ? salvo : null;
+    } catch { return null; }
+  }
+  function rascunhoLocal(conta) {
+    try { return localStorage.getItem(chaveRascunho(conta)); } catch { return null; }
+  }
+  async function lerRascunho(conta) {
+    const reserva = interpretarRascunho(await apiFicha.lerReserva(chaveRascunho(conta)).catch(() => null));
+    const local = interpretarRascunho(rascunhoLocal(conta));
+    return !local || reserva?.salvoEm > (local.salvoEm || 0) ? reserva : local;
   }
   function salvarRascunho(conta, dados) {
+    const chave = chaveRascunho(conta);
+    falhaLocal = false;
+    if (!dados) {
+      try { localStorage.removeItem(chave); } catch {}
+      apiFicha.guardarReserva(chave, null).catch(() => {});
+      return;
+    }
+    // Não duplicar imagens no armazenamento normal. A reserva só é usada se a gravação falhar.
+    const json = dados.dataJSON ?? JSON.stringify(dados.data);
+    const registro = '{"version":' + dados.version + ',"salvoEm":' + Date.now() + ',"data":' + json + "}";
     try {
-      if (!dados) return localStorage.removeItem(chaveRascunho(conta));
-      // Reaproveitar a serialização da ficha evita processar as imagens a cada edição.
-      const json = dados.dataJSON ?? JSON.stringify(dados.data);
-      localStorage.setItem(chaveRascunho(conta), '{"version":' + JSON.stringify(dados.version) + ',"data":' + json + "}");
+      localStorage.setItem(chave, registro);
     } catch {
-      if (dados) informar("Sem espaço neste navegador. Exporte o JSON antes de fechar.");
+      apiFicha.guardarReserva(chave, registro).catch(() => {
+        if (conta !== contaAtiva || dados !== rascunho) return;
+        falhaLocal = true;
+        atualizarSincronia();
+        informar("Sem espaço neste navegador. Exporte o JSON antes de fechar.");
+      });
     }
   }
   window.OP_ACCOUNT_DRAFT = (conta, dataJSON) => {
     if (conta !== contaAtiva || !usuarioAtual || usuarioAtual.id !== conta) return;
-    rascunho = { version: versaoArquivo, dataJSON };
-    atualizarSincronia();
+    // Uma nova edição não resolve um conflito anterior, mesmo após recarregar.
+    rascunho = { version: rascunho?.version ?? versaoArquivo, dataJSON };
     salvarRascunho(conta, rascunho);
+    atualizarSincronia();
     clearTimeout(timerEnvio);
     if (!emConflito) timerEnvio = setTimeout(enviarRascunho, 900);
   };
@@ -316,17 +344,24 @@ async function iniciarConta({ apiFicha, iconeConta, obterPerfil, acesso }) {
   async function confirmarRascunho(idUsuario, pendente, geracaoInicial) {
     try {
       const documento = pendente.dataJSON ? JSON.parse(pendente.dataJSON) : pendente.data;
-      const resposta = await enviarArquivoConta(consultarConta, versaoArquivo, arquivoConfirmado, documento);
+      let resposta = await enviarArquivoConta(consultarConta, versaoArquivo, arquivoConfirmado, documento);
       if (geracaoInicial !== geracaoSessao) return;
+      if (resposta?.conflict) {
+        // A confirmação pode ter se perdido ao trocar de rede, mesmo com o envio gravado.
+        const atual = await consultarConta("read").catch(() => null);
+        if (geracaoInicial !== geracaoSessao) return;
+        if (atual?.version > versaoArquivo && iguais(atual.document, documento)) resposta = atual;
+      }
       if (resposta?.conflict) {
         emConflito = true;
         registrarEvento("conflict");
-        informar("Outra sessão salvou antes. Seu rascunho foi preservado. Baixe o JSON antes de recarregar a versão da conta.");
+        informar("Outro dispositivo salvou antes. Escolha como recuperar seu rascunho em Fichas e sincronização.");
         if (janelaConta.open) renderizarConta();
         return;
       }
       if (!Number.isInteger(resposta?.version)) throw new Error("invalid save response");
       falhaDeEnvio = false;
+      ultimaLeitura = Date.now();
       arquivoConfirmado = documento;
       if (versaoArquivo !== resposta.version) guardarConfirmacao(idUsuario, resposta.version, documento);
       versaoArquivo = resposta.version;
@@ -362,26 +397,76 @@ async function iniciarConta({ apiFicha, iconeConta, obterPerfil, acesso }) {
     }
   }
 
-  // Uma edição autorizada pode ter atualizado a versão na nuvem.
-  // Só trocamos o arquivo com o portal aberto e sem rascunhos locais.
+  // Só atualizar a lista se a mesma conta continuar em repouso até o fim da leitura.
   apiFicha.envioPendente = () => !!(rascunho || emConflito || envioEmCurso);
-  apiFicha.atualizarConta = async (conta) => {
+  function disponivel(conta, sessao) {
+    return conta && contaAtiva === conta && usuarioAtual?.id === conta && geracaoSessao === sessao &&
+      !document.hidden && navigator.onLine !== false && (!emManutencao || acessoManutencao) &&
+      !document.querySelector("#archive").hidden && !apiFicha.editandoFicha() &&
+      !document.querySelector("dialog[open]:not(#op-account-dialog), .agent-entry.moving, #archive [aria-busy=true], .org-dragging");
+  }
+  apiFicha.atualizarConta = async conta => {
     const sessao = geracaoSessao;
-    const livre = () => contaAtiva === conta && usuarioAtual?.id === conta && geracaoSessao === sessao &&
-      !rascunho && !emConflito && !envioEmCurso && !lerRascunho(conta) && !document.querySelector("#portal").hidden;
     if (rascunho || envioEmCurso) await enviarRascunho();
+    const versao = versaoArquivo;
+    const livre = () => disponivel(conta, sessao) && !apiFicha.envioPendente() &&
+      versaoArquivo === versao && !rascunhoLocal(conta);
     if (!livre()) return false;
-    const atual = await consultarConta("read");
-    if (!livre()) return false;
-    if (atual.version > versaoArquivo && atual.document) {
-      apiFicha.switchTo(contaAtiva, atual.document);
-      arquivoConfirmado = structuredClone(atual.document);
-      versaoArquivo = atual.version;
-      guardarConfirmacao(contaAtiva, versaoArquivo, arquivoConfirmado);
-      informar("Fichas atualizadas.");
-    }
-    return true;
+    if (consultaEmCurso) return consultaEmCurso;
+    const consultar = async () => {
+      const atual = await consultarVersao(consultarConta, conta, versao);
+      if (!livre()) return false;
+      if (!Number.isInteger(atual?.version) || atual.version < versao) throw Error();
+      if (atual.version > versao) {
+        if (atual.unchanged || !atual.document) throw Error();
+        if (!apiFicha.atualizarLista(conta, atual.document)) return false;
+        arquivoConfirmado = structuredClone(atual.document);
+        versaoArquivo = atual.version;
+        guardarConfirmacao(conta, versaoArquivo, arquivoConfirmado);
+      }
+      ultimaLeitura = Date.now();
+      return true;
+    };
+    const tarefa = consultaEmCurso = consultar();
+    try { return await tarefa; }
+    finally { if (tarefa === consultaEmCurso) consultaEmCurso = null; }
   };
+  function sincronizarLista(intervalo = 0) {
+    if (!disponivel(contaAtiva, geracaoSessao) || Date.now() - ultimaLeitura < intervalo ||
+        janelaConta.open || emConflito) return;
+    apiFicha.atualizarConta(contaAtiva).catch(() => {}); // Repetir na próxima verificação.
+  }
+  async function recuperarConflito(manterCopias) {
+    const conta = contaAtiva, sessao = geracaoSessao;
+    const pendente = rascunho;
+    if (!emConflito || !pendente || !disponivel(conta, sessao)) return informar("Volte à lista de fichas com conexão para recuperar o rascunho.");
+    const arquivo = await consultarConta("read");
+    if (pendente !== rascunho || !emConflito || !janelaConta.open || !disponivel(conta, sessao)) return;
+    if (!Number.isInteger(arquivo?.version) || arquivo.version < versaoArquivo || !Array.isArray(arquivo.document?.slots)) throw Error();
+    const local = apiFicha.snapshot();
+    const extras = manterCopias ? copiasDivergentes(local, arquivo.document) : [];
+    if (extras.length && arquivo.document.slots.length + extras.length > (opcoesSite.maximum ?? 500))
+      return informar("As cópias ultrapassariam o limite de fichas. Exporte seu rascunho em JSON.");
+    const aviso = !manterCopias ? "Baixar seu rascunho em JSON e abrir a versão que já está na conta?"
+      : extras.length ? "Manter as fichas da conta e criar " + extras.length + " cópia(s) das fichas locais diferentes? Exclusões locais não serão aplicadas."
+      : "As fichas locais já estão na conta. Carregar a lista da conta sem aplicar exclusões locais?";
+    if (!confirm(aviso)) return;
+    if (!manterCopias) exportarArquivo(local, "rascunho-da-conta.json");
+    if (!apiFicha.atualizarLista(conta, arquivo.document)) return;
+    arquivoConfirmado = structuredClone(arquivo.document);
+    versaoArquivo = arquivo.version;
+    guardarConfirmacao(conta, versaoArquivo, arquivoConfirmado);
+    emConflito = falhaDeEnvio = false;
+    rascunho = null;
+    if (extras.length) apiFicha.copyFrom({ slots: extras });
+    else salvarRascunho(conta, null);
+    atualizarSincronia();
+    renderizarConta();
+    if (!extras.length) return informar("Versão da conta carregada.");
+    await enviarRascunho();
+    if (conta === contaAtiva && !apiFicha.envioPendente()) informar("Cópias recuperadas e sincronizadas.");
+  }
+
   function exportarArquivo(dados, nome = "fichas-da-conta.json") {
     let url = URL.createObjectURL(new Blob([JSON.stringify(dados, null, 2)], { type: "application/json" }));
     (Object.assign(document.createElement("a"), { href: url, download: nome }).click(),
@@ -428,7 +513,9 @@ async function iniciarConta({ apiFicha, iconeConta, obterPerfil, acesso }) {
     if (geracaoInicial !== geracaoSessao) return;
 
     if (usuarioAtual && (!emManutencao || acessoManutencao)) {
-      const arquivo = await lerArquivoConta(consultarConta, usuarioAtual.id);
+      const [arquivo, salvo] = await Promise.all([
+        lerArquivoConta(consultarConta, usuarioAtual.id), lerRascunho(usuarioAtual.id),
+      ]);
       if (geracaoInicial !== geracaoSessao) return;
       apiFicha.flush();
       arquivoLocal = apiFicha.snapshot();
@@ -436,14 +523,20 @@ async function iniciarConta({ apiFicha, iconeConta, obterPerfil, acesso }) {
       versaoArquivo = arquivo.version;
       if (!arquivo.owner) guardarConfirmacao(usuarioAtual.id, versaoArquivo, arquivoConfirmado);
 
-      rascunho = lerRascunho(usuarioAtual.id);
+      ultimaLeitura = Date.now();
+      rascunho = salvo;
+      // O aparelho pode ter fechado entre a gravação remota e o recebimento da confirmação.
+      if (rascunho && iguais(rascunho.data, arquivo.document)) {
+        rascunho = null;
+        salvarRascunho(usuarioAtual.id, null);
+      }
       emConflito = !!rascunho && rascunho.version !== versaoArquivo;
       contaAtiva = usuarioAtual.id;
       window.nexPlayerName = String(usuarioAtual.user_metadata?.player_name || "").trim().slice(0, 36);
       apiFicha.switchTo(contaAtiva, rascunho?.data || arquivo.document || apiFicha.fresh());
       if (emConflito) {
         registrarEvento("conflict");
-        informar("Há um rascunho local e uma versão mais recente na conta. Exporte o rascunho antes de recarregar.");
+        informar("Há duas versões. Você pode manter as duas ou exportar o rascunho.");
       } else {
         informar("");
         if (rascunho) enviarRascunho();
@@ -776,6 +869,11 @@ async function iniciarConta({ apiFicha, iconeConta, obterPerfil, acesso }) {
       if (fichas.open && janelaConta.open) fichas.scrollIntoView({ block: "nearest", behavior: "instant" });
     };
     if (contaAtiva) {
+      const dica = elemento("p", emConflito
+        ? "Outro dispositivo salvou uma versão diferente. Mantenha as duas ou exporte seu rascunho."
+        : "Salvamento automático ativo. Use a mesma conta no site e no aplicativo para sincronizar suas fichas.");
+      dica.style.cssText = "margin:var(--sp-2) var(--sp-2) var(--sp-3);font:var(--font-hint);color:var(--muted)";
+      fichas.append(dica);
       fichas.open = emConflito || (emManutencao && !acessoManutencao && !!rascunho);
       conteudo.append(fichas);
     }
@@ -870,31 +968,22 @@ async function iniciarConta({ apiFicha, iconeConta, obterPerfil, acesso }) {
                 }
               }),
             ),
-          fichas.append(
-            botaoAcao("Salvar agora", async () => {
-              (apiFicha.flush(), await enviarRascunho(), rascunho || informar("Nenhuma alteração pendente."));
+          !emConflito && fichas.append(
+            botaoAcao("Sincronizar agora", async () => {
+              if (!navigator.onLine) return informar("Sem conexão. Tentaremos novamente quando a internet voltar.");
+              apiFicha.flush();
+              informar("Sincronizando…");
+              const conta = contaAtiva;
+              const ok = await apiFicha.atualizarConta(conta);
+              if (conta === contaAtiva && !apiFicha.envioPendente())
+                informar(ok ? "Fichas sincronizadas com a conta." : "Volte à lista de fichas e tente novamente.");
             }),
           ),
           apiFicha.agents().length && fichas.append(botaoAcao("Exportar fichas da conta", () => exportarArquivo(apiFicha.snapshot()))),
           emConflito &&
             fichas.append(
-              botaoAcao("Exportar rascunho e carregar versão da conta", async () => {
-                if (!confirm("Baixar seu rascunho em JSON e abrir a versão que já está na conta?"))
-                  return;
-                let arquivo = await consultarConta("read");
-                (exportarArquivo(apiFicha.snapshot(), "rascunho-da-conta.json"),
-                  (rascunho = null),
-                  (falhaDeEnvio = false),
-                  (emConflito = false),
-                  (arquivoConfirmado = arquivo.document ? structuredClone(arquivo.document) : null),
-                  (versaoArquivo = arquivo.version),
-                  guardarConfirmacao(contaAtiva, versaoArquivo, arquivoConfirmado),
-                  salvarRascunho(contaAtiva, null),
-                  apiFicha.switchTo(contaAtiva, arquivo.document || apiFicha.fresh()),
-                  atualizarSincronia(),
-                  renderizarConta(),
-                  informar("Versão da conta carregada."));
-              }),
+              botaoAcao("Manter as duas versões", () => recuperarConflito(true)),
+              botaoAcao("Exportar rascunho e carregar versão da conta", () => recuperarConflito(false)),
             )),
       emManutencao && !acessoManutencao && conteudo.append(elemento("p", "O site está em manutenção.")),
       conteudo.append(
@@ -995,8 +1084,14 @@ async function iniciarConta({ apiFicha, iconeConta, obterPerfil, acesso }) {
     let intervalo = emManutencao || rascunho ? 3e4 : 12e4;
     Date.now() - ultimaConsulta >= intervalo && revalidarSessao().catch(() => {});
   }
-  setInterval(verificarAtualizacao, 15000);
-  addEventListener("online", () => revalidarSessao().catch(() => {}));
+  setInterval(() => {
+    verificarAtualizacao();
+    sincronizarLista(30000);
+  }, 15000);
+  addEventListener("online", () => revalidarSessao().then(() => sincronizarLista()).catch(() => {}));
+  addEventListener("focus", () => sincronizarLista(1500));
+  addEventListener("pageshow", evento => { if (evento.persisted) sincronizarLista(); });
+  addEventListener("agent-close", () => queueMicrotask(() => sincronizarLista(3000)));
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState !== "visible") {
       if (contaAtiva) {
@@ -1005,7 +1100,9 @@ async function iniciarConta({ apiFicha, iconeConta, obterPerfil, acesso }) {
       }
       return;
     }
-    if (Date.now() - ultimaConsulta >= 30000) revalidarSessao().catch(() => {});
-    else if (rascunho && !emManutencao) enviarRascunho();
+    if (Date.now() - ultimaConsulta >= 30000) {
+      revalidarSessao().then(() => sincronizarLista()).catch(() => {});
+    } else if (rascunho && !emManutencao) enviarRascunho();
+    else sincronizarLista();
   });
 }

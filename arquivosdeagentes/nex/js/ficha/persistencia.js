@@ -56,12 +56,24 @@ function montarPersistenciaFicha() {
     });
   }
 
-  async function lerCopiaLocal() {
+  async function lerCopiaLocal(chave = chaveLocal) {
     const conexao = await abrirBanco();
     return new Promise((resolver, rejeitar) => {
-      const pedido = conexao.transaction("kv").objectStore("kv").get(chaveLocal);
+      const pedido = conexao.transaction("kv").objectStore("kv").get(chave);
       pedido.onsuccess = () => resolver(pedido.result || null);
       pedido.onerror = () => rejeitar(pedido.error);
+    });
+  }
+  // Reserva para rascunhos grandes quando o localStorage atinge a cota.
+  async function guardarReserva(chave, json) {
+    const conexao = await abrirBanco();
+    return new Promise((resolver, rejeitar) => {
+      const tx = conexao.transaction("kv", "readwrite");
+      const dados = tx.objectStore("kv");
+      tx.onabort = () => rejeitar(tx.error);
+      tx.oncomplete = () => resolver();
+      if (json == null) dados.delete(chave);
+      else dados.put(json, chave);
     });
   }
   function copiarFicha(ficha) {
@@ -388,7 +400,7 @@ function montarPersistenciaFicha() {
   }
 
   return {
-    chaveLocal, lerCopiaLocal, criarRepositorio, revisoesLocais,
+    chaveLocal, lerCopiaLocal, guardarReserva, criarRepositorio, revisoesLocais,
   };
 }
 
@@ -469,10 +481,12 @@ function montarSessaoFicha({
       if (!chave || !target.closest("#app")) return;
       if (chave === "personagem") campos.atualizarTitulo(target.value);
       if (previa) return;
+      if (edicaoPendente && edicaoPendente.chave !== chave) concluirEdicao();
       cancelarEdicao();
       const valor = target.value;
       if (target.validity?.badInput || (target.type === "number" && !valor)) return;
       edicaoPendente = {
+        chave,
         ficha: estado.fichaAtual(),
         aplicar: () => campos.atualizarCampo(chave, valor),
         timer: setTimeout(concluirEdicao, 300),
@@ -494,6 +508,7 @@ function montarCicloFicha({ sessao, util, compartilhamento, persistencia, estado
   document.addEventListener("visibilitychange", () => {
     document.visibilityState === "hidden" && salvar();
   });
+  document.addEventListener("freeze", salvar);
   window.addEventListener("pagehide", salvar);
   window.addEventListener("blur", salvar);
   async function restaurar() {

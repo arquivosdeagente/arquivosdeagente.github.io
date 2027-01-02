@@ -61,17 +61,11 @@ function montarSincronizacaoConta(apiFicha, armazenamento) {
     } catch {} // O armazenamento da sessão pode estar bloqueado.
   }
 
-  async function lerArquivoConta(consultar, conta) {
-    let salvo;
-    try {
-      salvo = JSON.parse((armazenamento ?? sessionStorage).getItem(chaveConfirmacao));
-    } catch {}
-    if (salvo?.owner === conta && Number.isInteger(salvo.version) && salvo.version > 0 &&
-        Array.isArray(salvo.document?.slots) && salvo.document.slots.length) {
+  async function consultarVersao(consultar, conta, versao) {
+    if (versao > 0) {
       try {
-        const resposta = await consultar("cached_read", { known_version: salvo.version, owner_id: conta });
-        if (!resposta.unchanged) return resposta;
-        if (resposta.version === salvo.version) return salvo;
+        const resposta = await consultar("cached_read", { known_version: versao, owner_id: conta });
+        if (!resposta.unchanged || resposta.version === versao) return resposta;
       } catch (erro) {
         if (erro?.code !== "PGRST202") throw erro;
       }
@@ -79,5 +73,28 @@ function montarSincronizacaoConta(apiFicha, armazenamento) {
     return consultar("read");
   }
 
-  return { enviarArquivoConta, guardarConfirmacao, lerArquivoConta };
+  // Não decidir pelo relógio dos dispositivos. A versão da conta arbitra a gravação.
+  function copiasDivergentes(local, remoto) {
+    const naConta = new Map(remoto.slots.map(f => [f.id, f]));
+    const conteudo = ({ ts, ...dados }) => dados;
+    return local.slots.filter(f => {
+      const outra = naConta.get(f.id);
+      return !outra || !iguais(conteudo(f), conteudo(outra));
+    });
+  }
+
+  async function lerArquivoConta(consultar, conta) {
+    let salvo;
+    try {
+      salvo = JSON.parse((armazenamento ?? sessionStorage).getItem(chaveConfirmacao));
+    } catch {}
+    if (salvo?.owner === conta && Number.isInteger(salvo.version) && salvo.version > 0 &&
+        Array.isArray(salvo.document?.slots) && salvo.document.slots.length) {
+      const resposta = await consultarVersao(consultar, conta, salvo.version);
+      return resposta.unchanged ? salvo : resposta;
+    }
+    return consultar("read");
+  }
+
+  return { enviarArquivoConta, guardarConfirmacao, lerArquivoConta, consultarVersao, copiasDivergentes, iguais };
 }

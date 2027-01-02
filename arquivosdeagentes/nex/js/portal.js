@@ -259,6 +259,7 @@ function iniciarPortal(cabecalho, carregar) {
   }
 
   addEventListener("portal-state", atualizarSessao);
+  addEventListener("arquivo-atualizado", atualizarContinuacao);
   addEventListener("offline", renderizarPortal);
   addEventListener("agent-open", () => {
     arquivo.inert = false;
