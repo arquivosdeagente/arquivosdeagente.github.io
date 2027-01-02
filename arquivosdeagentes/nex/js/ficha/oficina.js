@@ -308,12 +308,12 @@ function montarOficinaFicha({
       return {
         input,
         card,
-        search: ilustracoes.sketchKey(input.value + " " + card.querySelector(".preview-text").textContent),
+        search: util.normalizarBusca(input.value + " " + card.querySelector(".preview-text").textContent),
       };
     });
     function filter() {
-      const term = ilustracoes.sketchKey(query.value);
-      options.forEach(({ card, search }) => (card.hidden = !search.includes(term)));
+      const matches = util.filtroBusca(query.value, true);
+      options.forEach(({ card, search }) => (card.hidden = !!matches && !matches(search)));
       for (const group of root.querySelectorAll(".work-group"))
         group.hidden = !group.querySelector(".preview-card:not([hidden])");
       empty.hidden = !!root.querySelector("[data-panel]:not([hidden]) .preview-card:not([hidden])");

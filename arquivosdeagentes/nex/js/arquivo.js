@@ -1,5 +1,5 @@
 // Preferências de visualização ficam fora da ficha e dos backups compartilhados.
-function prepararArquivo({ movimento, seletores, fichas, atualizar, nivel, nome, normalizar }) {
+function prepararArquivo({ movimento, seletores, fichas, atualizar, nivel, nome, util }) {
   const el = id => document.getElementById(id);
   const grade = el("archiveGrid"), busca = el("agentSearch"), ordem = el("archiveSort");
   const filtros = el("archiveFilters"), abrir = el("archiveFilter");
@@ -223,7 +223,7 @@ function prepararArquivo({ movimento, seletores, fichas, atualizar, nivel, nome,
   function textoBusca(ficha) {
     if (!textos.has(ficha)) {
       const campos = [nome(ficha), ficha.jogador, ficha.classe, ficha.trilha, ficha.origem];
-      textos.set(ficha, normalizar(campos.join(" ")));
+      textos.set(ficha, util.normalizarBusca(campos.join(" ")));
     }
     return textos.get(ficha);
   }
@@ -239,11 +239,11 @@ function prepararArquivo({ movimento, seletores, fichas, atualizar, nivel, nome,
     const rotulo = abrir.querySelector("span");
     const texto = ativos ? "Filtros (" + ativos + ")" : "Filtros";
     if (rotulo.textContent !== texto) rotulo.textContent = texto;
-    const termo = normalizar(busca.value.trim());
+    const corresponde = util.filtroBusca(busca.value, true);
     const itens = ordemManual().filter(f =>
       (!classeAtiva || f.classe === classeAtiva) &&
       (!nivelAtivo || nivel(f) === nivelAtivo) &&
-      (!termo || textoBusca(f).includes(termo)));
+      (!corresponde || corresponde(textoBusca(f))));
     const comparar = {
       name: (a,b) => nome(a).localeCompare(nome(b), "pt-BR"),
       changed: (a,b) => b.ts - a.ts,

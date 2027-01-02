@@ -15,14 +15,13 @@ function montarPoderesFicha({
     },
   });
   function L1(e, a) {
-    let o = regras.textoBusca(a.q).split(/\s+/).filter(Boolean);
+    const corresponde = util.filtroBusca(a.q);
     return e.rit
       .map((t, r) => ({ r: t, i: r, elNorm: grimorio.normalizarElemento(t.el) }))
       .filter(({ r: t, elNorm: r }) => {
         if ((a.fe && r !== a.fe) || (a.fc && t.c !== a.fc)) return !1;
-        if (!o.length) return !0;
-        let s = regras.textoBusca([t.n, r, t.c + "o circulo", personagens.circulos[t.c - 1], t.exec, t.alc, t.alvo, t.dur, t.desc].join(" "));
-        return o.every((i) => s.includes(i));
+        if (!corresponde) return true;
+        return corresponde([t.n, r, t.c + "o circulo", t.c + "º circulo", personagens.circulos[t.c - 1], t.exec, t.alc, t.alvo, t.dur, t.desc].join(" "));
       });
   }
   function contagemRituais(e, a) {

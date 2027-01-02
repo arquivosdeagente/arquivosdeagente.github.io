@@ -213,7 +213,7 @@ function montarPainelFicha({
     return lista.filter(item => item === premonicao || !ehPremonicao(item));
   }
   function filtrarHabilidades(ficha, filtros) {
-    const busca = regras.textoBusca(filtros.hq);
+    const busca = util.filtroBusca(filtros.hq);
     return habilidades(ficha).filter(({ h: habilidade, premonicao, escolha }) => {
       const ativa = premonicao || escolha?.custos.length || tipos.custoHabilidade(habilidade);
       if (filtros.hf === "ativa" && !ativa) return false;
@@ -221,7 +221,7 @@ function montarPainelFicha({
       if (filtros.hf === "origem" && tipos.tipoHabilidade(habilidade) !== "Origem") return false;
       if (!busca) return true;
       const texto = [habilidade.n, habilidade.desc, tipos.tipoHabilidade(habilidade)].join(" ");
-      return regras.textoBusca(texto).includes(busca);
+      return busca(texto);
     });
   }
   function peCena(ficha) {

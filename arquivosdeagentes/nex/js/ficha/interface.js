@@ -101,6 +101,16 @@ function montarUtilFicha() {
   const buscar = (e) => document.querySelector(e),
     escapar = (e) => String(e ?? "").replace(/[&<>"']/g, (a) => "&#" + a.charCodeAt(0) + ";"),
     novoId = () => "ag_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+  const normalizarBusca = texto => String(texto ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  // Prepara a consulta uma vez por digitação. As listas com índice já guardam o texto normalizado.
+  function filtroBusca(consulta, indexado = false) {
+    const termos = normalizarBusca(consulta).split(/[\s,;:·()\/\p{Pd}]+/u).filter(Boolean);
+    if (!termos.length) return null;
+    return valor => {
+      const texto = indexado ? valor : normalizarBusca(valor);
+      return termos.every(termo => texto.includes(termo));
+    };
+  }
   // Cada lista pertence a uma abertura da tela. A identidade é o próprio
   // objeto, nunca um ID que possa se repetir em outra conta.
   function listaFiltravel(destino, criar) {
@@ -152,7 +162,7 @@ function montarUtilFicha() {
     return { topo, esquerda, altura, largura, fundo: topo + altura, direita: esquerda + largura };
   }
   return {
-    buscar, escapar, listaFiltravel, novoId, proximoId, escala, areaVisivel, avatar, iconesRecursos,
+    buscar, escapar, normalizarBusca, filtroBusca, listaFiltravel, novoId, proximoId, escala, areaVisivel, avatar, iconesRecursos,
   };
 }
 

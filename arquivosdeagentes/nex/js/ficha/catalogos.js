@@ -88,19 +88,19 @@ function montarCatalogosFicha({
     const itens = grupo === "arm" ? equipamentos.armas : equipamentos.itens[grupo];
     return [grupo, itens.map((item, indice) => ({
       item, indice, grupo,
-      busca: regras.normalizar(item[0] + (grupo === "amal" ? " " + item[5] : "")),
+      busca: util.normalizarBusca(item[0] + (grupo === "amal" ? " " + item[5] : "")),
     }))];
   }));
 
   function buscarEquipamentos({ catG, catSub, catQ }, ficha) {
-    const consulta = regras.normalizar(catQ);
+    const corresponde = util.filtroBusca(catQ, true);
     const grupos = catG === "all" ? indiceEquipamentos.keys() : [catG];
     const resultados = [];
     for (const grupo of grupos) {
       if (grupo === "arm" && catG === "all" && !poderes.combateMisto(ficha)) continue;
       for (const registro of indiceEquipamentos.get(grupo) || []) {
         if (catG === "arm" && catSub && registro.item[7] !== catSub) continue;
-        if (registro.busca.includes(consulta)) resultados.push(registro);
+        if (!corresponde || corresponde(registro.busca)) resultados.push(registro);
       }
     }
     return resultados;
@@ -220,7 +220,8 @@ function montarCatalogosFicha({
   }
   function cartaoVersatilidade(e, a) {
     let o = regras.versatilidade(e);
-    return !o || !regras.textoBusca(o.n + " " + o.desc).includes(regras.textoBusca(a.trim()))
+    const corresponde = util.filtroBusca(a);
+    return !o || (corresponde && !corresponde(o.n + " " + o.desc))
       ? ""
       : cartao({
           name: o.n,
@@ -250,13 +251,13 @@ function montarCatalogosFicha({
     let o = util.buscar("#versQ"),
       t = util.buscar("#versLista");
     function r() {
-      let s = regras.textoBusca(o.value.trim());
+      const corresponde = util.filtroBusca(o.value);
       t.innerHTML =
         [!1, !0]
           .map((i) => {
             let n = a
               .map((c, l) => {
-                if (!!c.trilha !== i || !regras.textoBusca([c.nome, c.trilha, c.desc].join(" ")).includes(s)) return "";
+                if (!!c.trilha !== i || (corresponde && !corresponde([c.nome, c.trilha, c.desc].join(" ")))) return "";
                 let u = c.req && avaliarRequisitos(c.req, e).txt;
                 return cartao({
                   name: c.trilha ? c.trilha + " · " + c.nome : c.nome,
@@ -281,10 +282,10 @@ function montarCatalogosFicha({
     return !o || bloqueioVersatilidade(o, e) ? !1 : ((e.versatilidade = { ...e.versatilidade, [e.classe]: o.id }), !0);
   }
   function filtrarPoderes() {
-    let e = regras.textoBusca(estado.catalogo().pwQ.trim());
+    const corresponde = util.filtroBusca(estado.catalogo().pwQ);
     return personagens.poderesDisponiveis(estado.fichaAtual().classe)
       .map((a, o) => ({ p: a, i: o }))
-      .filter(({ p: a }) => !e || regras.textoBusca(a[0] + " " + a[1] + " " + avaliarRequisitos(a[3], estado.fichaAtual()).txt).includes(e));
+      .filter(({ p: a }) => !corresponde || corresponde(a[0] + " " + a[1] + " " + avaliarRequisitos(a[3], estado.fichaAtual()).txt));
   }
   function cartaoPoder(e, a, o, t, r, s, i, n) {
     return cartao({
@@ -311,10 +312,10 @@ function montarCatalogosFicha({
     );
   }
   function filtrarParanormais() {
-    let e = regras.textoBusca(estado.catalogo().parQ.trim());
+    const corresponde = util.filtroBusca(estado.catalogo().parQ);
     return personagens.poderesParanormais
       .map((a, o) => ({ p: a, i: o }))
-      .filter(({ p: [a, o, t, , r] }) => !e || regras.textoBusca([a, o, t, r].join(" ")).includes(e));
+      .filter(({ p: [a, o, t, , r] }) => !corresponde || corresponde([a, o, t, r].join(" ")));
   }
   function poderParanormal({ p: [e, a, o, t, r], i: s }) {
     let i = e !== "Aprender Ritual" && estado.fichaAtual().hab.some((n) => tipos.tipoHabilidade(n) === "Paranormal" && tipos.nomeHabilidade(n) === e);
@@ -362,12 +363,12 @@ function montarCatalogosFicha({
     <div class="cat-list cat-grid dlg-grid-2" id="ppList">${listaPoderes()}</div>`;
   }
   function filtrarRituais() {
-    let e = regras.textoBusca(estado.catalogo().libQ.trim());
+    const corresponde = util.filtroBusca(estado.catalogo().libQ);
     return grimorio.lista
       .map((a, o) => ({ r: a, i: o }))
       .filter(
         ({ r: a }) =>
-          !e || regras.textoBusca([a.n, a.el, personagens.circulos[a.c - 1], a.c + "º circulo", a.c + " circulo"].join(" ")).includes(e),
+          !corresponde || corresponde([a.n, a.el, personagens.circulos[a.c - 1], a.c + "º circulo", a.c + " circulo"].join(" ")),
       );
   }
   const opcoesCirculo = [

@@ -476,9 +476,9 @@ function montarPrimeiraFicha({
     function preencher({ target: campo }) {
       const { name, value, checked } = campo;
       if (campo.type === "search") {
-        const termo = regras.textoBusca(value);
+        const corresponde = util.filtroBusca(value);
         for (const linha of janela.querySelectorAll(".pf-linha")) {
-          linha.hidden = !regras.textoBusca(linha.textContent).includes(termo);
+          linha.hidden = !!corresponde && !corresponde(linha.textContent);
         }
         buscar(".pf-lista").scrollTop = 0;
         buscar("[role=status]").hidden = !!buscar(".pf-linha:not([hidden])");

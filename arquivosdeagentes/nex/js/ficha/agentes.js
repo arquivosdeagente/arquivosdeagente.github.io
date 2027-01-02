@@ -88,7 +88,7 @@ function montarAgentesFicha({
   function prepararGrade() {
     organizador ??= prepararArquivo({
       movimento, seletores, fichas: sessao.repositorio, atualizar: filtrarLista,
-      nivel: progresso, nome: nomeAgente, normalizar: regras.textoBusca,
+      nivel: progresso, nome: nomeAgente, util,
     });
   }
   const estrela = '<path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.3L12 17.6l-5.7 2.9 1.1-6.3-4.6-4.5 6.4-.9Z"/>';

@@ -170,9 +170,9 @@ function montarCriacaoFicha({
       return catalogos.detalhes(Q(E, p), ...b) + (q ? catalogos.descricao(p.desc) : "");
     }
     function h() {
-      let E = regras.textoBusca(estado.catalogo().hbQ),
+      let corresponde = util.filtroBusca(estado.catalogo().hbQ),
         p = biblioteca[categoriaAtual],
-        b = p.filter((q) => !E || regras.textoBusca([q.n, Q(categoriaAtual, q), g(categoriaAtual, q)].join(" ")).includes(E));
+        b = p.filter((q) => !corresponde || corresponde([q.n, Q(categoriaAtual, q), g(categoriaAtual, q)].join(" ")));
       return p.length
         ? b.length
           ? b

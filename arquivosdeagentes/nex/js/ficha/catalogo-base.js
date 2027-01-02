@@ -281,14 +281,23 @@ function montarGrimorioFicha() {
 
 function montarBibliotecaFicha({ util, grimorio, cabecalho, movimento, personagens, trilhas, equipamentos }) {
   const bonusRitual = ritual => String(ritual.bon || grimorio.bonus[ritual.n] || "").trim();
-  const normalizar = texto => texto.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
   function consultar(abrir, painel) {
     const categorias = catalogo();
     const global = "Todas as categorias";
     const indice = new Map();
-    function textoBusca(item) {
-      if (!indice.has(item)) indice.set(item, normalizar(item.join(" ")));
-      return indice.get(item);
+    function pesquisar(itens, corresponde) {
+      if (!corresponde) return itens;
+      const nomes = [], mencoes = [];
+      for (const item of itens) {
+        if (!indice.has(item)) indice.set(item, {
+          nome: util.normalizarBusca(item[0]),
+          texto: util.normalizarBusca(item.join(" ")),
+        });
+        const { nome, texto } = indice.get(item);
+        if (corresponde(nome)) nomes.push(item);
+        else if (corresponde(texto)) mencoes.push(item);
+      }
+      return nomes.concat(mencoes);
     }
     function itensDaCategoria(categoria) {
       if (categoria !== global) return categorias[categoria];
@@ -327,12 +336,12 @@ function montarBibliotecaFicha({ util, grimorio, cabecalho, movimento, personage
       return item;
     });
     function filtrar() {
-      const termo = normalizar(busca.value.trim());
+      const corresponde = util.filtroBusca(busca.value, true);
       const itens = itensDaCategoria(categoria.value);
-      const lista = termo ? itens.filter(item => textoBusca(item).includes(termo)) : itens;
+      const lista = pesquisar(itens, corresponde);
       const quantidade = lista.length === 1 ? "1 resultado" : lista.length + " resultados";
       if (contador.textContent !== quantidade) contador.textContent = quantidade;
-      exibir(lista, categoria.value !== global && termo
+      exibir(lista, categoria.value !== global && corresponde
         ? '<button type="button" data-busca-global>Buscar em todas as categorias</button>'
         : "<p>Nenhum resultado. Tente outro nome ou categoria.</p>");
       resultados.scrollTop = 0;
@@ -370,6 +379,12 @@ function montarBibliotecaFicha({ util, grimorio, cabecalho, movimento, personage
       ...Array.from(new Set(Object.values(personagens.poderesClasse).flat()), ([e, a]) => [e, a]),
       ...personagens.poderesParanormais.map(([e, a, , , o]) => [e, a + " — " + o]),
     ],
+    Armas: equipamentos.armas.map(([nome, categoria, dano, critico, alcance, tipo, espacos, pericia, municao, , descricao]) => [
+      nome,
+      ["Dano " + dano, "Crítico " + critico, equipamentos.tiposDano[tipo] || tipo, alcance === "—" ? "Corpo a corpo" : alcance,
+        pericia, municao, descricao].filter(Boolean).join(" · "),
+      "Cat. " + categoria + " · " + espacos + " esp.",
+    ]),
     Itens: Object.values(equipamentos.itens)
       .flat()
       .map(([e, a, o, t]) => [e, t, "Cat. " + a + " · " + o + " esp."]),
