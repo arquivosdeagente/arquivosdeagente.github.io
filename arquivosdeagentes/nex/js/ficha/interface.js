@@ -38,7 +38,7 @@ function montarCabecalhoFicha() {
     ["guia", "Como jogar", "Guia para a primeira sessão"],
     ["books", "Biblioteca", "Regras, poderes e rituais"],
     ["import", "Importar ficha", "Por código ou arquivo JSON"],
-    ["apk", "Baixar APK", "Android · 2.1.9 · 11,9 MB"],
+    ["apk", "Baixar aplicativo", "Leve suas fichas com você"],
     ["settings", "Configurações", "Leitura, som e efeitos"],
     ["games", "Campanhas", "Em breve"],
   ];
