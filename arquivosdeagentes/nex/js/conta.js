@@ -68,6 +68,7 @@ async function iniciarConta({ apiFicha, iconeConta, obterPerfil, acesso }) {
   let rascunho = null;
   let emConflito = false;
   let envioEmCurso = null;
+  let envioDemorado = false;
   let falhaDeEnvio = false;
   let timerEnvio;
   let ultimaLeitura = 0;
@@ -142,12 +143,13 @@ async function iniciarConta({ apiFicha, iconeConta, obterPerfil, acesso }) {
   function atualizarSincronia() {
     const indicador = document.getElementById("archiveSync");
     if (!indicador) return;
-    indicador.textContent = !contaAtiva ? ""
+    const texto = !contaAtiva ? ""
       : falhaLocal ? "Sem espaço para o rascunho. Exporte uma cópia antes de sair."
       : emConflito ? "Há duas versões. Abra Minha conta para recuperar o rascunho."
       : navigator.onLine === false ? "Conta · Sem conexão"
       : rascunho && falhaDeEnvio ? "Envio pendente. Tentaremos novamente."
-      : rascunho ? "Salvando na conta…" : "";
+      : rascunho && envioDemorado ? "Salvando na conta…" : "";
+    if (indicador.textContent !== texto) indicador.textContent = texto;
   }
   window.addEventListener("offline", atualizarSincronia);
   window.addEventListener("online", atualizarSincronia);
@@ -210,6 +212,7 @@ async function iniciarConta({ apiFicha, iconeConta, obterPerfil, acesso }) {
   function voltarAoArquivoLocal() {
     if (!contaAtiva) return;
     contaAtiva = null;
+    envioDemorado = false;
     falhaDeEnvio = falhaLocal = false;
     ultimaLeitura = 0;
     consultaEmCurso = null;
@@ -388,10 +391,18 @@ async function iniciarConta({ apiFicha, iconeConta, obterPerfil, acesso }) {
     if (!usuarioAtual || !rascunho || emConflito || !contaAtiva || (emManutencao && !acessoManutencao)) return;
     if (navigator.onLine === false) return informar("Offline. Envio pendente até a reconexão.");
     envioEmCurso = confirmarRascunho(usuarioAtual.id, rascunho, geracaoSessao);
-    atualizarSincronia();
+    // Não deslocar a grade durante o intervalo de edição ou em envios rápidos.
+    const sessao = geracaoSessao;
+    const avisoDeEnvio = setTimeout(() => {
+      if (sessao !== geracaoSessao) return;
+      envioDemorado = true;
+      atualizarSincronia();
+    }, 500);
     try {
       await envioEmCurso;
     } finally {
+      clearTimeout(avisoDeEnvio);
+      envioDemorado = false;
       envioEmCurso = null;
       atualizarSincronia();
     }

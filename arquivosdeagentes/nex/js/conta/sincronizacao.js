@@ -61,13 +61,21 @@ function montarSincronizacaoConta(apiFicha, armazenamento) {
     } catch {} // O armazenamento da sessão pode estar bloqueado.
   }
 
+  function arquivoValido(documento) {
+    return Array.isArray(documento?.slots) && documento.slots.length > 0 &&
+      documento.slots.every(ficha => typeof ficha?.id === "string" && ficha.id.length > 0);
+  }
+
   async function consultarVersao(consultar, conta, versao) {
     if (versao > 0) {
       try {
         const resposta = await consultar("cached_read", { known_version: versao, owner_id: conta });
-        if (!resposta.unchanged || resposta.version === versao) return resposta;
+        // Só reutilizar a cópia confirmada ou aceitar um arquivo completo.
+        if (resposta?.unchanged === true && resposta.version === versao) return resposta;
+        if (!resposta?.unchanged && Number.isInteger(resposta?.version) &&
+            resposta.version >= versao && arquivoValido(resposta.document)) return resposta;
       } catch (erro) {
-        if (erro?.code !== "PGRST202") throw erro;
+        if (!["PGRST202", "42883"].includes(erro?.code)) throw erro;
       }
     }
     return consultar("read");
@@ -88,12 +96,15 @@ function montarSincronizacaoConta(apiFicha, armazenamento) {
     try {
       salvo = JSON.parse((armazenamento ?? sessionStorage).getItem(chaveConfirmacao));
     } catch {}
-    if (salvo?.owner === conta && Number.isInteger(salvo.version) && salvo.version > 0 &&
-        Array.isArray(salvo.document?.slots) && salvo.document.slots.length) {
-      const resposta = await consultarVersao(consultar, conta, salvo.version);
-      return resposta.unchanged ? salvo : resposta;
-    }
-    return consultar("read");
+    const usarCache = salvo?.owner === conta && Number.isInteger(salvo.version) && salvo.version > 0 &&
+      arquivoValido(salvo.document);
+    const resposta = await consultarVersao(consultar, conta, usarCache ? salvo.version : 0);
+    if (usarCache && resposta?.unchanged === true && resposta.version === salvo.version) return salvo;
+    // Somente a versão inicial permite criar um arquivo sem documento no servidor.
+    if (resposta?.version === 0 && resposta.document === null) return resposta;
+    if (!Number.isInteger(resposta?.version) || resposta.version < 0 || !Array.isArray(resposta.document?.slots))
+      throw Error("Não foi possível confirmar as fichas da conta.");
+    return resposta;
   }
 
   return { enviarArquivoConta, guardarConfirmacao, lerArquivoConta, consultarVersao, copiasDivergentes, iguais };
