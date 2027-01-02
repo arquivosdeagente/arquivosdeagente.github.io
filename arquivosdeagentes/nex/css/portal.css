@@ -400,21 +400,6 @@
     color: var(--text);
     text-decoration: none;
     background: linear-gradient(105deg, var(--bg-card) 45%, var(--bg-ctrl));
-    & .download-icon {
-      display: grid;
-      place-items: center;
-      width: 32px;
-      height: 32px;
-      flex: none;
-      border-radius: 50%;
-      color: var(--tab-active-fg);
-      background: var(--tab-active-bg);
-      & svg { width: 17px; height: 17px; stroke-width: 2; color: inherit; }
-    }
-    @media (width < 359px) {
-      gap: var(--sp-2);
-      & .download-icon { width: 28px; height: 28px; }
-    }
   }
   @media (min-width: 900px), (hover: hover) and (pointer: fine) {
     & a.tile[download] { display: none; }

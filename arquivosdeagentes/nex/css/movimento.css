@@ -192,11 +192,6 @@
 /* O fechamento nativo libera o foco de imediato. O navegador mantém a janela
    na camada superior apenas enquanto o último quadro desaparece. */
 @media (prefers-reduced-motion: no-preference) {
-  /* Só o ícone se move. Os rótulos e as áreas de toque ficam no lugar. */
-  body:not(.nex-still) #portal .shortcuts .download-icon svg {
-    transition: translate var(--motion-ui) var(--ease-enter);
-  }
-  body:not(.nex-still) #portal .shortcuts a:active .download-icon svg { translate: 0 2px; }
   body:not(.nex-still) #portal .ctas button > svg {
     transition: translate var(--motion-panel) var(--ease-settle),
                 scale var(--motion-panel) var(--ease-settle);
