@@ -557,21 +557,27 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
   box-shadow: none;
 }
 @media (prefers-reduced-motion: no-preference) {
-  body:not(.nex-still) :is(#app, #dlg, #panel) :is(.xp-card, .preview-card) > .xp-body {
-    transition: grid-template-rows var(--motion-expand) var(--ease-section), opacity var(--motion-ui) var(--ease-section), visibility 0s linear var(--motion-expand);
+  body:not(.nex-still) :is(#app, #dlg, #panel) :is(.xp-card, .preview-card) {
+    --tempo-cartao: var(--motion-close);
+    --curva-cartao: var(--ease-exit);
+    &.xp-open { --tempo-cartao: var(--motion-open); --curva-cartao: var(--ease-enter); }
+    & > .xp-body {
+      transition: grid-template-rows var(--tempo-cartao) var(--curva-cartao),
+        opacity var(--tempo-cartao) var(--curva-cartao), visibility 0s linear var(--tempo-cartao);
+    }
   }
   body:not(.nex-still) :is(#app, #dlg, #panel) .xp-open > .xp-body {
     transition-delay: 0s;
   }
   body:not(.nex-still) :is(#app, #dlg, #panel) .xp-body > .xp-in {
     translate: 0 -4px;
-    transition: translate var(--motion-expand) var(--ease-section);
+    transition: translate var(--tempo-cartao) var(--curva-cartao);
   }
   body:not(.nex-still) :is(#app, #dlg, #panel) .xp-open > .xp-body > .xp-in {
     translate: none;
   }
   body:not(.nex-still) :is(#app, #dlg, #panel) :is(.preview-toggle,.xp-chev,.rit-chev) svg {
-    transition: transform var(--motion-expand) var(--ease-section);
+    transition: transform var(--tempo-cartao) var(--curva-cartao);
   }
 }
 

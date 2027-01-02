@@ -1148,9 +1148,33 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     &:not(body.nex-still *) {
-      & #archiveFilters:not([hidden]) {
-        animation: nex-lista var(--motion-panel) var(--ease-enter);
-        transform-origin: center top;
+      @supports (interpolate-size: allow-keywords) and (transition-behavior: allow-discrete) {
+        & #archiveFilters {
+          interpolate-size: allow-keywords;
+          overflow: clip;
+          overflow-clip-margin: 3px;
+          transition-property: height, margin-bottom, opacity, display;
+          transition-behavior: allow-discrete;
+          transition-duration: var(--motion-open);
+          transition-timing-function: var(--ease-enter);
+          &[hidden] {
+            height: 0;
+            margin-bottom: 0;
+            opacity: 0;
+            pointer-events: none;
+            transition-duration: var(--motion-close);
+            transition-timing-function: var(--ease-exit);
+          }
+          @starting-style {
+            &:not([hidden]) { height: 0; margin-bottom: 0; opacity: 0; }
+          }
+        }
+      }
+      @supports not (interpolate-size: allow-keywords) {
+        & #archiveFilters:not([hidden]) {
+          animation: nex-lista var(--motion-open) var(--ease-enter);
+          transform-origin: center top;
+        }
       }
       & :where(#archiveGrid) .agent-entry:not(.moving) {
         transition: border-color var(--motion-ui), background-color var(--motion-ui);

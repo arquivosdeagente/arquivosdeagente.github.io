@@ -1,3 +1,9 @@
+/* Abertura e fechamento de janelas, listas e cartões. */
+:root {
+  --motion-open: var(--motion-expand);
+  --motion-close: var(--motion-ui);
+  --ease-exit: cubic-bezier(.4, 0, .8, .55);
+}
 #fx-system { display: none; }
 @media (prefers-reduced-motion: reduce) {
   #fx-system { display: block; }
@@ -122,13 +128,15 @@
   }
   /* Apenas o conteúdo atrás da janela recua. O cabeçalho fica fixo. */
   body:not(.nex-still) :is(#portal > .wrap, #archive > .archive-shell) {
-    transition: scale var(--motion-panel) var(--ease-section);
+    transition: scale var(--motion-close) var(--ease-exit);
     transform-origin: center top;
   }
   #portal:not(.still):has(> #panel[open]) > .wrap,
   body:not(.nex-still):has(> :is(#dlg, #op-account-dialog, .op-bulletin)[open])
     :is(#portal > .wrap, #archive > .archive-shell) {
     scale: .991;
+    transition-duration: var(--motion-open);
+    transition-timing-function: var(--ease-enter);
   }
   body:not(.nex-still) #dlg[open] .pf-opcao {
     animation: nex-entrada var(--motion-panel) var(--ease-section) backwards;
@@ -173,21 +181,10 @@
   #portal:not(.still) [data-route="audio"] > svg {
     animation: nex-icone var(--motion-panel) var(--ease-settle);
   }
-  @supports (transition-behavior: allow-discrete) and (overlay: auto) {
-    #portal:not(.still) #panel.side {
-      scale: none;
-      translate: -16px 0;
-      transition-property: opacity, translate, display, overlay;
-    }
-    #portal:not(.still) #panel.side[open] { translate: none; }
-    @starting-style {
-      #portal:not(.still) #panel.side[open] { translate: -16px 0; }
-    }
-  }
   #portal:not(.still) ~ .csel-menu.show,
   #portal:not(.still) ~ dialog .csel-menu.show,
   #archive #archiveTools[open] .archive-dropdown {
-    animation: nex-lista var(--motion-panel) var(--ease-enter);
+    animation: nex-lista var(--motion-open) var(--ease-enter);
     transform-origin: center top;
   }
   #archive #archiveTools[open] .archive-dropdown { transform-origin: right top; }
@@ -196,6 +193,10 @@
    na camada superior apenas enquanto o último quadro desaparece. */
 @media (prefers-reduced-motion: no-preference) {
   /* Só o ícone se move. Os rótulos e as áreas de toque ficam no lugar. */
+  body:not(.nex-still) #portal .shortcuts .download-icon svg {
+    transition: translate var(--motion-ui) var(--ease-enter);
+  }
+  body:not(.nex-still) #portal .shortcuts a:active .download-icon svg { translate: 0 2px; }
   body:not(.nex-still) #portal .ctas button > svg {
     transition: translate var(--motion-panel) var(--ease-settle),
                 scale var(--motion-panel) var(--ease-settle);
@@ -231,21 +232,37 @@
     animation: nex-entrada var(--motion-panel) var(--ease-section);
   }
   body:not(.nex-still) #portal #results summary::after {
-    transition: transform var(--motion-panel) var(--ease-section), border-color var(--motion-ui);
+    transition: transform var(--motion-close) var(--ease-exit), border-color var(--motion-ui);
+  }
+  body:not(.nex-still) #portal #results details[open] summary::after {
+    transition-duration: var(--motion-open);
+    transition-timing-function: var(--ease-enter);
   }
   body:not(.nex-still) dialog[open] {
-    animation: dlgIn var(--motion-panel) var(--ease-enter) both;
+    animation: dlgIn var(--motion-open) var(--ease-enter) both;
   }
   @supports (transition-behavior: allow-discrete) and (overlay: auto) {
+    body:not(.nex-still) dialog {
+      --deslocamento: 0 4px;
+      --escala-fechada: .988;
+      @media (max-width: 600px) {
+        --deslocamento: 0 14px;
+        --escala-fechada: 1;
+      }
+      &.side { --deslocamento: -16px 0; --escala-fechada: 1; }
+    }
     body:not(.nex-still) dialog,
     body:not(.nex-still) dialog::backdrop {
       animation: none;
       opacity: 0;
-      transition: opacity var(--motion-ui) ease-in, scale var(--motion-ui) ease-in,
-                  display var(--motion-ui) allow-discrete, overlay var(--motion-ui) allow-discrete;
+      transition-property: opacity, translate, scale, display, overlay;
+      transition-behavior: allow-discrete;
+      transition-duration: var(--motion-close);
+      transition-timing-function: var(--ease-exit);
     }
     body:not(.nex-still) dialog:not([open]) {
-      scale: .988;
+      scale: var(--escala-fechada);
+      translate: var(--deslocamento);
       position: fixed;
       pointer-events: none;
     }
@@ -256,13 +273,14 @@
     body:not(.nex-still) dialog[open]::backdrop {
       animation: none;
       opacity: 1;
-      transition-duration: var(--motion-panel);
+      transition-duration: var(--motion-open);
       transition-timing-function: var(--ease-enter);
     }
     @starting-style {
       body:not(.nex-still) dialog[open] {
         opacity: 0;
-        scale: .988;
+        scale: var(--escala-fechada);
+        translate: var(--deslocamento);
       }
       body:not(.nex-still) dialog[open]::backdrop { opacity: 0; }
     }
@@ -332,11 +350,13 @@
       overflow: clip;
       block-size: 0;
       opacity: 0;
-      transition: block-size var(--motion-expand) var(--ease-section), opacity var(--motion-ui) var(--ease-section), content-visibility var(--motion-expand) allow-discrete;
+      transition: block-size var(--motion-close) var(--ease-exit), opacity var(--motion-close) var(--ease-exit), content-visibility var(--motion-close) allow-discrete;
     }
     body:not(.nex-still) :is(#results details, .texto-legal details, #dlg .pf details, .cfg-fold, .cloud-secondary)[open]::details-content {
       block-size: auto;
       opacity: 1;
+      transition-duration: var(--motion-open);
+      transition-timing-function: var(--ease-enter);
     }
   }
 }
@@ -424,18 +444,44 @@ body.nex-still dialog::backdrop {
       opacity: 0;
       scale: .974;
       pointer-events: none;
-      transition: opacity var(--motion-ui) ease, scale var(--motion-panel) var(--ease-enter), display var(--motion-panel) allow-discrete;
+      transition: opacity var(--motion-close) var(--ease-exit), scale var(--motion-close) var(--ease-exit), display var(--motion-close) allow-discrete;
     }
     body:not(.nex-still) #cselMenu.csel-menu.show:not(:empty) {
       animation: none;
       opacity: 1;
       scale: none;
       pointer-events: auto;
+      transition-duration: var(--motion-open);
+      transition-timing-function: var(--ease-enter);
     }
     @starting-style {
       body:not(.nex-still) #cselMenu.csel-menu.show:not(:empty) {
         opacity: 0;
         scale: .974;
+      }
+    }
+  }
+  @supports selector(details::details-content) and (transition-behavior: allow-discrete) {
+    body:not(.nex-still) #archive #archiveTools {
+      &::details-content { transition: content-visibility var(--motion-close) allow-discrete; }
+      & .archive-dropdown {
+        animation: none;
+        opacity: 0;
+        scale: .974;
+        pointer-events: none;
+        transform-origin: right top;
+        transition: opacity var(--motion-close) var(--ease-exit), scale var(--motion-close) var(--ease-exit);
+      }
+      &[open] .archive-dropdown {
+        animation: none;
+        opacity: 1;
+        scale: none;
+        pointer-events: auto;
+        transition-duration: var(--motion-open);
+        transition-timing-function: var(--ease-enter);
+      }
+      @starting-style {
+        &[open] .archive-dropdown { opacity: 0; scale: .974; }
       }
     }
   }

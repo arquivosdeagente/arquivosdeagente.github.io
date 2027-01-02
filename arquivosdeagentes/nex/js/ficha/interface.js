@@ -18,7 +18,8 @@ function montarCabecalhoFicha() {
       games:
         "M12 1 22 7v11l-10 5-10-5V7zM2 7l10-6 10 6-10-1zM12 6 6 17h12zM2 7l4 10-4 1m20-11-4 10 4 1M6 17l6 6 6-6",
       books: "M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15M5 8l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1",
-      apk: "M8 2h8q2 0 2 2v16q0 2-2 2H8q-2 0-2-2V4q0-2 2-2ZM12 6v8m-3-3 3 3 3-3m-4 7h2",
+      apk: "M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm2 3h4m-3 14h2",
+      download: "M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4",
       import: "M12 2v13m-5-5 5 5 5-5M3 15v5h18v-5",
       settings:
         "M10 2h4l1 3 2 1 3-.4 2 3.5-2 2v2l2 2-2 3.5-3-.5-2 1-1 3h-4l-1-3-2-1-3 .5-2-3.5 2-2v-2l-2-2 2-3.5 3 .4 2-1zM16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0",
@@ -56,7 +57,7 @@ function montarCabecalhoFicha() {
     if (e === "apk") {
       if (window.agentesEstado) return "";
       const arquivo = "https://odwnsrppcdyedcbivdcy.supabase.co/storage/v1/object/public/agentes-android/4a27855e4b33482e1491f604cbb0518e453fa9c5cb5bd7d68e1b7847dd843748.apk?download=Arquivos%20de%20Agentes.apk";
-      return `<a class="tile" href="${arquivo}" download="Arquivos de Agentes.apk">${t}${icone("arrow")}</a>`;
+      return `<a class="tile" href="${arquivo}" download="Arquivos de Agentes.apk">${t}<span class="download-icon" aria-hidden="true">${icone("download")}</span></a>`;
     }
     if (e === "games") return `<button class="tile" type="button" disabled style="cursor:default">${t}</button>`;
     return botao(e, t + icone("arrow"), "tile");
