@@ -225,3 +225,18 @@
 @keyframes nex-lista {
   from { opacity: .35; transform: translateY(-4px) scale(.98); }
 }
+
+/* O X mantém a área de toque. O contorno só indica o foco pelo teclado. */
+button:is(.dlg-x, .op-close, [data-route="close"], [data-close], #close-menu,
+          .rs-clear, .sv-theme-del, .an-del, .previa-classe header button) {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 50%;
+  &:focus-visible { outline: var(--focus-ring); outline-offset: -3px; }
+  &:not(.danger, .an-del) {
+    color: var(--muted);
+    &:is(:hover, :focus-visible, :active) { color: var(--text); }
+  }
+}
+button.an-del { text-shadow: 0 0 2px #000, 0 1px 4px #000; }

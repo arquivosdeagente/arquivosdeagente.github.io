@@ -342,11 +342,8 @@
     min-width: var(--h-close);
     min-height: var(--h-close);
     margin: 0;
-    border: var(--bd-soft);
-    background: var(--bg-card);
     width: var(--h-close);
     height: var(--h-close);
-    border-radius: var(--r-action);
     display: grid;
     place-items: center;
     padding: 0;
