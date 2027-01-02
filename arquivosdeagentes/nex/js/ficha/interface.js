@@ -431,6 +431,7 @@ function montarDialogosFicha({ atributos, condicoes, movimento, seletores, util,
     ${
       t.catalog
         ? '<span class="catalog-notice" role="status"></span>'
+        : t.semRodape && !o ? ""
         : `
     <footer class="dlg-foot">
       <button type="button" data-a="close">${t.closeLabel || (o ? "Cancelar" : "Fechar")}</button>

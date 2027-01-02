@@ -466,7 +466,7 @@
   }
   @media (max-width: 520px) {
     #dlg .dlg-body {
-      padding: var(--sp-3) var(--sp-3);
+      padding-block: var(--sp-3);
     }
     #dlg .dlg-head {
       padding: 10px 10px 9px var(--sp-3);
@@ -1359,7 +1359,7 @@
   }
   @media (max-width: 359px) {
     #dlg .dlg-body {
-      padding: 14px;
+      padding-block: var(--sp-3);
     }
     #dlg .dlg-head {
       padding-inline: 39px;
@@ -1412,11 +1412,6 @@
   @media (max-height: 480px) {
     #dlg .dlg-body {
       padding-block: 10px;
-    }
-  }
-  @media (max-width: 359px) {
-    #dlg .dlg-foot {
-      padding-inline: 14px;
     }
   }
   #dlg .dlg-head h3::before {

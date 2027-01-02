@@ -132,7 +132,7 @@ function registrarCadastroFicha({
       <button type="button" data-a="hbsub" data-l="itens"><span><b>Minha biblioteca</b><small>Gerenciar e reutilizar criações</small></span></button>
     </div>`,
         null,
-        { closeLabel: "Fechar" },
+        { semRodape: true },
       );
     },
     fullscreen: async () => {

@@ -124,14 +124,6 @@
     }
   }
 }
-@media (740px < width < 900px) {
-  #archive .archive-masthead {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    gap: var(--sp-3);
-    & .archive-brand { justify-self: start; text-align: left; }
-    & .archive-brand .arq-sym { display: block; }
-  }
-}
 @media (900px <= width <= 1250px) {
   #portal header .wrap {
     & .brand { order: -1; margin-right: auto; }
@@ -326,6 +318,21 @@
 #portal.sobre-arquivo {
   display: contents;
   & > :not(#panel) { display: none; }
+}
+
+/* No tablet e no celular deitado, a marca não muda de lugar ao abrir o arquivo. */
+@media (740px < width < 900px) {
+  #portal header .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: var(--sp-1);
+    & .burger { grid-area: 1 / 1; justify-self: start; }
+    & .brand { grid-area: 1 / 2; text-align: center; }
+    & .brand .arq-sym { display: none; }
+    & .tools { grid-area: 1 / 3; justify-self: end; }
+    & #identity { gap: var(--sp-2); }
+    & #identity button:not(.profile) { padding-inline: var(--sp-2); }
+  }
 }
 
 /* Espaços iguais nas duas extremidades mantêm o nome do site centralizado. */

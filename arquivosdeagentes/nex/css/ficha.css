@@ -165,11 +165,6 @@
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 10px;
-  box-sizing: border-box;
-  min-height: 60px;
-  height: auto;
-  padding: 8px 4px 8px 12px;
   margin: 0;
 }
 #app .col-right .rit-card.xp-card .rit-body {
@@ -619,12 +614,11 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
   }
 }
 
-/* Um unico padrao para catalogos e para os cartoes de armas, inventario, habilidades e rituais. */
-#app .col-right :is(.wp-top, .inv-card-top, .hab2-top, .rit-main) {
-  box-sizing: border-box;
-  min-height: 60px;
+/* Alinha títulos, ícones e setas nos cartões das quatro abas. */
+#app .col-right .xp-card > .xp-head {
+  min-height: calc(var(--h-action) + 2 * var(--sp-2));
   height: auto;
-  padding: 8px 4px 8px 12px;
+  padding: var(--sp-2) var(--sp-1) var(--sp-2) var(--sp-3);
   gap: 10px;
   align-items: center;
 }
@@ -645,18 +639,10 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
   align-items: stretch;
   gap: var(--sp-2);
 }
-#app .col-right .rit-card .rit-main.xp-head {
-  min-height: 64px;
-  height: auto;
-  padding-block: var(--sp-2);
-}
 /* O gap do grupo já separa os cartões. */
 #app #hl > *,
 #app .col-right :is(.org-grid, .rl-list, .cb-blk) > .xp-card {
   margin-block: 0;
-}
-#app .col-right .xp-card > :is(.wp-top, .inv-card-top) {
-  gap: 10px;
 }
 #app .col-right .gear-icon {
   width: 40px;
@@ -841,15 +827,6 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
   .stage #app .main-tabs:has(button.on:nth-of-type(n+3)) .mt-ind {
     grid-row: 2 / 3;
   }
-}
-#app .col-right .anot-card .item-top.xp-head {
-  box-sizing: border-box;
-  min-height: 60px;
-  height: auto;
-  padding: 8px 4px 8px 12px;
-  gap: 10px;
-  display: flex;
-  align-items: center;
 }
 #app .col-right .anot-card .item-top h4 {
   flex: 1;
@@ -1612,7 +1589,7 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
   }
 }
 
-/* Na ficha curta, os quatro campos ocupam duas linhas ao lado da foto. */
+/* Na ficha curta, a identificação usa uma grade compacta ao lado da foto. */
 @media (width < 359px) and (height < 760px) and (orientation: portrait) {
   .stage[data-view="single"] #app .col-left {
     gap: 4px;
@@ -1635,6 +1612,7 @@ body.nex-still #app :is(.xp-body, .xp-chev, .rit-chev, .mt-ind) {
     }
     @media (width < 310px) {
       & .id-fields { grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); }
+      & .id-row-split .csel-val { font-size: calc(13px * var(--txt, 1)); }
     }
     & .id-fields .csel-btn { height: 100%; }
     & .id-fields .csel-val { white-space: normal; overflow-wrap: anywhere; }
@@ -1870,7 +1848,9 @@ body.org-dragging #app * { cursor: grabbing; }
     font-size: calc(15px * var(--txt, 1));
     line-height: 1.15;
   }
-  .stage[data-view="single"] #app .col-left .id-fields > input { grid-column: 1 / -1; }
+  @media (height >= 545px) {
+    .stage[data-view="single"] #app .col-left .id-fields > input { grid-column: 1 / -1; }
+  }
   @media (height >= 760px) {
     .stage[data-view="single"] #app .col-left {
       & .id-wrap { gap: 6px; }
