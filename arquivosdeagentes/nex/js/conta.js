@@ -445,7 +445,7 @@ async function iniciarConta({ apiFicha, iconeConta, obterPerfil, acesso }) {
   function sincronizarLista(intervalo = 0) {
     if (!disponivel(contaAtiva, geracaoSessao) || Date.now() - ultimaLeitura < intervalo ||
         janelaConta.open || emConflito) return;
-    apiFicha.atualizarConta(contaAtiva).catch(() => {}); // Repetir na próxima verificação.
+    return apiFicha.atualizarConta(contaAtiva).catch(() => {}); // Repetir na próxima verificação.
   }
   async function recuperarConflito(manterCopias) {
     const conta = contaAtiva, sessao = geracaoSessao;
@@ -1058,14 +1058,15 @@ async function iniciarConta({ apiFicha, iconeConta, obterPerfil, acesso }) {
     }
   }
   apiFicha.arquivoPendente = () => !contaAtiva && (!!usuarioAtual || precisaSessao());
-  apiFicha.aguardarArquivo = async () => {
-    if (!apiFicha.arquivoPendente()) return;
+  apiFicha.aguardarArquivo = async ({ atualizar = false } = {}) => {
+    const restaurar = apiFicha.arquivoPendente();
+    if (!restaurar && (!atualizar || !contaAtiva)) return;
     let limite;
     const prazo = new Promise((_, rejeitar) => {
       limite = setTimeout(() => rejeitar(Error("Tempo esgotado ao recuperar as fichas.")), 15000);
     });
     try {
-      await Promise.race([concluirRestauracao(), prazo]);
+      await Promise.race([restaurar ? concluirRestauracao() : sincronizarLista(3000), prazo]);
     } finally {
       clearTimeout(limite);
     }

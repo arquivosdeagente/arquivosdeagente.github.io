@@ -192,7 +192,7 @@ function montarAgentesFicha({
       estado.selecionarFicha(sessao.obterAtiva());
       temas.aplicar();
     }
-    window.dispatchEvent(new Event("agent-close"));
+    if (util.buscar("#archive").hidden && portal.hidden) window.dispatchEvent(new Event("agent-close"));
     estado.alterarNavegacao({ compactMode: false });
     exibicao.atualizarTelaCheia();
     seletores.fechar();

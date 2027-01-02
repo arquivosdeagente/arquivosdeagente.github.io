@@ -165,7 +165,7 @@
   // As fábricas são independentes. Em caso de falha, só baixar de novo o que faltou.
   globalThis.nexCarregarArquivo = () => {
     const estilos = [...document.querySelectorAll("link[data-edicao]")].filter(link =>
-      /\/(arquivo|ficha|jogo)\.css/.test(link.href));
+      /\/(arquivo|ficha|jogo|icones-ficha)\.css/.test(link.href));
     return Promise.all([baixar("arquivo"), ...estilos.map(carregarEstilo)]);
   };
 

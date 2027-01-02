@@ -349,6 +349,33 @@ function iniciarPortal(cabecalho, carregar) {
   const atalhoPrevio = '<div class="prev-atalho"><i class="prev-foto"></i><i></i><i></i></div>';
   const recursosPrevios = '<div class="prev-recursos"><i></i><i></i><i></i></div>';
 
+  // Preparar só os recursos usados na lista. O editor continua sob demanda.
+  async function prepararFontesArquivo() {
+    if (document.documentElement.classList.contains("leitura-fonte")) return;
+    const fontes = ['700 18px "Special Elite"', '400 14px "Courier Prime"', '700 14px "Courier Prime"'];
+    const pendentes = fontes.filter(fonte => !document.fonts.check(fonte));
+    if (!pendentes.length) return;
+    // Se a fonte ficar indisponível, manter a tipografia de reserva nesta visita.
+    let limite;
+    const prazo = new Promise(resolve => { limite = setTimeout(resolve, 2500); });
+    await Promise.race([Promise.allSettled(pendentes.map(fonte => document.fonts.load(fonte))), prazo]);
+    clearTimeout(limite);
+  }
+
+  function prepararImagensArquivo(fichas) {
+    const imagens = new Set();
+    for (const { avatar } of fichas) {
+      if (typeof avatar === "string" && avatar.startsWith("data:image/")) imagens.add(avatar);
+    }
+    if (!fichas.length) imagens.add("nex/css/diagrama.svg");
+    // Um retrato inválido não pode impedir a abertura das outras fichas.
+    return Promise.allSettled(Array.from(imagens, async src => {
+      const imagem = new Image();
+      imagem.src = src;
+      await imagem.decode();
+    }));
+  }
+
   function previaArquivo() {
     const titulo = '<div class="prev-titulo-arquivo"><i></i><i></i></div>';
     // A restauração pode trocar o arquivo local pelo da conta. Não antecipar o estado vazio.
@@ -620,14 +647,16 @@ function iniciarPortal(cabecalho, carregar) {
       });
     }
     if (rota === "files") {
-      const restauracao = pronto.then(() => apiFicha.aguardarArquivo()).then(() => {
+      const restauracao = pronto.then(() => apiFicha.aguardarArquivo({ atualizar: true })).then(() => {
+        if (pedido !== navegacao) return;
         // A conta pode ficar pronta antes da folha de estilos e do módulo da lista.
         const previa = portal.querySelector(".prev-arquivo > [aria-hidden]");
-        if (pedido === navegacao && previa && !previa.querySelector(".prev-grade, .prev-vazio")) {
+        if (previa && !previa.querySelector(".prev-grade, .prev-vazio")) {
           previa.innerHTML = previaArquivo();
         }
+        return prepararImagensArquivo(apiFicha.agents());
       });
-      const tarefa = Promise.all([globalThis.nexCarregarArquivo(), restauracao]);
+      const tarefa = Promise.all([globalThis.nexCarregarArquivo(), prepararFontesArquivo(), restauracao]);
       if (!await esperar(tarefa)) return;
     }
     if (["new", "import", "books"].includes(rota)) {
